@@ -36,7 +36,7 @@ public class JpaDebateRepositoryIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
-    public void clearDatabase() {
+    void clearDatabase() {
         springDataDebateRepository.deleteAll();
     }
 

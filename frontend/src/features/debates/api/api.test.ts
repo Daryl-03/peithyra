@@ -1,17 +1,21 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { backendFetch } from "@/lib/apis/backend-fetch";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { ApiError, DEFAULT_API_ERROR_MESSAGE } from "@/lib/apis/api-error";
 import { getDebateById, getLatestDebates } from "./api";
 import type { DebateDetailsDTO } from "./debate-details-dto";
 
-vi.mock("@/lib/apis/backend-fetch", () => ({
-    backendFetch: vi.fn(),
-}));
+const fetchMock = vi.fn<typeof fetch>();
 
-const fetchMock = vi.mocked(backendFetch);
+beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("BACKEND_URL", "http://localhost:8080");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+});
 
 afterEach(() => {
     vi.resetAllMocks();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
 });
 
 describe("getLatestDebates", () => {
@@ -49,6 +53,10 @@ describe("getLatestDebates", () => {
         );
 
         const debates = await getLatestDebates(5);
+        expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+            "http://localhost:8080/api/debates?size=5",
+            { cache: "no-cache" },
+        );
         expect(debates).toHaveLength(1);
         expect(debates[0]).toEqual({
             id: "a1b2c3d4e5f6g7h8i9j0",
@@ -73,7 +81,9 @@ describe("getLatestDebates", () => {
             }),
         );
 
-        await expect(getLatestDebates(5)).rejects.toThrow();
+        await expect(getLatestDebates(5)).rejects.toEqual(
+            new ApiError("UNKNOWN_ERROR", DEFAULT_API_ERROR_MESSAGE, 500),
+        );
     });
 });
 
@@ -91,6 +101,7 @@ describe("getDebateById", () => {
                 turnTimeLimitSeconds: 120,
             },
             createdAt: "2026-11-09T12:00:00Z",
+            creatorId: "user-1",
             participants: [
                 {
                     id: "user-1",
@@ -104,32 +115,38 @@ describe("getDebateById", () => {
 
         await expect(getDebateById(debateId)).resolves.toEqual(debate);
         expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-            `/api/debates/${debateId}`,
+            `http://localhost:8080/api/debates/${debateId}`,
+            { cache: "no-cache" },
         );
     });
 
-    test.each([
-        [404, "Not Found"],
-        [500, "Internal Server Error"],
-    ])("should reject when the backend returns %s", async (status, statusText) => {
-        vi.spyOn(console, "error").mockImplementation(() => {});
-        fetchMock.mockResolvedValue(new Response(null, { status, statusText }));
+    test("should trigger Next.js notFound when the backend returns 404", async () => {
+        fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
+        await expect(getDebateById(debateId)).rejects.toMatchObject({
+            digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+        });
+    });
 
-        await expect(getDebateById(debateId)).rejects.toThrow(
-            `Failed to fetch debate with ID ${debateId}: ${statusText}`,
+    test("should reject with an ApiError when the backend returns 500", async () => {
+        fetchMock.mockResolvedValue(new Response(null, { status: 500 }));
+        await expect(getDebateById(debateId)).rejects.toEqual(
+            new ApiError("UNKNOWN_ERROR", DEFAULT_API_ERROR_MESSAGE, 500),
         );
     });
 
-    test("should propagate a backend request failure", async () => {
-        vi.spyOn(console, "error").mockImplementation(() => {});
+    test("should wrap a backend request failure and preserve its cause", async () => {
         const error = new TypeError("Network request failed");
         fetchMock.mockRejectedValue(error);
 
-        await expect(getDebateById(debateId)).rejects.toBe(error);
+        await expect(getDebateById(debateId)).rejects.toMatchObject({
+            name: "ApiError",
+            code: "UNKNOWN_ERROR",
+            status: 500,
+            cause: error,
+        });
     });
 
     test("should reject when the response is not valid JSON", async () => {
-        vi.spyOn(console, "error").mockImplementation(() => {});
         fetchMock.mockResolvedValue(
             new Response("invalid JSON", { status: 200 }),
         );

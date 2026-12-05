@@ -50,8 +50,10 @@ class ToggleParticipantReadyUseCaseTest {
     @Test
     void shouldRejectNonParticipant() {
         Debate debate = givenDebate(DebateStatus.WAITING_FOR_READY);
+        UUID debateId = debate.getId();
+        UUID nonParticipantId = UUID.randomUUID();
         assertThrows(ParticipantNotFoundException.class,
-                () -> useCase.execute(debate.getId(), UUID.randomUUID()));
+                () -> useCase.execute(debateId, nonParticipantId));
         assertStoredDebateUnchanged(debate);
     }
 
@@ -59,8 +61,9 @@ class ToggleParticipantReadyUseCaseTest {
     @EnumSource(value = DebateStatus.class, names = "WAITING_FOR_READY", mode = EnumSource.Mode.EXCLUDE)
     void shouldRejectOtherStatuses(DebateStatus status) {
         Debate debate = givenDebate(status);
+        UUID debateId = debate.getId();
         assertThrows(DebateNotWaitingForReadyException.class,
-                () -> useCase.execute(debate.getId(), userId));
+                () -> useCase.execute(debateId, userId));
         assertStoredDebateUnchanged(debate);
     }
 

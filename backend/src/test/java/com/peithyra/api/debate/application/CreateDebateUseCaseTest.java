@@ -67,16 +67,16 @@ public class CreateDebateUseCaseTest {
         existingDebate.addParticipant(DebateSide.FOR, creatorId);
         repository.save(existingDebate);
 
-        assertThrows(DebateAlreadyOngoingException.class, () -> {
-            createDebateUseCase.execute(
-                    new CreateDebateCommand(
-                            "We should switch to electric cars",
-                            "",
-                            creatorId,
-                            DebateSide.FOR,
-                            format
-                    )
-            );
-        });
+        var command = new CreateDebateCommand(
+                "We should switch to electric cars",
+                "",
+                creatorId,
+                DebateSide.FOR,
+                format
+        );
+
+        assertThrows(DebateAlreadyOngoingException.class, () -> createDebateUseCase.execute(
+                command
+        ));
     }
 }

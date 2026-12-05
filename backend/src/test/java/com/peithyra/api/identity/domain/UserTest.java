@@ -23,6 +23,7 @@ class UserTest {
         var error = assertThrows(IllegalArgumentException.class, () -> user.setUsername(username));
         assertEquals("Username should be at least 5 characters long", error.getMessage());
         assertEquals("Alice", user.getUsername());
-        assertThrows(IllegalArgumentException.class, () -> new User(UUID.randomUUID(), "kinde-2", username));
+        UUID userId = UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class, () -> new User(userId, "kinde-2", username));
     }
 }

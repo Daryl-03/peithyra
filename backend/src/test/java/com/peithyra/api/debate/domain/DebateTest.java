@@ -93,9 +93,10 @@ public class DebateTest {
 
         debate.addParticipant(DebateSide.FOR, UUID.randomUUID());
 
+        UUID userId = UUID.randomUUID();
         assertThrows(
                 DebateSideFullException.class,
-                () -> debate.addParticipant(DebateSide.FOR, UUID.randomUUID())
+                () -> debate.addParticipant(DebateSide.FOR, userId)
         );
 
         assertAll(
@@ -166,7 +167,8 @@ public class DebateTest {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
         var participants = List.copyOf(debate.getParticipants());
 
-        assertThrows(IllegalArgumentException.class, () -> debate.markParticipantReady(UUID.randomUUID()));
+        UUID nonParticipantId = UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class, () -> debate.markParticipantReady(nonParticipantId));
 
         assertEquals(participants, debate.getParticipants());
         assertEquals(Instant.EPOCH, debate.getUpdatedAt());
@@ -178,8 +180,9 @@ public class DebateTest {
         Debate debate = debateAwaitingConfirmation(status);
         var participants = List.copyOf(debate.getParticipants());
 
+        UUID userId = participants.getFirst().userId();
         assertThrows(IllegalStateException.class,
-                () -> debate.markParticipantReady(participants.getFirst().userId()));
+                () -> debate.markParticipantReady(userId));
 
         assertEquals(participants, debate.getParticipants());
         assertEquals(status, debate.getStatus());
@@ -217,8 +220,10 @@ public class DebateTest {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
         var participants = List.copyOf(debate.getParticipants());
 
-        assertThrows(IllegalArgumentException.class, () -> debate.cancel(participants.getLast().userId()));
-        assertThrows(IllegalArgumentException.class, () -> debate.cancel(UUID.randomUUID()));
+        UUID opponentId = participants.getLast().userId();
+        UUID outsiderId = UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class, () -> debate.cancel(opponentId));
+        assertThrows(IllegalArgumentException.class, () -> debate.cancel(outsiderId));
 
         assertEquals(DebateStatus.WAITING_FOR_READY, debate.getStatus());
         assertEquals(participants, debate.getParticipants());
@@ -249,8 +254,10 @@ public class DebateTest {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
         var participants = List.copyOf(debate.getParticipants());
 
-        assertThrows(IllegalArgumentException.class, () -> debate.removeParticipant(debate.getCreatorId()));
-        assertThrows(IllegalArgumentException.class, () -> debate.removeParticipant(UUID.randomUUID()));
+        UUID creatorId = debate.getCreatorId();
+        UUID outsiderId = UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class, () -> debate.removeParticipant(creatorId));
+        assertThrows(IllegalArgumentException.class, () -> debate.removeParticipant(outsiderId));
 
         assertEquals(participants, debate.getParticipants());
         assertEquals(DebateStatus.WAITING_FOR_READY, debate.getStatus());
@@ -263,8 +270,10 @@ public class DebateTest {
         Debate debate = debateAwaitingConfirmation(status);
         var participants = List.copyOf(debate.getParticipants());
 
-        assertThrows(IllegalStateException.class, () -> debate.cancel(debate.getCreatorId()));
-        assertThrows(IllegalStateException.class, () -> debate.removeParticipant(participants.getLast().userId()));
+        UUID creatorId = debate.getCreatorId();
+        UUID opponentId = participants.getLast().userId();
+        assertThrows(IllegalStateException.class, () -> debate.cancel(creatorId));
+        assertThrows(IllegalStateException.class, () -> debate.removeParticipant(opponentId));
 
         assertEquals(status, debate.getStatus());
         assertEquals(participants, debate.getParticipants());
@@ -280,7 +289,8 @@ public class DebateTest {
         debate.addParticipant(side, UUID.randomUUID());
         assertEquals(DebateStatus.WAITING_FOR_OPPONENT, debate.getStatus());
 
-        assertThrows(DebateSideFullException.class, () -> debate.addParticipant(side, UUID.randomUUID()));
+        UUID userId = UUID.randomUUID();
+        assertThrows(DebateSideFullException.class, () -> debate.addParticipant(side, userId));
         assertEquals(2, debate.getParticipants().size());
 
         DebateSide other = side == DebateSide.FOR ? DebateSide.AGAINST : DebateSide.FOR;

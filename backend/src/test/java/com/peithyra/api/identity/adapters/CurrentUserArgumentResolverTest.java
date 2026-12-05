@@ -23,7 +23,9 @@ class CurrentUserArgumentResolverTest {
     private final CurrentUserArgumentResolver resolver = new CurrentUserArgumentResolver(getUser);
     private final NativeWebRequest request = mock(NativeWebRequest.class);
 //    the following method is used to test the supportsParameter method of the resolver
-    void parameters(@CurrentUser UserView user, UserView plain, @CurrentUser String wrongType) {}
+    void parameters(@CurrentUser UserView user, UserView plain, @CurrentUser String wrongType) {
+        // Intentionally empty: this method only provides parameter metadata for reflection-based resolver tests.
+    }
 
     @Test void supportsOnlyAnnotatedUserView() throws Exception {
         var method = getClass().getDeclaredMethod("parameters", UserView.class, UserView.class, String.class);
