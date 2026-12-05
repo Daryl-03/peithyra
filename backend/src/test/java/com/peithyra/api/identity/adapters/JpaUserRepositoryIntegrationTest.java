@@ -85,8 +85,9 @@ class JpaUserRepositoryIntegrationTest {
     void databaseRejectsDuplicateUsernameIgnoringCaseWithoutPrecheck() {
         repository.save(new User(UUID.randomUUID(), "kinde-1", "Alice"));
         var randomId = UUID.randomUUID();
+        User user = new User(randomId, "kinde-2", "ALICE");
         assertThrows(ProfileConflictException.class,
-                () -> repository.save(new User(randomId, "kinde-2", "ALICE")));
+                () -> repository.save(user));
         assertTrue(repository.findByExternalId("kinde-2").isEmpty());
     }
 
@@ -94,15 +95,17 @@ class JpaUserRepositoryIntegrationTest {
     void databaseRejectsDuplicateIdentityWithoutPrecheck() {
         repository.save(new User(UUID.randomUUID(), "kinde-1", "Alice"));
         var randomId = UUID.randomUUID();
+        User user = new User(randomId, "kinde-1", "Camille");
         assertThrows(ProfileConflictException.class,
-                () -> repository.save(new User(randomId, "kinde-1", "Camille")));
+                () -> repository.save(user));
         assertEquals("Alice", repository.findByExternalId("kinde-1").orElseThrow().getUsername());
     }
 
     @Test
     void unrelatedIntegrityErrorsAreNotReportedAsConflicts() {
         var randomId = UUID.randomUUID();
+        User user = new User(randomId, null, "Alice");
         assertThrows(DataIntegrityViolationException.class,
-                () -> repository.save(new User(randomId, null, "Alice")));
+                () -> repository.save(user));
     }
 }

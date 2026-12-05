@@ -44,8 +44,9 @@ class JoinDebateUseCaseTest {
 
     @Test
     void shouldRejectMissingDebate() {
+        JoinDebateCommand command = new JoinDebateCommand(UUID.randomUUID(), UUID.randomUUID(), DebateSide.FOR);
         assertThrows(DebateNotFoundException.class,
-                () -> useCase.execute(new JoinDebateCommand(UUID.randomUUID(), UUID.randomUUID(), DebateSide.FOR)));
+                () -> useCase.execute(command));
     }
 
     @ParameterizedTest
@@ -55,7 +56,8 @@ class JoinDebateUseCaseTest {
         repository.save(existingDebate(status, userId));
         Debate target = waitingDebate(DebateSide.FOR);
 
-        assertThrows(DebateAlreadyOngoingException.class, () -> useCase.execute(new JoinDebateCommand(target.getId(), userId, DebateSide.AGAINST)));
+        JoinDebateCommand command = new JoinDebateCommand(target.getId(), userId, DebateSide.AGAINST);
+        assertThrows(DebateAlreadyOngoingException.class, () -> useCase.execute(command));
         assertStillWaiting(target);
     }
 
@@ -74,8 +76,9 @@ class JoinDebateUseCaseTest {
     @Test
     void shouldRejectCreatorJoiningOwnDebate() {
         Debate target = waitingDebate(DebateSide.FOR);
+        JoinDebateCommand command = new JoinDebateCommand(target.getId(), target.getCreatorId(), DebateSide.AGAINST);
         assertThrows(DebateAlreadyOngoingException.class,
-                () -> useCase.execute(new JoinDebateCommand(target.getId(), target.getCreatorId(), DebateSide.AGAINST)));
+                () -> useCase.execute(command));
         assertStillWaiting(target);
     }
 
@@ -86,8 +89,9 @@ class JoinDebateUseCaseTest {
         repository.save(target);
         var participants = List.copyOf(target.getParticipants());
 
+        JoinDebateCommand command = new JoinDebateCommand(target.getId(), UUID.randomUUID(), DebateSide.AGAINST);
         assertThrows(DebateNotJoinableException.class,
-                () -> useCase.execute(new JoinDebateCommand(target.getId(), UUID.randomUUID(), DebateSide.AGAINST)));
+                () -> useCase.execute(command));
 
         Debate saved = repository.findById(target.getId()).orElseThrow();
         assertEquals(participants, saved.getParticipants());
@@ -122,8 +126,9 @@ class JoinDebateUseCaseTest {
         debate.addParticipant(DebateSide.FOR, UUID.randomUUID());
         repository.save(debate);
 
+        JoinDebateCommand command = new JoinDebateCommand(debate.getId(), UUID.randomUUID(), DebateSide.FOR);
         assertThrows(com.peithyra.api.debate.internal.domain.exceptions.DebateSideFullException.class,
-                () -> useCase.execute(new JoinDebateCommand(debate.getId(), UUID.randomUUID(), DebateSide.FOR)));
+                () -> useCase.execute(command));
 
         assertEquals(debate.getParticipants(), repository.findById(debate.getId()).orElseThrow().getParticipants());
     }

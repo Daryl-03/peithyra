@@ -50,15 +50,18 @@ class LeaveDebateUseCaseTest {
 
     @Test
     void shouldRejectMissingDebate() {
+        UUID debateId = UUID.randomUUID();
         assertThrows(DebateNotFoundException.class,
-                () -> useCase.execute(UUID.randomUUID(), creatorId));
+                () -> useCase.execute(debateId, creatorId));
     }
 
     @Test
     void shouldRejectNonParticipantWithoutChangingStoredDebate() {
         Debate debate = saveDebate(DebateStatus.WAITING_FOR_READY);
+        UUID debateId = debate.getId();
+        UUID nonParticipantId = UUID.randomUUID();
         assertThrows(IllegalArgumentException.class,
-                () -> useCase.execute(debate.getId(), UUID.randomUUID()));
+                () -> useCase.execute(debateId, nonParticipantId));
         assertUnchanged(debate);
     }
 
@@ -66,8 +69,9 @@ class LeaveDebateUseCaseTest {
     @EnumSource(value = DebateStatus.class, names = {"ONGOING", "DONE", "CANCELED"})
     void shouldRejectBothParticipantsOutsideWaitingPhase(DebateStatus status) {
         Debate debate = saveDebate(status);
-        assertThrows(IllegalStateException.class, () -> useCase.execute(debate.getId(), creatorId));
-        assertThrows(IllegalStateException.class, () -> useCase.execute(debate.getId(), opponentId));
+        UUID debateId = debate.getId();
+        assertThrows(IllegalStateException.class, () -> useCase.execute(debateId, creatorId));
+        assertThrows(IllegalStateException.class, () -> useCase.execute(debateId, opponentId));
         assertUnchanged(debate);
     }
 
