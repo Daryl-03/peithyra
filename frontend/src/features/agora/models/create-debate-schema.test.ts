@@ -8,7 +8,8 @@ import { DebateSide } from "./debate-side";
 const valid = {
     ...defaultCreateDebateValues,
     proposition: "Une proposition à débattre",
-    description: "Une description suffisamment longue.",
+    description:
+        "Une description suffisamment longue pour respecter le minimum requis.",
 };
 
 describe("createDebateFormSchema", () => {
@@ -21,6 +22,7 @@ describe("createDebateFormSchema", () => {
                 ...valid,
                 side,
                 proposition: `  ${valid.proposition}  `,
+                description: `  ${valid.description}  `,
             }),
         ).toEqual({ ...valid, side });
     });
@@ -29,8 +31,8 @@ describe("createDebateFormSchema", () => {
         { proposition: "a".repeat(14) },
         { proposition: "a".repeat(101) },
         { proposition: " ".repeat(20) },
-        { description: "a".repeat(9) },
-        { description: "a".repeat(201) },
+        { description: "a".repeat(49) },
+        { description: "a".repeat(401) },
         { side: "For" },
         { side: "Against" },
         { side: "" },

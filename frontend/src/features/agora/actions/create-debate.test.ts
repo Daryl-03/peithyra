@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { backendFetch } from "@/lib/apis/backend-fetch";
 import { DebateSide } from "../models/debate-side";
@@ -6,6 +7,10 @@ import { createDebate } from "./create-debate";
 
 vi.mock("@/lib/apis/backend-fetch", () => ({ backendFetch: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("next/navigation")>();
+    return { ...actual, redirect: vi.fn(actual.redirect) };
+});
 vi.mock("@kinde-oss/kinde-auth-nextjs/server", () => ({
     getKindeServerSession: () => ({ isAuthenticated: async () => true }),
 }));
@@ -13,7 +18,8 @@ vi.mock("@kinde-oss/kinde-auth-nextjs/server", () => ({
 const fetchMock = vi.mocked(backendFetch);
 const input = {
     proposition: "Une proposition à débattre",
-    description: "Une description suffisamment longue.",
+    description:
+        "Une description suffisamment longue pour respecter le minimum requis.",
     side: DebateSide.For,
     numberOfTurns: 3,
     turnTimeLimitSeconds: 180,
@@ -21,7 +27,12 @@ const input = {
 const genericError =
     "Le service est momentanément indisponible. Veuillez réessayer.";
 
-beforeEach(() => {
+beforeEach(async () => {
+    const actual =
+        await vi.importActual<typeof import("next/navigation")>(
+            "next/navigation",
+        );
+    vi.mocked(redirect).mockImplementation(actual.redirect);
     vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -30,22 +41,24 @@ afterEach(() => {
 });
 
 describe("createDebate", () => {
-    test("posts validated JSON, returns the debate and revalidates Agora", async () => {
+    test("posts validated JSON and redirects to the created debate", async () => {
         const debate = { id: "debate-1", ...input };
         fetchMock.mockResolvedValue(Response.json(debate));
 
-        const result = await createDebate({
-            ...input,
-            proposition: `  ${input.proposition}  `,
-        });
+        await expect(
+            createDebate({
+                ...input,
+                proposition: `  ${input.proposition}  `,
+            }),
+        ).rejects.toThrow("NEXT_REDIRECT");
 
         expect(fetchMock).toHaveBeenCalledExactlyOnceWith("/api/debates", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(input),
         });
-        expect(result).toEqual({ data: debate });
-        expect(revalidatePath).toHaveBeenCalledExactlyOnceWith("/agora");
+        expect(redirect).toHaveBeenCalledExactlyOnceWith("/debates/debate-1");
+        expect(revalidatePath).not.toHaveBeenCalled();
     });
 
     test("rejects invalid input before calling the backend", async () => {

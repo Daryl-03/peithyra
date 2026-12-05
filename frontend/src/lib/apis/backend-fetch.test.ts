@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { backendFetch } from "../apis/backend-fetch";
+import { ApiError, DEFAULT_API_ERROR_MESSAGE } from "./api-error";
 
 const { fetchMock } = vi.hoisted(() => ({
     fetchMock: vi.fn<typeof fetch>(),
@@ -163,11 +164,19 @@ test("returns a backend failure without redirecting", async () => {
     expect(redirectMock).not.toHaveBeenCalled();
 });
 
-test("propagates network errors to the caller", async () => {
+test("wraps network errors in an ApiError preserving the cause", async () => {
+    const consoleError = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
     getAccessTokenRawMock.mockResolvedValue("test-token");
     const error = new TypeError("Failed to fetch");
     fetchMock.mockRejectedValue(error);
-    await expect(backendFetch("/identity/me")).rejects.toBe(error);
+    await expect(backendFetch("/identity/me")).rejects.toEqual(
+        new ApiError("UNKNOWN_ERROR", DEFAULT_API_ERROR_MESSAGE, 500, {
+            cause: error,
+        }),
+    );
+    consoleError.mockRestore();
     expect(redirectMock).not.toHaveBeenCalled();
 });
 

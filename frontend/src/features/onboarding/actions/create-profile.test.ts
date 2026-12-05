@@ -71,7 +71,9 @@ describe("createProfile", () => {
     });
 
     test("exposes the intended conflict message without redirecting", async () => {
-        fetchMock.mockResolvedValue(new Response(null, { status: 409 }));
+        fetchMock.mockResolvedValue(
+            Response.json({ code: "PROFILE_CONFLICT" }, { status: 409 }),
+        );
         expect(await createProfile({ username: "Camille" })).toEqual({
             serverError:
                 "Ce pseudo ou ce compte est déjà enregistré. Essayez un autre pseudo ou revenez aux débats.",
