@@ -48,8 +48,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check code
-        run: pnpm lint
+      - name: Lint and test frontend
+        run: |
+            pnpm lint
+            pnpm test --run
 
       - name: Build frontend
         run: pnpm build
