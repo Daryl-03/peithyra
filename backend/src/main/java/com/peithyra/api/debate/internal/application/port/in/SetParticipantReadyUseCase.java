@@ -8,18 +8,18 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 @Service
-public class ToggleParticipantReadyUseCase {
+public class SetParticipantReadyUseCase {
     private final DebateRepository debateRepository;
 
-    public ToggleParticipantReadyUseCase(DebateRepository debateRepository) {
+    public SetParticipantReadyUseCase(DebateRepository debateRepository) {
         this.debateRepository = debateRepository;
     }
 
     @Transactional
-    public void execute(UUID debateId, UUID userId) {
+    public void execute(UUID debateId, UUID userId, boolean ready) {
         var debate = debateRepository.findByIdForUpdate(debateId)
                 .orElseThrow(() -> new DebateNotFoundException("Debate not found"));
-        debate.toggleParticipantReady(userId);
+        debate.setParticipantReady(userId, ready);
         debateRepository.save(debate);
     }
 }

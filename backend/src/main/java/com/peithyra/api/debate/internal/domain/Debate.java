@@ -115,7 +115,7 @@ public class Debate {
         }
     }
 
-    public void toggleParticipantReady(UUID userId) {
+    public void setParticipantReady(UUID userId, boolean ready) {
         if (status != DebateStatus.WAITING_FOR_READY) {
             throw new DebateNotWaitingForReadyException(
                     "Debate is not waiting for participants to be ready.");
@@ -125,8 +125,11 @@ public class Debate {
                 .findFirst()
                 .orElseThrow(() -> new ParticipantNotFoundException(
                         "User is not a participant in this debate."));
+        if (participant.isReady() == ready) {
+            return;
+        }
         participants.set(participants.indexOf(participant), new Participant(
-                participant.userId(), participant.joinedAt(), participant.side(), !participant.isReady()));
+                participant.userId(), participant.joinedAt(), participant.side(), ready));
         updatedAt = Instant.now();
     }
 

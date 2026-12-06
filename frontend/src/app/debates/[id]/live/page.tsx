@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/dist/client/components/unstable-rethrow.server";
 import { redirect } from "next/navigation";
-import { toggleReadyAction } from "@/features/debates/actions/toggle-ready";
+import { setReadyAction } from "@/features/debates/actions/set-ready";
 import { getDebateById } from "@/features/debates/api/api";
 import type { DebateDetailsDTO } from "@/features/debates/api/debate-details-dto";
 import { DebateReadyPanel } from "@/features/debates/components/debate-ready-panel";
@@ -92,7 +92,10 @@ export default async function DebatePage({
             <DebateReadyPanel
                 participants={debate.participants}
                 currentParticipant={currentParticipant}
-                toggleReadyAction={toggleReadyAction.bind(null, { debateId })}
+                setReadyAction={async (ready: boolean) => {
+                    "use server";
+                    return setReadyAction({ debateId, ready });
+                }}
             />
         </main>
     );

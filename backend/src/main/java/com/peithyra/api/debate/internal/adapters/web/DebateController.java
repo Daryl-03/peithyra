@@ -2,13 +2,14 @@ package com.peithyra.api.debate.internal.adapters.web;
 
 import com.peithyra.api.debate.internal.adapters.web.dto.CreateDebateRequest;
 import com.peithyra.api.debate.internal.adapters.web.dto.JoinDebateRequest;
+import com.peithyra.api.debate.internal.adapters.web.dto.SetParticipantReadyRequest;
 import com.peithyra.api.debate.internal.application.dto.*;
 import com.peithyra.api.debate.internal.application.port.in.CreateDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.JoinDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.LeaveDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.ListDebatesUseCase;
 import com.peithyra.api.debate.internal.application.port.in.ReadDebateUseCase;
-import com.peithyra.api.debate.internal.application.port.in.ToggleParticipantReadyUseCase;
+import com.peithyra.api.debate.internal.application.port.in.SetParticipantReadyUseCase;
 import com.peithyra.api.identity.UserView;
 import com.peithyra.api.identity.web.CurrentUser;
 import jakarta.validation.Valid;
@@ -29,15 +30,15 @@ public class DebateController {
     private final ReadDebateUseCase readDebateUseCase;
     private final JoinDebateUseCase joinDebateUseCase;
     private final LeaveDebateUseCase leaveDebateUseCase;
-    private final ToggleParticipantReadyUseCase toggleParticipantReadyUseCase;
+    private final SetParticipantReadyUseCase setParticipantReadyUseCase;
 
-    public DebateController(CreateDebateUseCase createDebateUseCase, ListDebatesUseCase listDebatesUseCase, ReadDebateUseCase readDebateUseCase, JoinDebateUseCase joinDebateUseCase, LeaveDebateUseCase leaveDebateUseCase, ToggleParticipantReadyUseCase toggleParticipantReadyUseCase) {
+    public DebateController(CreateDebateUseCase createDebateUseCase, ListDebatesUseCase listDebatesUseCase, ReadDebateUseCase readDebateUseCase, JoinDebateUseCase joinDebateUseCase, LeaveDebateUseCase leaveDebateUseCase, SetParticipantReadyUseCase setParticipantReadyUseCase) {
         this.createDebateUseCase = createDebateUseCase;
         this.listDebatesUseCase = listDebatesUseCase;
         this.readDebateUseCase = readDebateUseCase;
         this.joinDebateUseCase = joinDebateUseCase;
         this.leaveDebateUseCase = leaveDebateUseCase;
-        this.toggleParticipantReadyUseCase = toggleParticipantReadyUseCase;
+        this.setParticipantReadyUseCase = setParticipantReadyUseCase;
     }
 
     @PostMapping
@@ -73,9 +74,9 @@ public class DebateController {
     public void leaveDebate(@PathVariable UUID debateId, @CurrentUser UserView currentUser) {
         leaveDebateUseCase.execute(debateId, currentUser.id());
     }
-    @PostMapping("/{debateId}/ready/toggle")
+    @PutMapping("/{debateId}/ready")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void toggleParticipantReady(@PathVariable UUID debateId, @CurrentUser UserView currentUser) {
-        toggleParticipantReadyUseCase.execute(debateId, currentUser.id());
+    public void setParticipantReady(@PathVariable UUID debateId, @RequestBody @Valid SetParticipantReadyRequest request, @CurrentUser UserView currentUser) {
+        setParticipantReadyUseCase.execute(debateId, currentUser.id(), request.ready());
     }
 }

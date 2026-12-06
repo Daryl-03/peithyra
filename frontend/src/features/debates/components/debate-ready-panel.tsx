@@ -5,19 +5,19 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import type { ToggleReadyActionResult } from "../actions/toggle-ready";
+import type { SetReadyActionResult } from "../actions/set-ready";
 import type { ParticipantDetailsDTO } from "../api/debate-details-dto";
 
 type DebateReadyPanelProps = {
     participants: ParticipantDetailsDTO[];
     currentParticipant?: ParticipantDetailsDTO;
-    toggleReadyAction: () => Promise<ToggleReadyActionResult>;
+    setReadyAction: (ready: boolean) => Promise<SetReadyActionResult>;
 };
 
 export function DebateReadyPanel({
     participants,
     currentParticipant,
-    toggleReadyAction,
+    setReadyAction,
 }: DebateReadyPanelProps) {
     const router = useRouter();
     const [isPending, setIsPending] = useState(false);
@@ -26,7 +26,7 @@ export function DebateReadyPanel({
         if (!currentParticipant || isPending) return;
         setIsPending(true);
         try {
-            const result = await toggleReadyAction();
+            const result = await setReadyAction(!currentParticipant.isReady);
             if (result?.serverError) {
                 toast.error(result.serverError);
                 return;

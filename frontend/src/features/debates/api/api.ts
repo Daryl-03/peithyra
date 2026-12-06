@@ -85,11 +85,16 @@ export async function joinDebate(
     if (!response.ok) throw await ApiError.fromResponse(response);
 }
 
-export async function toggleReadyStatus(debateId: string): Promise<void> {
+export async function setReadyStatus(
+    debateId: string,
+    ready: boolean,
+): Promise<void> {
     const response = await backendFetch(
-        `/api/debates/${debateId}/ready/toggle`,
+        `/api/debates/${debateId}/ready`,
         {
-            method: "POST",
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ready }),
         },
     );
 

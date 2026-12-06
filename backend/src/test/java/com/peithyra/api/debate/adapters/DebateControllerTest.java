@@ -14,7 +14,7 @@ import com.peithyra.api.debate.internal.application.port.in.ReadDebateUseCase;
 import com.peithyra.api.debate.internal.domain.DebateFormat;
 import com.peithyra.api.debate.internal.domain.DebateSide;
 import com.peithyra.api.debate.internal.domain.DebateStatus;
-import com.peithyra.api.debate.internal.application.port.in.ToggleParticipantReadyUseCase;
+import com.peithyra.api.debate.internal.application.port.in.SetParticipantReadyUseCase;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateNotWaitingForReadyException;
 import com.peithyra.api.debate.internal.domain.exceptions.ParticipantNotFoundException;
 import com.peithyra.api.identity.GetUserUseCase;
@@ -41,6 +41,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -75,23 +76,25 @@ public class DebateControllerTest {
     private LeaveDebateUseCase leaveDebateUseCase;
 
     @MockitoBean
-    private ToggleParticipantReadyUseCase toggleParticipantReadyUseCase;
+    private SetParticipantReadyUseCase setParticipantReadyUseCase;
 
     @Test
-    void shouldToggleReadinessForAuthenticatedUser() throws Exception {
+    void shouldSetReadinessForAuthenticatedUser() throws Exception {
         UUID debateId = UUID.randomUUID();
         UUID userId = givenCurrentUser();
-        mockMvc.perform(post("/api/debates/{debateId}/ready/toggle", debateId)
+        mockMvc.perform(put("/api/debates/{debateId}/ready", debateId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ready\":true}")
                         .with(jwt().jwt(token -> token.subject("kinde-user-id"))))
                 .andExpect(status().isNoContent());
-        verify(toggleParticipantReadyUseCase).execute(debateId, userId);
+        verify(setParticipantReadyUseCase).execute(debateId, userId, true);
     }
 
     @Test
-    void shouldRejectAnonymousReadinessToggle() throws Exception {
-        mockMvc.perform(post("/api/debates/{debateId}/ready/toggle", UUID.randomUUID()))
+    void shouldRejectAnonymousReadinessUpdate() throws Exception {
+        mockMvc.perform(put("/api/debates/{debateId}/ready", UUID.randomUUID()))
                 .andExpect(status().isUnauthorized());
-        verifyNoInteractions(toggleParticipantReadyUseCase);
+        verifyNoInteractions(setParticipantReadyUseCase);
     }
 
     // JoinDebateUseCase
@@ -477,36 +480,42 @@ public class DebateControllerTest {
     }
 
     @Test
-    void shouldRejectReadinessToggleForMissingDebate() throws Exception {
+    void shouldRejectReadinessUpdateForMissingDebate() throws Exception {
         UUID debateId = UUID.randomUUID();
         UUID userId = givenCurrentUser();
         doThrow(new DebateNotFoundException("Rejected"))
-                .when(toggleParticipantReadyUseCase).execute(debateId, userId);
-        mockMvc.perform(post("/api/debates/{debateId}/ready/toggle", debateId)
+                .when(setParticipantReadyUseCase).execute(debateId, userId, true);
+        mockMvc.perform(put("/api/debates/{debateId}/ready", debateId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ready\":true}")
                         .with(jwt().jwt(token -> token.subject("kinde-user-id"))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("DEBATE_NOT_FOUND"));
     }
 
     @Test
-    void shouldRejectReadinessToggleForNonParticipant() throws Exception {
+    void shouldRejectReadinessUpdateForNonParticipant() throws Exception {
         UUID debateId = UUID.randomUUID();
         UUID userId = givenCurrentUser();
         doThrow(new ParticipantNotFoundException("Rejected"))
-                .when(toggleParticipantReadyUseCase).execute(debateId, userId);
-        mockMvc.perform(post("/api/debates/{debateId}/ready/toggle", debateId)
+                .when(setParticipantReadyUseCase).execute(debateId, userId, true);
+        mockMvc.perform(put("/api/debates/{debateId}/ready", debateId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ready\":true}")
                         .with(jwt().jwt(token -> token.subject("kinde-user-id"))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("PARTICIPANT_NOT_FOUND"));
     }
 
     @Test
-    void shouldRejectReadinessToggleForInvalidPhase() throws Exception {
+    void shouldRejectReadinessUpdateForInvalidPhase() throws Exception {
         UUID debateId = UUID.randomUUID();
         UUID userId = givenCurrentUser();
         doThrow(new DebateNotWaitingForReadyException("Rejected"))
-                .when(toggleParticipantReadyUseCase).execute(debateId, userId);
-        mockMvc.perform(post("/api/debates/{debateId}/ready/toggle", debateId)
+                .when(setParticipantReadyUseCase).execute(debateId, userId, true);
+        mockMvc.perform(put("/api/debates/{debateId}/ready", debateId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ready\":true}")
                         .with(jwt().jwt(token -> token.subject("kinde-user-id"))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DEBATE_NOT_WAITING_FOR_READY"));

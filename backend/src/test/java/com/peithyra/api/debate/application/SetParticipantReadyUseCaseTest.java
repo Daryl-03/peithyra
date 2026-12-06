@@ -1,7 +1,7 @@
 package com.peithyra.api.debate.application;
 
 import com.peithyra.api.debate.internal.application.exception.DebateNotFoundException;
-import com.peithyra.api.debate.internal.application.port.in.ToggleParticipantReadyUseCase;
+import com.peithyra.api.debate.internal.application.port.in.SetParticipantReadyUseCase;
 import com.peithyra.api.debate.support.InMemoryDebateRepository;
 import com.peithyra.api.debate.internal.domain.*;
 import com.peithyra.api.debate.internal.domain.exceptions.*;
@@ -15,16 +15,16 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class ToggleParticipantReadyUseCaseTest {
+class SetParticipantReadyUseCaseTest {
     private final InMemoryDebateRepository repository = new InMemoryDebateRepository();
-    private final ToggleParticipantReadyUseCase useCase = new ToggleParticipantReadyUseCase(repository);
+    private final SetParticipantReadyUseCase useCase = new SetParticipantReadyUseCase(repository);
     private final UUID userId = UUID.randomUUID();
 
     @Test
     void shouldSaveReadinessChangesInBothDirections() {
         Debate debate = givenDebate(DebateStatus.WAITING_FOR_READY);
         Participant opponent = debate.getParticipants().getLast();
-        useCase.execute(debate.getId(), userId);
+        useCase.execute(debate.getId(), userId, true);
 
         Debate ready = repository.findById(debate.getId()).orElseThrow();
         assertTrue(ready.getParticipants().getFirst().isReady());
@@ -32,7 +32,7 @@ class ToggleParticipantReadyUseCaseTest {
         assertTrue(ready.getUpdatedAt().isAfter(Instant.EPOCH));
         assertEquals(DebateStatus.WAITING_FOR_READY, ready.getStatus());
 
-        useCase.execute(debate.getId(), userId);
+        useCase.execute(debate.getId(), userId, false);
 
         Debate notReady = repository.findById(debate.getId()).orElseThrow();
         assertFalse(notReady.getParticipants().getFirst().isReady());
@@ -43,7 +43,7 @@ class ToggleParticipantReadyUseCaseTest {
     @Test
     void shouldRejectMissingDebate() {
         UUID id = UUID.randomUUID();
-        assertThrows(DebateNotFoundException.class, () -> useCase.execute(id, userId));
+        assertThrows(DebateNotFoundException.class, () -> useCase.execute(id, userId, true));
         assertTrue(repository.findById(id).isEmpty());
     }
 
@@ -53,7 +53,7 @@ class ToggleParticipantReadyUseCaseTest {
         UUID debateId = debate.getId();
         UUID nonParticipantId = UUID.randomUUID();
         assertThrows(ParticipantNotFoundException.class,
-                () -> useCase.execute(debateId, nonParticipantId));
+                () -> useCase.execute(debateId, nonParticipantId, true));
         assertStoredDebateUnchanged(debate);
     }
 
@@ -63,7 +63,7 @@ class ToggleParticipantReadyUseCaseTest {
         Debate debate = givenDebate(status);
         UUID debateId = debate.getId();
         assertThrows(DebateNotWaitingForReadyException.class,
-                () -> useCase.execute(debateId, userId));
+                () -> useCase.execute(debateId, userId, true));
         assertStoredDebateUnchanged(debate);
     }
 
