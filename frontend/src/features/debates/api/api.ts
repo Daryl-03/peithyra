@@ -10,6 +10,8 @@ import type { DebateSummaryDTO } from "./debate-summary-dto";
 export async function getLatestDebates(
     limit: number,
 ): Promise<DebateSummary[]> {
+    const startedAt = performance.now();
+
     const response = await fetch(
         `${process.env.BACKEND_URL}/api/debates?size=${limit}`,
         {
@@ -18,6 +20,17 @@ export async function getLatestDebates(
     ).catch((error: unknown) => {
         throw ApiError.fromUnknown(error);
     });
+    const durationMs = Math.round(performance.now() - startedAt);
+    const requestId = response.headers.get("X-Request-ID");
+
+    console.info("Backend HTTP response", {
+        method: "GET",
+        path: "/api/debates",
+        status: response.status,
+        durationMs,
+        requestId,
+    });
+
     if (!response.ok) throw await ApiError.fromResponse(response);
     const data = await response.json();
     return data.content.map((debate: DebateSummaryDTO) => ({
@@ -32,6 +45,7 @@ export async function getLatestDebates(
 export async function getDebateById(
     debateId: string,
 ): Promise<DebateDetailsDTO> {
+    const startedAt = performance.now();
     const response = await fetch(
         `${process.env.BACKEND_URL}/api/debates/${debateId}`,
         {
@@ -39,6 +53,14 @@ export async function getDebateById(
         },
     ).catch((error: unknown) => {
         throw ApiError.fromUnknown(error);
+    });
+
+    console.info("Backend HTTP response", {
+        method: "GET",
+        path: `/api/debates/${debateId}`,
+        status: response.status,
+        durationMs: Math.round(performance.now() - startedAt),
+        requestId: response.headers.get("X-Request-ID"),
     });
 
     if (!response.ok) {
