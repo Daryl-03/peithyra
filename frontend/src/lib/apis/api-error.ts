@@ -2,14 +2,17 @@ export const DEFAULT_API_ERROR_MESSAGE =
     "Le service est momentanément indisponible. Veuillez réessayer.";
 
 export class ApiError extends Error {
+    public readonly requestId: string | null;
+
     constructor(
         public readonly code: string,
         message: string,
         public readonly status: number,
-        options?: ErrorOptions,
+        options?: ErrorOptions & { requestId?: string | null },
     ) {
         super(message, options);
         this.name = "ApiError";
+        this.requestId = options?.requestId ?? null;
     }
 
     static async fromResponse(response: Response): Promise<ApiError> {
@@ -32,12 +35,17 @@ export class ApiError extends Error {
                 message = body.message;
             }
         }
-        const error = new ApiError(code, message, response.status);
-        console.error("Backend request failed:", {
+        const error = new ApiError(code, message, response.status, {
+            requestId: response.headers.get("X-Request-ID"),
+        });
+        const logLevel =
+            error.status >= 400 && error.status < 500 ? "warn" : "error";
+        console[logLevel]("Backend request failed:", {
             url: response.url,
             status: error.status,
             code: error.code,
             message: error.message,
+            requestId: error.requestId,
         });
         return error;
     }

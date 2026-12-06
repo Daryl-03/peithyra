@@ -1,4 +1,4 @@
-package com.peithyra.api.config.security;
+package com.peithyra.api.config.internal.security;
 
 
 import org.springframework.context.annotation.Bean;

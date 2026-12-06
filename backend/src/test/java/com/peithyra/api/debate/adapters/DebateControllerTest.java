@@ -9,7 +9,7 @@ import com.peithyra.api.debate.internal.application.port.in.JoinDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.LeaveDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.CreateDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.ListDebatesUseCase;
-import com.peithyra.api.config.security.SecurityConfig;
+import com.peithyra.api.config.internal.security.SecurityConfig;
 import com.peithyra.api.debate.internal.application.port.in.ReadDebateUseCase;
 import com.peithyra.api.debate.internal.domain.DebateFormat;
 import com.peithyra.api.debate.internal.domain.DebateSide;

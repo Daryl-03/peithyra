@@ -18,12 +18,20 @@ export async function backendFetch(
     const headers = new Headers(options.headers || {});
     headers.set("Authorization", `Bearer ${token}`);
 
+    const startedAt = performance.now();
     const response = await fetch(url, {
         cache: "no-store",
         ...options,
         headers,
     }).catch((error: unknown) => {
         throw ApiError.fromUnknown(error);
+    });
+    console.info("Backend HTTP response", {
+        method: options.method ?? "GET",
+        path,
+        status: response.status,
+        durationMs: Math.round(performance.now() - startedAt),
+        requestId: response.headers.get("X-Request-ID"),
     });
     if (redirectOnAuthError) {
         if (response.status === 401) redirect("/api/auth/login");
