@@ -14,6 +14,10 @@ spring:
           issuer-uri: ${KINDE_ISSUER_URI}
           jwk-set-uri: ${KINDE_JWK_SET_URI}
 
+logging:
+  pattern:
+    level: "%5p [requestId=%X{requestId}]"
+
 management:
   endpoints:
     web:

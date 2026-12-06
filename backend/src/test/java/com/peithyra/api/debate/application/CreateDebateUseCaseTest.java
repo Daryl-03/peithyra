@@ -78,5 +78,6 @@ public class CreateDebateUseCaseTest {
         assertThrows(DebateAlreadyOngoingException.class, () -> createDebateUseCase.execute(
                 command
         ));
+
     }
 }

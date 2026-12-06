@@ -1,6 +1,6 @@
 package com.peithyra.api.identity.adapters;
 
-import com.peithyra.api.config.security.SecurityConfig;
+import com.peithyra.api.config.internal.security.SecurityConfig;
 import com.peithyra.api.identity.GetUserUseCase;
 import com.peithyra.api.identity.UserView;
 import com.peithyra.api.identity.internal.adapters.web.IdentityController;
