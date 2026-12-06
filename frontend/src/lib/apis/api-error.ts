@@ -38,7 +38,9 @@ export class ApiError extends Error {
         const error = new ApiError(code, message, response.status, {
             requestId: response.headers.get("X-Request-ID"),
         });
-        console.error("Backend request failed:", {
+        const logLevel =
+            error.status >= 400 && error.status < 500 ? "warn" : "error";
+        console[logLevel]("Backend request failed:", {
             url: response.url,
             status: error.status,
             code: error.code,
