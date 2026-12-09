@@ -24,3 +24,8 @@ management:
       exposure:
         include:
           - health
+
+
+peithyra:
+  websocket:
+    allowed-origins: ${PEITHYRA_WEBSOCKET_ALLOWED_ORIGINS}
