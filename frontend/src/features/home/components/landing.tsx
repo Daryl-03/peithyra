@@ -1,10 +1,12 @@
-import { LoginLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
-import { agoraUrl } from "@/features/agora/model/creation";
+import {
+    CreateDebateLink,
+    SignInLink,
+} from "@/features/agora/components/agora-login-link";
 import { FeaturedDebate } from "./featured-debate";
 import { Scene } from "./scene";
 import "./landing.css";
@@ -62,14 +64,12 @@ export function Landing() {
                     />
                 </Link>
                 <nav aria-label="Navigation principale">
-                    <LoginLink className="btn outlined signin">
+                    <SignInLink className="btn outlined signin">
                         Se connecter
-                    </LoginLink>
-                    <MobileMenu account={<LoginLink>Se connecter</LoginLink>}>
+                    </SignInLink>
+                    <MobileMenu account={<SignInLink>Se connecter</SignInLink>}>
                         <Link href="/agora">L’Agora</Link>
-                        <LoginLink postLoginRedirectURL={agoraUrl("1")}>
-                            Lancer un débat
-                        </LoginLink>
+                        <CreateDebateLink>Lancer un débat</CreateDebateLink>
                     </MobileMenu>
                 </nav>
             </header>
@@ -91,13 +91,10 @@ export function Landing() {
                         </p>
                         <div className="buttons">
                             <AgoraLink />
-                            <LoginLink
-                                className="text create"
-                                postLoginRedirectURL={agoraUrl("1")}
-                            >
+                            <CreateDebateLink className="text create">
                                 <Plus className="icon" aria-hidden="true" />
                                 Lancer un débat
-                            </LoginLink>
+                            </CreateDebateLink>
                         </div>
                     </div>
                     <div className="duo" aria-hidden="true">

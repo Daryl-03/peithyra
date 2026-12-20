@@ -1,10 +1,11 @@
-import { LoginLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { Eye, Plus } from "lucide-react";
 import Link from "next/link";
-import { agoraUrl, SUGGESTED_TOPIC } from "@/features/agora/model/creation";
+import { CreateDebateLink } from "@/features/agora/components/agora-login-link";
 import { readPublicFeed } from "@/features/debates/api/public-feed";
 import { hasFreeSeat, selectDebate } from "@/features/debates/model/feed";
 import { Scene } from "./scene";
+
+const SUGGESTED_TOPIC = "Les musées devraient être gratuits.";
 
 export async function FeaturedDebate() {
     const sample = await readPublicFeed().catch(() => null);
@@ -28,13 +29,13 @@ export async function FeaturedDebate() {
                     </h2>
                 </div>
                 {sample ? (
-                    <LoginLink
+                    <CreateDebateLink
                         className="btn outlined"
-                        postLoginRedirectURL={agoraUrl("musees")}
+                        proposition={SUGGESTED_TOPIC}
                     >
                         <Plus className="icon" aria-hidden="true" />
                         Lancer ce débat
-                    </LoginLink>
+                    </CreateDebateLink>
                 ) : (
                     <Link className="btn outlined" href="/agora">
                         Réessayer dans l’Agora

@@ -1,25 +1,19 @@
-import { LoginLink, LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { agoraUrl, type CreationMode } from "../model/creation";
+import { CreateDebateLink, SignInLink } from "./agora-login-link";
 import { AgoraMenu } from "./agora-menu";
 import { NewDebateDialog } from "./new-debate-dialog";
 
 const actionClass =
     "inline-flex h-[40px] flex-none items-center gap-1.5 rounded-[12px] bg-ph-ink px-4 text-[14px] font-semibold leading-[20px] text-ph-surface lg:h-[46px] lg:px-5 lg:text-[15px] lg:leading-[21px] hover:bg-ph-for focus-visible:outline-2 focus-visible:outline-ph-for";
 
-export function AgoraHeader({
-    authenticated,
-    create,
-}: {
-    authenticated: boolean;
-    create?: CreationMode;
-}) {
+export function AgoraHeader({ authenticated }: { authenticated: boolean }) {
     const account = authenticated ? (
         <LogoutLink>Se déconnecter</LogoutLink>
     ) : (
-        <LoginLink>Se connecter</LoginLink>
+        <SignInLink>Se connecter</SignInLink>
     );
     const label = (
         <>
@@ -39,7 +33,6 @@ export function AgoraHeader({
                 </div>
                 {authenticated ? (
                     <NewDebateDialog
-                        create={create}
                         trigger={
                             <button type="button" className={actionClass}>
                                 {label}
@@ -47,12 +40,9 @@ export function AgoraHeader({
                         }
                     />
                 ) : (
-                    <LoginLink
-                        postLoginRedirectURL={agoraUrl("1")}
-                        className={actionClass}
-                    >
+                    <CreateDebateLink className={actionClass}>
                         {label}
-                    </LoginLink>
+                    </CreateDebateLink>
                 )}
                 <AgoraMenu account={account} />
             </nav>

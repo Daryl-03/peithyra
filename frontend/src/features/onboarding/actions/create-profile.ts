@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { InferSafeActionFnResult } from "next-safe-action";
-import { agoraUrl } from "@/features/agora/model/creation";
 import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch } from "@/lib/apis/backend-fetch";
 import { authedClient } from "@/lib/apis/safe-action";
@@ -15,7 +14,7 @@ export type CreateProfileActionResult = InferSafeActionFnResult<
 
 export const createProfile = authedClient
     .inputSchema(onboardingFormSchema)
-    .action(async ({ parsedInput: { username, create } }) => {
+    .action(async ({ parsedInput: { username } }) => {
         const response = await backendFetch("/identity/register", {
             method: "POST",
             headers: {
@@ -29,5 +28,5 @@ export const createProfile = authedClient
         if (!response.ok) throw await ApiError.fromResponse(response);
 
         revalidatePath("/", "layout");
-        redirect(agoraUrl(create));
+        redirect("/agora");
     });

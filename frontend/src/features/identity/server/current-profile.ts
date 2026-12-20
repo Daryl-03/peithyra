@@ -3,7 +3,6 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
-import type { CreationMode } from "@/features/agora/model/creation";
 import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch } from "@/lib/apis/backend-fetch";
 
@@ -42,14 +41,13 @@ export async function getCurrentProfile(): Promise<ProfileState> {
     }
 }
 
-export async function requireOnboardedUser(create?: CreationMode) {
+export async function requireOnboardedUser() {
     await connection();
 
     const result = await getCurrentProfile();
 
     if (result.status === "unauthorized") redirect("/api/auth/login");
-    if (result.status === "missing")
-        redirect(create ? `/onboarding?create=${create}` : "/onboarding");
+    if (result.status === "missing") redirect("/onboarding");
     if (result.status === "ready") return result.profile;
 
     throw new Error("Unable to load the current profile");

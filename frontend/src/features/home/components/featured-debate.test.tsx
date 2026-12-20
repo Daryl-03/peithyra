@@ -1,21 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { consumeCreationIntent } from "@/features/agora/model/debate-creation-intent";
 import { readPublicFeed } from "@/features/debates/api/public-feed";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { FeaturedDebate } from "./featured-debate";
 
 vi.mock("@/features/debates/api/public-feed", () => ({
     readPublicFeed: vi.fn(),
-}));
-vi.mock("@kinde-oss/kinde-auth-nextjs/components", () => ({
-    LoginLink: ({
-        children,
-        postLoginRedirectURL,
-    }: {
-        children: ReactNode;
-        postLoginRedirectURL: string;
-    }) => <a href={postLoginRedirectURL}>{children}</a>,
 }));
 
 const live: DebateSummary = {
@@ -86,11 +77,16 @@ test("links to a finished debate when there is no direct or seat", async () => {
 test("offers a suggested topic without inventing a live debate", async () => {
     await show({ ...live, status: "CANCELED" });
     expect(screen.queryByText("En direct")).toBeNull();
-    expect(
-        screen
-            .getByRole("link", { name: "Lancer ce débat" })
-            .getAttribute("href"),
-    ).toBe("/agora?create=musees");
+    const link = screen.getByRole("link", { name: "Lancer ce débat" });
+    expect(link.getAttribute("href")).toMatch(/^\/api\/auth\/login\??$/);
+    expect(consumeCreationIntent()).toBeNull();
+    document.addEventListener("click", (event) => event.preventDefault(), {
+        once: true,
+    });
+    fireEvent.click(link);
+    expect(consumeCreationIntent()?.proposition).toBe(
+        screen.getByRole("heading").textContent,
+    );
 });
 test("distinguishes an unavailable service from an empty feed", async () => {
     vi.mocked(readPublicFeed).mockRejectedValueOnce(new Error("offline"));

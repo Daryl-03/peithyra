@@ -2,7 +2,6 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import type { Metadata } from "next";
 import { AgoraExperience } from "@/features/agora/components/agora-experience";
 import { AgoraHeader } from "@/features/agora/components/agora-header";
-import { parseCreationMode } from "@/features/agora/model/creation";
 import { loadAgoraView } from "@/features/agora/server/live-source";
 import { requireOnboardedUser } from "@/features/identity/server/current-profile";
 
@@ -33,15 +32,14 @@ export default async function AgoraPage({
         searchParams,
         getKindeServerSession().isAuthenticated(),
     ]);
-    const create = authenticated ? parseCreationMode(params.create) : undefined;
     // La lecture est publique. Le rendu membre reste conditionné au profil.
     const [view] = await Promise.all([
         readView(params.ui, params.debate),
-        authenticated ? requireOnboardedUser(create) : null,
+        authenticated ? requireOnboardedUser() : null,
     ]);
     return (
         <div className="ph flex min-h-dvh w-full flex-col">
-            <AgoraHeader authenticated={!!authenticated} create={create} />
+            <AgoraHeader authenticated={!!authenticated} />
             <AgoraExperience view={view} />
         </div>
     );

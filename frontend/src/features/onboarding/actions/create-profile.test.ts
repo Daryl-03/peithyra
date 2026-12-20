@@ -33,18 +33,6 @@ afterEach(() => {
 });
 
 describe("createProfile", () => {
-    test.each([
-        "1",
-        "musees",
-    ] as const)("preserves the create intent %s without sending it to the backend", async (create) => {
-        fetchMock.mockResolvedValue(new Response(null, { status: 201 }));
-        await expect(
-            createProfile({ username: "Camille", create }),
-        ).rejects.toThrow("NEXT_REDIRECT");
-        const body = fetchMock.mock.calls[0][1]?.body as URLSearchParams;
-        expect(body.toString()).toBe("username=Camille");
-        expect(redirect).toHaveBeenCalledWith(`/agora?create=${create}`);
-    });
     test("posts the trimmed username, revalidates the layout and redirects on success", async () => {
         fetchMock.mockResolvedValue(new Response(null, { status: 201 }));
         await expect(

@@ -1,7 +1,7 @@
 "use client";
 
 import { MoveRight } from "lucide-react";
-import { type ReactElement, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -10,32 +10,31 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { type CreationMode, SUGGESTED_TOPIC } from "../model/creation";
+import { consumeCreationIntent } from "../model/debate-creation-intent";
 import { NewDebateForm } from "./new-debate-form";
 
 export function NewDebateDialog({
     trigger,
-    create,
 }: {
-    create?: CreationMode;
     /**
      * Déclencheur optionnel (en-tête de l’Agora : appel à l'action sombre).
      * Sans valeur, le déclencheur historique est conservé tel quel.
      */
     trigger?: ReactElement;
 }) {
-    const [open, setOpen] = useState(!!create);
-    const [topic, setTopic] = useState(
-        create === "musees" ? SUGGESTED_TOPIC : "",
-    );
+    const [open, setOpen] = useState(false);
+    const [topic, setTopic] = useState("");
+
+    useEffect(() => {
+        const intent = consumeCreationIntent();
+        if (!intent) return;
+        setTopic(intent.proposition);
+        setOpen(true);
+    }, []);
+
     function changeOpen(next: boolean) {
         setOpen(next);
-        if (!next && create) {
-            setTopic("");
-            const url = new URL(window.location.href);
-            url.searchParams.delete("create");
-            window.history.replaceState(null, "", url);
-        }
+        if (!next) setTopic("");
     }
 
     return (
