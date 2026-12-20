@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { freeSide } from "../model/feed";
-import type { HomeDebate } from "../model/types";
 
 /**
  * Invitation discrète sous la liste : une seule place libre, celle qui attend
@@ -11,7 +11,7 @@ export function OpenSeat({
     seat,
     preview,
 }: {
-    seat: HomeDebate | null;
+    seat: DebateSummary | null;
     preview: boolean;
 }) {
     if (!seat) return null;

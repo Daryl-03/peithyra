@@ -10,21 +10,36 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { type CreationMode, SUGGESTED_TOPIC } from "../model/creation";
 import { NewDebateForm } from "./new-debate-form";
 
 export function NewDebateDialog({
     trigger,
+    create,
 }: {
+    create?: CreationMode;
     /**
-     * Déclencheur optionnel (en-tête accueil : appel à l'action sombre).
+     * Déclencheur optionnel (en-tête de l’Agora : appel à l'action sombre).
      * Sans valeur, le déclencheur historique est conservé tel quel.
      */
     trigger?: ReactElement;
 }) {
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(!!create);
+    const [topic, setTopic] = useState(
+        create === "musees" ? SUGGESTED_TOPIC : "",
+    );
+    function changeOpen(next: boolean) {
+        setOpen(next);
+        if (!next && create) {
+            setTopic("");
+            const url = new URL(window.location.href);
+            url.searchParams.delete("create");
+            window.history.replaceState(null, "", url);
+        }
+    }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={changeOpen}>
             <DialogTrigger
                 render={
                     trigger ?? (
@@ -35,11 +50,14 @@ export function NewDebateDialog({
                     )
                 }
             />
-            <DialogContent>
+            <DialogContent className="max-h-[92dvh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>New debate</DialogTitle>
+                    <DialogTitle>Lancer un débat</DialogTitle>
                 </DialogHeader>
-                <NewDebateForm onSuccess={() => setOpen(false)} />
+                <NewDebateForm
+                    initialProposition={topic}
+                    onSuccess={() => changeOpen(false)}
+                />
             </DialogContent>
         </Dialog>
     );

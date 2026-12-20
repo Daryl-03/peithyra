@@ -1,6 +1,7 @@
 export type DebateSummary = {
     id: string;
     proposition: string;
+    creatorId?: string;
     status: DebateStatus;
     createdAt: string;
     participants: ParticipantSummary[];

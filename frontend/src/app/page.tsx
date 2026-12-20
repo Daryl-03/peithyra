@@ -1,45 +1,29 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
-
-import { HomeExperience } from "@/features/home/components/home-experience";
-import { loadHomeView } from "@/features/home/server/live-source";
+import { isUuid } from "@/features/debates/model/feed";
+import { Landing } from "@/features/home/components/landing";
 
 export default async function Home({
     searchParams,
 }: {
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
+    searchParams: Promise<{
+        debate?: string | string[];
+        ui?: string | string[];
+    }>;
 }) {
-    const params = await searchParams;
-    const ui = typeof params.ui === "string" ? params.ui : undefined;
-    const debateParam =
-        typeof params.debate === "string" ? params.debate : undefined;
-
-    // Démonstration isolée : développement local explicitement activé et
-    // paramètre présent. Les exemples sont lus côté serveur uniquement et
-    // aucun identifiant fictif n'est envoyé au service réel.
+    const { debate, ui } = await searchParams;
+    const query = new URLSearchParams();
+    // Preserve previously shared spectator links and the opt-in local preview.
+    if (typeof debate === "string" && isUuid(debate))
+        query.set("debate", debate);
     if (
         process.env.NODE_ENV === "development" &&
         process.env.PEITHYRA_UI_PREVIEW === "1" &&
+        typeof ui === "string" &&
         ui
-    ) {
-        const { loadDemoView } = await import(
-            "@/features/home/server/demo-source"
-        );
-        return <HomeExperience view={loadDemoView(ui, debateParam ?? null)} />;
-    }
-
-    await connection();
-
-    const { isAuthenticated } = getKindeServerSession();
-
-    // Règle d'accès de `/` : pour un membre, l'accueil est Agora.
-    if (await isAuthenticated()) {
-        redirect("/agora");
-    }
-
-    // Accueil visiteur : même expérience qu'Agora, données réelles, aucune
-    // redirection. La lecture du détail reste publique au contrat.
-    const view = await loadHomeView(debateParam ?? null);
-    return <HomeExperience view={view} />;
+    )
+        query.set("ui", ui);
+    if (query.size) redirect(`/agora?${query}`);
+    if (await getKindeServerSession().isAuthenticated()) redirect("/agora");
+    return <Landing />;
 }

@@ -45,3 +45,10 @@ export function progressPercent(
     if (remaining === null || durationSeconds <= 0) return null;
     return remaining / durationSeconds;
 }
+
+export function formatDuration(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    const rest = seconds % 60;
+    if (!minutes) return `${rest} s`;
+    return `${minutes} min${rest ? ` ${rest} s` : ""}`;
+}

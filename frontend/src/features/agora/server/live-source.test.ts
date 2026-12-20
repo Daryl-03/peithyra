@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { DebateDetailsDTO } from "@/features/debates/api/debate-details-dto";
 import type { DebateSummaryDTO } from "@/features/debates/api/debate-summary-dto";
-import { loadHomeView } from "./live-source";
+import { loadAgoraView } from "./live-source";
 
 const BACKEND = "http://localhost:8080";
 const UUID_A = "00000000-0000-4000-8000-00000000000a";
@@ -129,7 +129,7 @@ afterEach(() => {
     vi.unstubAllEnvs();
 });
 
-describe("loadHomeView", () => {
+describe("loadAgoraView", () => {
     test("reads the list page by page without a status filter and enriches the selected debate", async () => {
         fetchMock.mockImplementation(
             route(
@@ -156,7 +156,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         // Contrat de liste : page/size uniquement, jamais de filtre de statut.
         expect(fetchMock).toHaveBeenCalledWith(
@@ -246,7 +246,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         expect(listUrls()).toHaveLength(2);
         // La première occurrence gagne : la ligne de A garde sa proposition.
@@ -304,7 +304,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         expect(listUrls()).toEqual([
             `${BACKEND}/api/debates?page=0&size=20`,
@@ -322,7 +322,7 @@ describe("loadHomeView", () => {
     test("yields a clean error state when the first page fails", async () => {
         fetchMock.mockImplementation(route({ 0: errorResponse(500) }, {}));
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         expect(view.error).toBe(true);
         expect(view.feed).toEqual([]);
@@ -350,7 +350,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         expect(view.error).toBeUndefined();
         expect(listUrls()).toHaveLength(2);
@@ -386,7 +386,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView(UUID_B);
+        const view = await loadAgoraView(UUID_B);
 
         expect(view.selectedId).toBe(UUID_B);
         expect(detailUrls()).toEqual([`${BACKEND}/api/debates/${UUID_B}`]);
@@ -407,7 +407,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView(UUID_B);
+        const view = await loadAgoraView(UUID_B);
 
         // Le détail hors liste n'est lu qu'une fois : la scène le réutilise.
         expect(detailUrls()).toEqual([`${BACKEND}/api/debates/${UUID_B}`]);
@@ -443,7 +443,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView(UUID_B);
+        const view = await loadAgoraView(UUID_B);
 
         expect(view.notice).toBe("Le débat demandé n'est plus disponible.");
         // Le sujet demandé n'est pas ajouté ; la sélection retombe sur la liste.
@@ -469,7 +469,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView(UUID_B);
+        const view = await loadAgoraView(UUID_B);
 
         expect(view.notice).toBe(
             "Le débat demandé n'est pas ouvert à la consultation.",
@@ -493,7 +493,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView(UUID_B);
+        const view = await loadAgoraView(UUID_B);
 
         expect(view.notice).toBe("Le débat demandé n'a pas pu être chargé.");
         expect(view.selectedId).toBe(UUID_A);
@@ -513,7 +513,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView("pas-un-uuid");
+        const view = await loadAgoraView("pas-un-uuid");
 
         expect(requestedUrls().some((url) => url.includes("pas-un-uuid"))).toBe(
             false,
@@ -535,7 +535,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         // La scène retombe sur son état générique ; la ligne garde le résumé.
         expect(view.stage).toBeNull();
@@ -566,7 +566,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         expect(listUrls()).toHaveLength(1);
         expect(detailUrls()).toHaveLength(0);
@@ -583,7 +583,7 @@ describe("loadHomeView", () => {
     test("yields an error state when the network read fails", async () => {
         fetchMock.mockRejectedValue(new Error("réseau indisponible"));
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         expect(view.error).toBe(true);
         expect(view.feed).toEqual([]);
@@ -618,7 +618,7 @@ describe("loadHomeView", () => {
             ),
         );
 
-        const view = await loadHomeView();
+        const view = await loadAgoraView();
 
         expect(view.seat?.id).toBe(UUID_A);
         expect(view.seat?.participants).toEqual([

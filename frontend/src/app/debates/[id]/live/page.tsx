@@ -92,7 +92,7 @@ export default async function DebatePage({
             <DebateReadyPanel
                 participants={debate.participants}
                 currentParticipant={currentParticipant}
-				debateId={debateId}
+                debateId={debateId}
                 setReadyAction={async (ready: boolean) => {
                     "use server";
                     return setReadyAction({ debateId, ready });

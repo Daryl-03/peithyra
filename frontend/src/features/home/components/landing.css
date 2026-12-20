@@ -1,0 +1,679 @@
+.ph.landing {
+    --edge: clamp(32px, 6.45vw, 124px);
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--ph-bg);
+    font: 100% / 1.45 var(--ph-font-body);
+    font-synthesis: none;
+    letter-spacing: -0.009em;
+    overflow-x: clip;
+    a {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+    .btn,
+    .create {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+        text-align: center;
+        min-height: 44px;
+    }
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+    a:focus-visible {
+        outline: 3px solid var(--ph-for-strong);
+        outline-offset: 4px;
+    }
+    h1,
+    h2,
+    h3 {
+        font-family: var(--ph-font-display);
+        font-variation-settings: "opsz" 40;
+        font-weight: 750;
+        line-height: 1.04;
+        letter-spacing: -0.036em;
+        text-wrap: balance;
+    }
+    em {
+        font-style: normal;
+    }
+    img,
+    svg {
+        display: block;
+    }
+    img {
+        width: 100%;
+        height: auto;
+    }
+    .icon {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+    }
+    .wrap {
+        width: min(calc(100% - var(--edge) * 2), 1240px);
+        margin-inline: auto;
+    }
+    header,
+    nav,
+    .buttons,
+    .metadata {
+        display: flex;
+        align-items: center;
+    }
+    header {
+        height: clamp(86px, 11.8svh, 112px);
+        justify-content: space-between;
+    }
+    .logo {
+        width: 179px;
+    }
+    nav {
+        gap: clamp(26px, 3vw, 46px);
+        font-size: 0.97rem;
+    }
+    .text:hover {
+        color: var(--ph-for);
+    }
+    .btn {
+        padding: 0 25px;
+        min-height: 54px;
+        border-radius: 13px;
+        font-size: 1.04rem;
+        letter-spacing: -0.015em;
+        font-weight: 650;
+        line-height: 1.25;
+    }
+    .primary {
+        color: white;
+        background: var(--ph-ink);
+    }
+    .primary:hover {
+        background: var(--ph-for);
+    }
+    .outlined {
+        box-shadow: inset 0 0 0 1.4px var(--ph-ink);
+    }
+    .outlined:hover {
+        background: var(--ph-ink);
+        color: white;
+    }
+    .signin {
+        min-height: 43px;
+        font-size: 0.95rem;
+        padding-inline: 20px;
+        border-radius: 11px;
+    }
+    .meeting {
+        display: grid;
+        grid-template-columns: 45% 55%;
+        align-items: center;
+        padding-top: clamp(36px, 6.3svh, 84px);
+        padding-bottom: clamp(44px, 6.8svh, 96px);
+    }
+    .lead {
+        position: relative;
+        z-index: 1;
+    }
+    .lead h1 {
+        font-size: clamp(4.5rem, min(7.35vw, 11.5svh), 6.85rem);
+        font-weight: 800;
+        line-height: 0.954;
+        letter-spacing: -0.025em;
+        margin-left: -0.044em;
+        text-wrap: initial;
+    }
+    .lead h1 em {
+        display: inline-block;
+        position: relative;
+        white-space: nowrap;
+    }
+    .lead h1 em {
+        color: var(--ph-for-strong);
+    }
+    h1 em svg {
+        width: 99%;
+        position: absolute;
+        left: 1%;
+        bottom: -0.18em;
+        height: 0.19em;
+        color: var(--ph-against-strong);
+        overflow: visible;
+    }
+    .lead p {
+        margin: clamp(32px, 4.7svh, 46px) 0 clamp(24px, 3.8svh, 38px);
+        font-size: clamp(1.0625rem, 1.36vw, 1.2rem);
+        line-height: 1.52;
+        max-width: 28em;
+        letter-spacing: -0.018em;
+        max-inline-size: min(100%, 26em);
+    }
+    .buttons {
+        gap: 30px;
+    }
+    .create {
+        gap: 6px;
+    }
+    .create .icon {
+        stroke-width: 2.1;
+    }
+    .duo {
+        position: relative;
+        width: 100%;
+        margin-left: 2%;
+        padding-top: 18%;
+        isolation: isolate;
+        align-self: center;
+        transform: rotate(1.7deg);
+    }
+    .duo {
+        mix-blend-mode: multiply;
+    }
+    .duo img,
+    .peithyra-scene {
+        filter: contrast(1.04);
+    }
+    .bubble {
+        position: absolute;
+        height: auto;
+        overflow: visible;
+        fill: white;
+        stroke: var(--ph-ink);
+        stroke-width: 4.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .bubble text {
+        font: 800 40px var(--ph-font-display);
+        font-variation-settings: "opsz" 40;
+        letter-spacing: -1px;
+        stroke: none;
+        fill: var(--ph-ink);
+    }
+    .yes {
+        top: -1%;
+        left: 21%;
+        transform: rotate(-9deg);
+        width: 23%;
+    }
+    .but {
+        top: 3%;
+        right: 13%;
+        transform: rotate(7deg);
+        width: 28%;
+    }
+    .spot {
+        border-block: 1px solid var(--ph-line);
+        display: flex;
+        align-items: center;
+        gap: clamp(24px, 3.3vw, 56px);
+        padding: clamp(24px, 3.5svh, 44px) 3px;
+        margin-bottom: clamp(6px, 1.35svh, 24px);
+    }
+    .spot .peithyra-scene {
+        --largeur: clamp(125px, 11.9vw, 171px);
+    }
+    .feature {
+        min-width: 0;
+        flex: 1;
+        overflow-wrap: anywhere;
+    }
+    .feature h2 {
+        font-size: clamp(1.6rem, 2.38vw, 2.3rem);
+        margin-top: 7px;
+        line-height: 1.1;
+        font-weight: 700;
+        letter-spacing: -0.036em;
+    }
+    .metadata {
+        font-size: 1rem;
+        font-weight: 500;
+        gap: 12px;
+    }
+    .metadata {
+        color: var(--ph-ink-soft);
+    }
+    .status {
+        color: var(--ph-ink);
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+    }
+    .live::before {
+        flex: none;
+        content: "";
+        display: inline-block;
+        height: 10px;
+        width: 10px;
+        background: var(--ph-live);
+        border-radius: 50%;
+    }
+    .sep {
+        flex: none;
+        width: 3.5px;
+        height: 3.5px;
+        border-radius: 50%;
+        background: #939390;
+    }
+    .spot .btn {
+        min-height: 48px;
+        font-size: 1rem;
+        padding-inline: 22px;
+        border-radius: 12px;
+        gap: 10px;
+    }
+    .spot .btn .icon {
+        width: 19px;
+        height: 19px;
+    }
+    @media (min-width: 1051px) and (max-height: 750px) {
+        header {
+            height: 84px;
+        }
+        .meeting {
+            padding: 30px 0 42px;
+        }
+        .lead h1 {
+            font-size: min(7.65vw, 5.4rem);
+        }
+        .duo {
+            max-width: 580px;
+            justify-self: end;
+            padding-top: min(18%, 108px);
+        }
+        .lead p {
+            margin: 30px 0 22px;
+        }
+        .spot {
+            padding-block: 20px;
+        }
+    }
+    @media (max-width: 1110px) {
+        & {
+            --edge: 5vw;
+        }
+        .meeting {
+            grid-template-columns: 47% 53%;
+        }
+        .lead p {
+            max-width: 94%;
+        }
+        .wide {
+            display: none;
+        }
+        .buttons {
+            gap: 20px;
+        }
+        .buttons .btn {
+            padding-inline: 19px;
+            font-size: 1rem;
+        }
+        .create {
+            font-size: 0.96rem;
+        }
+    }
+    @media (max-width: 930px) {
+        .meeting {
+            grid-template-columns: 48% 52%;
+        }
+        .lead h1 {
+            font-size: 8.2vw;
+        }
+        .lead p {
+            font-size: 1rem;
+            margin: 31px 0 20px;
+        }
+        .buttons {
+            gap: 14px;
+        }
+        .buttons .btn {
+            font-size: 0.94rem;
+            padding-inline: 15px;
+            min-height: 49px;
+        }
+        .create {
+            font-size: 0.92rem;
+            gap: 2px;
+        }
+        .spot {
+            gap: 20px;
+        }
+        .spot .peithyra-scene {
+            --largeur: 110px;
+        }
+        .metadata {
+            font-size: 0.94rem;
+        }
+        .spot .btn {
+            padding-inline: 18px;
+        }
+    }
+    @media (max-width: 767px) {
+        & {
+            --edge: clamp(18px, 5.25vw, 32px);
+        }
+        header {
+            height: 70px;
+        }
+        .logo {
+            width: 150px;
+        }
+        .meeting {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: clamp(14px, 2.7svh, 32px) 0 clamp(26px, 4svh, 42px);
+        }
+        .duo {
+            order: -1;
+            width: min(80vw, 38svh, 369px);
+            margin: 0 0 clamp(18px, 2.9svh, 34px);
+            padding-top: min(14.4vw, 6.84svh, 66px);
+            transform: rotate(1deg);
+        }
+        .lead h1 {
+            font-size: clamp(2.3rem, 10vw, 4.5rem);
+            line-height: 0.98;
+            letter-spacing: -0.032em;
+            margin: 0;
+        }
+        .lead h1 br {
+            display: none;
+        }
+        .lead h1 {
+            max-width: 9.6em;
+            margin: auto;
+            text-wrap: initial;
+            width: 100%;
+        }
+        .lead p {
+            font-size: 1rem;
+            line-height: 1.44;
+            margin: 24px auto 21px;
+            max-width: 26em;
+            text-wrap: balance;
+        }
+        .buttons {
+            gap: 16px;
+            justify-content: center;
+        }
+        .buttons .btn {
+            min-height: 48px;
+            font-size: 0.97rem;
+            padding-inline: 16px;
+        }
+        .create {
+            gap: 3px;
+            font-size: 0.92rem;
+        }
+        .spot {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: "subject image" "watch image";
+            padding: 24px 0;
+            gap: 17px 4px;
+            max-width: 530px;
+        }
+        .feature {
+            grid-area: subject;
+        }
+        .spot .peithyra-scene {
+            grid-area: image;
+            --largeur: clamp(86px, 23vw, 141px);
+            align-self: center;
+        }
+        .spot .btn {
+            grid-area: watch;
+            justify-self: start;
+            min-height: 42px;
+            border-radius: 10px;
+            font-size: 0.93rem;
+            box-shadow: inset 0 0 0 1.2px var(--ph-ink);
+            padding-inline: 16px;
+        }
+        .metadata {
+            font-size: 0.875rem;
+            gap: 8px;
+            flex-wrap: wrap;
+            row-gap: 2px;
+        }
+        .status {
+            gap: 6px;
+        }
+        .live:before {
+            width: 8px;
+            height: 8px;
+        }
+        .feature h2 {
+            font-size: clamp(1.42rem, 5.5vw, 1.8rem);
+            margin-top: 8px;
+        }
+    }
+    @media (max-width: 385px) {
+        .buttons {
+            gap: 11px;
+        }
+        .buttons .btn {
+            font-size: 0.9rem;
+            padding-inline: 12px;
+        }
+        .create {
+            font-size: 0.875rem;
+        }
+        .lead h1 {
+            font-size: 10vw;
+        }
+        .metadata {
+            font-size: 0.82rem;
+            gap: 6px;
+        }
+        .spot .peithyra-scene {
+            --largeur: 73px;
+        }
+    }
+    @media (max-width: 350px) {
+        .buttons {
+            flex-direction: column;
+            gap: 2px;
+        }
+        .buttons .btn {
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .spot {
+            grid-template-areas: "subject subject" "watch image";
+        }
+        .spot .peithyra-scene {
+            --largeur: 85px;
+        }
+    }
+    @media (max-width: 767px) {
+        .spot {
+            margin-bottom: 20px;
+        }
+    }
+    @media (max-width: 767px) {
+        .signin {
+            display: none;
+        }
+    }
+    /* La section explicative reste dans la page. */
+    .explanation {
+        padding: clamp(62px, 7vw, 100px) 0 clamp(70px, 7.3vw, 110px);
+        text-align: center;
+        outline: none;
+    }
+    .explanation h2,
+    .invitation h2 {
+        font-size: clamp(2.7rem, 4.35vw, 4.3rem);
+        font-weight: 800;
+        letter-spacing: -0.037em;
+    }
+    .scenes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(24px, 3vw, 44px);
+        margin: clamp(46px, 4.5vw, 76px) auto 0;
+        padding: 0;
+        list-style: none;
+    }
+    .scenes li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 26px;
+    }
+    .scenes .peithyra-scene {
+        --largeur: clamp(157px, 16vw, 238px);
+    }
+    .scenes [data-scene="chercher"] {
+        transform: scaleX(-1);
+    }
+    .scenes h3 {
+        line-height: 1.13;
+        font-size: clamp(1.34rem, 2.03vw, 1.96rem);
+        letter-spacing: -0.03em;
+    }
+    .scenes p {
+        margin: 12px auto 0;
+        max-width: 20em;
+        font-size: clamp(1rem, 1.22vw, 1.125rem);
+        line-height: 1.5;
+        text-wrap: pretty;
+        color: #48484e;
+    }
+    .invitation {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(40px, 7.25vw, 110px);
+        border-top: 1px solid var(--ph-line);
+        padding: clamp(60px, 6.4vw, 108px) 0;
+    }
+    .invitation .peithyra-scene {
+        --largeur: clamp(240px, 27vw, 400px);
+    }
+    .invitation em {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+        color: var(--ph-for-strong);
+    }
+    .invitation em svg {
+        width: 100%;
+        height: 0.18em;
+        position: absolute;
+        left: 0;
+        bottom: -0.13em;
+        color: var(--ph-against-strong);
+    }
+    .invitation .btn {
+        margin-top: clamp(28px, 2.5vw, 39px);
+    }
+    @media (min-width: 768px) and (max-width: 990px) {
+        .scenes h3 {
+            min-height: 2.26em;
+            display: grid;
+            place-items: center;
+        }
+        .scenes p {
+            margin-top: 8px;
+        }
+        .invitation h2 {
+            font-size: 4.7vw;
+        }
+    }
+    @media (max-width: 767px) {
+        .explanation,
+        .invitation {
+            max-width: 530px;
+        }
+        .explanation {
+            padding: 42px 0 54px;
+        }
+        .explanation h2 {
+            font-size: clamp(1.64rem, 8vw, 2.55rem);
+        }
+        .scenes {
+            grid-template-columns: 1fr;
+            margin-top: 40px;
+            gap: 34px;
+            text-align: left;
+        }
+        .scenes li {
+            display: grid;
+            grid-template-columns: 31% 1fr;
+            gap: 5%;
+        }
+        .scenes li:nth-child(2) {
+            grid-template-columns: 1fr 31%;
+        }
+        .scenes li:nth-child(2) .peithyra-scene {
+            order: 1;
+        }
+        .scenes .peithyra-scene {
+            --largeur: 100%;
+        }
+        .scenes [data-scene="ecrire"] {
+            transform: scaleX(-1);
+        }
+        .scenes [data-scene="chercher"] {
+            transform: none;
+        }
+        .scenes h3 {
+            font-size: clamp(1.28rem, 5.6vw, 1.6rem);
+        }
+        .scenes p {
+            margin: 7px 0 0;
+            line-height: 1.43;
+            text-wrap: pretty;
+        }
+        .invitation {
+            flex-direction: column;
+            gap: 22px;
+            text-align: center;
+            padding: 44px 0 54px;
+        }
+        .invitation .peithyra-scene {
+            --largeur: min(54vw, 228px);
+        }
+        .invitation h2 {
+            font-size: clamp(2rem, 9.3vw, 2.75rem);
+        }
+        .invitation .btn {
+            min-height: 48px;
+            font-size: 0.97rem;
+            margin-top: 26px;
+            padding-inline: 20px;
+        }
+    }
+    .spot .btn {
+        flex: none;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+    .metadata > span:last-child {
+        min-width: 0;
+    }
+    .metadata {
+        flex-wrap: wrap;
+    }
+    .buttons > a {
+        white-space: nowrap;
+    }
+}

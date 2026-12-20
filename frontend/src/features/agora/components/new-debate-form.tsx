@@ -30,7 +30,13 @@ import {
 } from "../models/create-debate-schema";
 import { DebateSide } from "../models/debate-side";
 
-export function NewDebateForm({ onSuccess }: { onSuccess?: () => void }) {
+export function NewDebateForm({
+    onSuccess,
+    initialProposition = "",
+}: {
+    onSuccess?: () => void;
+    initialProposition?: string;
+}) {
     const [customTurnTime, setCustomTurnTime] = useState(
         ![60, 180, 600].includes(
             defaultCreateDebateValues.turnTimeLimitSeconds,
@@ -38,7 +44,10 @@ export function NewDebateForm({ onSuccess }: { onSuccess?: () => void }) {
     );
     const form = useForm<z.infer<typeof createDebateFormSchema>>({
         resolver: zodResolver(createDebateFormSchema),
-        defaultValues: defaultCreateDebateValues,
+        defaultValues: {
+            ...defaultCreateDebateValues,
+            proposition: initialProposition,
+        },
         mode: "onBlur",
     });
 

@@ -2,10 +2,11 @@
 
 import { SmilePlus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ParticipantSummary } from "@/features/debates/model/debate-summary";
+import type { DebateMessage } from "@/features/debates/model/types";
 import { cn } from "@/lib/utils";
 import { dedupeMessages, sortMessages } from "../model/thread";
 import { formatClockLabel } from "../model/time";
-import type { HomeMessage, HomeParticipant } from "../model/types";
 
 const CAMP_TEXT: Record<string, string> = {
     FOR: "text-ph-for",
@@ -57,8 +58,8 @@ export function MessageThread({
     className,
 }: {
     debateId: string;
-    messages: HomeMessage[];
-    participants: HomeParticipant[];
+    messages: DebateMessage[];
+    participants: ParticipantSummary[];
     timeZone: string;
     interactive: boolean;
     reactionPalette: string[];
@@ -87,6 +88,7 @@ export function MessageThread({
         top: number;
     } | null>(null);
     const [hasNew, setHasNew] = useState(false);
+    const followThread = useRef(true);
     const prevCountRef = useRef(ordered.length);
 
     const emojis = useMemo(
@@ -112,6 +114,7 @@ export function MessageThread({
         prevCountRef.current = ordered.length;
         setHasNew(false);
         setOpenPalette(null);
+        followThread.current = true;
         setMyReactions({});
     }, [debateId]);
 
@@ -123,8 +126,7 @@ export function MessageThread({
         if (ordered.length <= previous) return;
         const node = scrollRef.current;
         if (!node) return;
-        const distance = node.scrollHeight - node.scrollTop - node.clientHeight;
-        if (distance < 48) {
+        if (followThread.current) {
             node.scrollTop = node.scrollHeight;
             setHasNew(false);
         } else {
@@ -148,15 +150,30 @@ export function MessageThread({
             if (triggerRefs.current.get(openPalette)?.contains(target)) return;
             closePalette(true);
         };
-        const onScroll = () => closePalette(false);
+        // Un événement de défilement antérieur au clic peut arriver après
+        // l’ouverture. Fermer uniquement si la bulle a effectivement bougé.
+        const anchor =
+            bubbleRefs.current.get(openPalette) ??
+            triggerRefs.current.get(openPalette);
+        const initial = anchor?.getBoundingClientRect();
+        const onScroll = () => {
+            const rect = anchor?.getBoundingClientRect();
+            if (
+                !rect ||
+                rect.top !== initial?.top ||
+                rect.left !== initial?.left
+            )
+                closePalette(false);
+        };
+        const onResize = () => closePalette(false);
         document.addEventListener("keydown", onKeyDown);
         document.addEventListener("pointerdown", onPointerDown);
-        scrollRef.current?.addEventListener("scroll", onScroll);
+        window.addEventListener("resize", onResize);
         window.addEventListener("scroll", onScroll, true);
         return () => {
             document.removeEventListener("keydown", onKeyDown);
             document.removeEventListener("pointerdown", onPointerDown);
-            scrollRef.current?.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onResize);
             window.removeEventListener("scroll", onScroll, true);
         };
     }, [openPalette, closePalette]);
@@ -225,6 +242,12 @@ export function MessageThread({
         <div className={cn("relative", className)}>
             <div
                 ref={scrollRef}
+                onScroll={({ currentTarget: node }) => {
+                    followThread.current =
+                        node.scrollHeight - node.scrollTop - node.clientHeight <
+                        48;
+                    if (followThread.current) setHasNew(false);
+                }}
                 data-ui="thread"
                 className={cn(
                     "flex flex-col gap-[12px] lg:gap-[13px]",
@@ -366,7 +389,7 @@ function ReactionRow({
     onToggle,
     registerTrigger,
 }: {
-    message: HomeMessage;
+    message: DebateMessage;
     mine: string | null;
     open: boolean;
     onToggle: (id: string) => void;
@@ -381,7 +404,7 @@ function ReactionRow({
               )
             : [...message.reactions, { emoji: mine, count: 1 }]
         : message.reactions;
-    const showTrigger = message.reactions.length === 0 || Boolean(mine);
+
     return (
         <div className="flex flex-none items-end gap-[7px] pb-[2px]">
             {reactions.map((reaction) => (
@@ -394,19 +417,18 @@ function ReactionRow({
                     <span className="ph-numeric">{reaction.count}</span>
                 </span>
             ))}
-            {showTrigger ? (
-                <button
-                    type="button"
-                    ref={(element) => registerTrigger(message.id, element)}
-                    aria-label="Ajouter une réaction à ce message"
-                    aria-expanded={open}
-                    aria-haspopup="true"
-                    onClick={() => onToggle(message.id)}
-                    className="grid h-8 w-8 place-items-center rounded-full text-ph-ink-soft hover:text-ph-ink focus-visible:outline-2 focus-visible:outline-ph-for"
-                >
-                    <SmilePlus aria-hidden="true" className="h-4 w-4" />
-                </button>
-            ) : null}
+
+            <button
+                type="button"
+                ref={(element) => registerTrigger(message.id, element)}
+                aria-label="Ajouter une réaction à ce message"
+                aria-expanded={open}
+                aria-haspopup="true"
+                onClick={() => onToggle(message.id)}
+                className="grid h-8 w-8 place-items-center rounded-full text-ph-ink-soft hover:text-ph-ink focus-visible:outline-2 focus-visible:outline-ph-for"
+            >
+                <SmilePlus aria-hidden="true" className="h-4 w-4" />
+            </button>
         </div>
     );
 }

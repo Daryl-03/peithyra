@@ -1,4 +1,8 @@
 import { describe, expect, test } from "vitest";
+import type {
+    DebateSummary,
+    ParticipantSummary,
+} from "@/features/debates/model/debate-summary";
 import {
     filterByTab,
     freeSide,
@@ -11,16 +15,15 @@ import {
     selectDebate,
     visibleDebates,
 } from "./feed";
-import type { HomeDebate, HomeParticipant } from "./types";
 
-const BOTH_SIDES: HomeParticipant[] = [
+const BOTH_SIDES: ParticipantSummary[] = [
     { id: "u1", username: "alice", side: "FOR" },
     { id: "u2", username: "bob", side: "AGAINST" },
 ];
 
 let sequence = 0;
 
-function makeDebate(overrides: Partial<HomeDebate> = {}): HomeDebate {
+function makeDebate(overrides: Partial<DebateSummary> = {}): DebateSummary {
     sequence += 1;
     return {
         id:
@@ -127,15 +130,23 @@ describe("hasFreeSeat / freeSide", () => {
 });
 
 describe("openSeat", () => {
+    test("a missing opponent requires exactly one participant", () => {
+        const empty = makeDebate({
+            status: "WAITING_FOR_OPPONENT",
+            participants: [],
+        });
+        expect(hasFreeSeat(empty)).toBe(false);
+        expect(openSeat([empty])).toBeNull();
+    });
     test("picks the seat waiting the longest", () => {
         const recent = makeDebate({
             status: "WAITING_FOR_OPPONENT",
-            participants: [],
+            participants: [BOTH_SIDES[0]],
             createdAt: "2026-01-02T10:00:00.000Z",
         });
         const oldest = makeDebate({
             status: "WAITING_FOR_OPPONENT",
-            participants: [],
+            participants: [BOTH_SIDES[0]],
             createdAt: "2026-01-01T10:00:00.000Z",
         });
         expect(openSeat([recent, oldest])?.id).toBe(oldest.id);
@@ -145,12 +156,12 @@ describe("openSeat", () => {
         const a = makeDebate({
             id: "00000000-0000-4000-8000-00000000000a",
             status: "WAITING_FOR_OPPONENT",
-            participants: [],
+            participants: [BOTH_SIDES[0]],
         });
         const b = makeDebate({
             id: "00000000-0000-4000-8000-00000000000b",
             status: "WAITING_FOR_OPPONENT",
-            participants: [],
+            participants: [BOTH_SIDES[0]],
         });
         expect(openSeat([b, a])?.id).toBe(a.id);
     });
@@ -227,7 +238,7 @@ describe("selectDebate", () => {
         });
         const seat = makeDebate({
             status: "WAITING_FOR_OPPONENT",
-            participants: [],
+            participants: [BOTH_SIDES[0]],
         });
         expect(selectDebate([solo, seat], null)?.id).toBe(seat.id);
     });
@@ -235,12 +246,12 @@ describe("selectDebate", () => {
     test("without a live debate, the first free seat in list order", () => {
         const first = makeDebate({
             status: "WAITING_FOR_OPPONENT",
-            participants: [],
+            participants: [BOTH_SIDES[0]],
             createdAt: "2026-01-02T10:00:00.000Z",
         });
         const second = makeDebate({
             status: "WAITING_FOR_OPPONENT",
-            participants: [],
+            participants: [BOTH_SIDES[0]],
             createdAt: "2026-01-01T10:00:00.000Z",
         });
         expect(selectDebate([first, second], null)?.id).toBe(first.id);

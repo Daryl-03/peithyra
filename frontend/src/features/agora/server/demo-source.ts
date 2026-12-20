@@ -1,15 +1,15 @@
 import type {
     DebateSide,
     DebateStatus,
+    DebateSummary,
 } from "@/features/debates/model/debate-summary";
+import type {
+    DebateMessage,
+    DebateStage,
+} from "@/features/debates/model/types";
 import contractFixture from "../fixtures/contract.json";
 import homeFixture from "../fixtures/home.json";
-import type {
-    HomeDebate,
-    HomeMessage,
-    HomeStage,
-    HomeViewState,
-} from "../model/types";
+import type { AgoraView } from "../model/types";
 
 export const DEMO_SCENARIOS = [
     "direct",
@@ -31,21 +31,21 @@ export type DemoScenario = (typeof DEMO_SCENARIOS)[number];
 const IMPLEMENTED: DemoScenario[] = [...DEMO_SCENARIOS];
 
 const fixture = homeFixture;
-const feed = fixture.feed as HomeDebate[];
+const feed = fixture.feed as DebateSummary[];
 const turnsById: Record<string, [number, number]> = Object.fromEntries(
     Object.entries(fixture.turnsById).map(([id, value]) => [
         id,
         [value[0], value[1]] as [number, number],
     ]),
 );
-const liveMessages = fixture.live.messages as HomeMessage[];
-const extraMessages = fixture.after.extraMessages as HomeMessage[];
+const liveMessages = fixture.live.messages as DebateMessage[];
+const extraMessages = fixture.after.extraMessages as DebateMessage[];
 
 /** Scénario « places » : un sujet par ligne, chacun avec son créateur. */
 const PLACES_KEEPERS = ["Thomas", "Jeanne", "Isaac", "Yanis"];
 
 function placesComposition(): {
-    feed: HomeDebate[];
+    feed: DebateSummary[];
     turnsById: Record<string, [number, number]>;
 } {
     const composedFeed = feed.slice(0, 4).map((debate, index) => {
@@ -68,7 +68,7 @@ function placesComposition(): {
 }
 
 /** Scénario « fin » : les quatre premiers débats sont terminés. */
-function finComposition(): HomeDebate[] {
+function finComposition(): DebateSummary[] {
     return feed.map((debate, index) =>
         index < 4 ? { ...debate, status: "DONE" as DebateStatus } : debate,
     );
@@ -86,9 +86,9 @@ const LONG_FIRST_NAME = "Wladislasovnakourzhanovadjemey";
 const LONG_WORD = "Wladislasovnakourzhanovadjemey".repeat(4).slice(0, 120);
 
 function longComposition(): {
-    feed: HomeDebate[];
+    feed: DebateSummary[];
     selectedId: string;
-    messages: HomeMessage[];
+    messages: DebateMessage[];
 } {
     const selected = feed[0];
     const thomas = selected.participants.find(
@@ -108,7 +108,7 @@ function longComposition(): {
             : debate,
     );
     const last = liveMessages[liveMessages.length - 1];
-    const longMessage: HomeMessage = {
+    const longMessage: DebateMessage = {
         id: "m-long-1",
         authorId: thomas?.id ?? "m-long-author",
         body: `Test de retour à la ligne : ${LONG_WORD}`,
@@ -137,7 +137,7 @@ type ContractItem = {
     participantViewList: ContractParticipant[];
 };
 
-function toHomeDebate(item: ContractItem): HomeDebate {
+function toDebateSummary(item: ContractItem): DebateSummary {
     return {
         id: item.id,
         proposition: item.proposition,
@@ -161,10 +161,10 @@ const contractPages = contractFixture.pages as unknown as {
 }[];
 
 function liveStage(
-    messages: HomeMessage[],
+    messages: DebateMessage[],
     status: DebateStatus,
     deadlineIso: string | null,
-): HomeStage {
+): DebateStage {
     return {
         status,
         description: fixture.description,
@@ -180,8 +180,8 @@ function liveStage(
 
 function stageFor(
     scenario: DemoScenario,
-    overrides?: { messages?: HomeMessage[] },
-): HomeStage | null {
+    overrides?: { messages?: DebateMessage[] },
+): DebateStage | null {
     if (scenario === "empty" || scenario === "error") return null;
     if (scenario === "fin") {
         return liveStage([...liveMessages, ...extraMessages], "DONE", null);
@@ -199,7 +199,7 @@ function stageFor(
 export function loadDemoView(
     scenario: string,
     preferredId?: string | null,
-): HomeViewState {
+): AgoraView {
     const resolved: DemoScenario = DEMO_SCENARIOS.includes(
         scenario as DemoScenario,
     )
@@ -246,7 +246,7 @@ export function loadDemoView(
             scenario: resolved,
             nowIso: fixture.now,
             timeZone: fixture.timeZone,
-            feed: firstPage.content.map(toHomeDebate),
+            feed: firstPage.content.map(toDebateSummary),
             selectedId: null,
             stage: liveStage(liveMessages, "ONGOING", fixture.live.deadline),
             // La scène du direct ne concerne que le sujet de la page 2.
@@ -257,7 +257,7 @@ export function loadDemoView(
                 loaded: firstPage.content.length,
                 total: firstPage.totalElements,
             },
-            nextPage: secondPage.content.map(toHomeDebate),
+            nextPage: secondPage.content.map(toDebateSummary),
         };
     }
 

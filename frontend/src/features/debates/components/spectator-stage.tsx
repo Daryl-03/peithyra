@@ -12,13 +12,19 @@ import {
 import type {
     DebateSide,
     DebateStatus,
+    DebateSummary,
 } from "@/features/debates/model/debate-summary";
+import type { DebateStage } from "@/features/debates/model/types";
 import { cn } from "@/lib/utils";
 import { freeSide, hasFreeSeat } from "../model/feed";
 import type { DebateOpinion, OpinionChoice } from "../model/opinions";
 import { recallLabel } from "../model/opinions";
-import { formatClock, progressPercent, remainingSeconds } from "../model/time";
-import type { HomeDebate, HomeStage } from "../model/types";
+import {
+    formatClock,
+    formatDuration,
+    progressPercent,
+    remainingSeconds,
+} from "../model/time";
 import { MessageThread } from "./message-thread";
 import { OpinionChoices } from "./opinion-dialog";
 
@@ -81,8 +87,8 @@ export function SpectatorStage({
     onSetFinal,
     onReturn,
 }: {
-    debate: HomeDebate;
-    stage: HomeStage | null;
+    debate: DebateSummary;
+    stage: DebateStage | null;
     turns: [number, number] | null;
     timeZone: string;
     preview: boolean;
@@ -147,7 +153,7 @@ export function SpectatorStage({
     return (
         <section
             data-ui="stage"
-            className="max-lg:flex-1 rounded-none border-0 bg-ph-surface px-[18px] pb-[18px] pt-[18px] md:rounded-[24px] md:border md:border-ph-line-soft md:px-6 lg:px-9 lg:pb-[26px] lg:pt-6"
+            className="[overflow-wrap:anywhere] max-lg:flex-1 rounded-none border-0 bg-ph-surface px-[18px] pb-[18px] pt-[18px] md:rounded-[24px] md:border md:border-ph-line-soft md:px-6 lg:px-9 lg:pb-[26px] lg:pt-6"
         >
             {isSeat ? (
                 <>
@@ -240,11 +246,9 @@ export function SpectatorStage({
                                         Temps par réponse
                                     </p>
                                     <p className="mt-1 text-[16px] font-bold leading-[22px] text-ph-ink lg:text-[18px] lg:leading-[24px]">
-                                        {Math.round(
-                                            stage.format.turnTimeLimitSeconds /
-                                                60,
-                                        )}{" "}
-                                        minutes
+                                        {formatDuration(
+                                            stage.format.turnTimeLimitSeconds,
+                                        )}
                                     </p>
                                 </div>
                             </div>
@@ -414,6 +418,13 @@ export function SpectatorStage({
                         className="mt-[12px] border-t border-ph-line-soft lg:mt-[23px]"
                     />
 
+                    {!preview &&
+                    !stage?.messages.length &&
+                    stage?.description ? (
+                        <p className="mx-auto mt-5 max-w-[560px] text-center text-base leading-6 text-ph-ink">
+                            {stage.description}
+                        </p>
+                    ) : null}
                     <MessageThread
                         debateId={debate.id}
                         messages={stage?.messages ?? []}
@@ -603,10 +614,9 @@ export function SpectatorStage({
                                 </li>
                                 <li>
                                     Temps par réponse :{" "}
-                                    {Math.round(
-                                        stage.format.turnTimeLimitSeconds / 60,
-                                    )}{" "}
-                                    minutes
+                                    {formatDuration(
+                                        stage.format.turnTimeLimitSeconds,
+                                    )}
                                 </li>
                             </ul>
                         </div>

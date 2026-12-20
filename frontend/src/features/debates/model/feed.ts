@@ -1,5 +1,7 @@
-import type { DebateSide } from "@/features/debates/model/debate-summary";
-import type { HomeDebate } from "./types";
+import type {
+    DebateSide,
+    DebateSummary,
+} from "@/features/debates/model/debate-summary";
 
 export type RailTab = "live" | "join" | "done";
 
@@ -11,11 +13,14 @@ export function isUuid(value: string): boolean {
 }
 
 /** Les débats annulés quittent la liste. */
-export function visibleDebates(feed: HomeDebate[]): HomeDebate[] {
+export function visibleDebates(feed: DebateSummary[]): DebateSummary[] {
     return feed.filter((debate) => debate.status !== "CANCELED");
 }
 
-export function filterByTab(feed: HomeDebate[], tab: RailTab): HomeDebate[] {
+export function filterByTab(
+    feed: DebateSummary[],
+    tab: RailTab,
+): DebateSummary[] {
     const visible = visibleDebates(feed);
     if (tab === "live") {
         return visible.filter((debate) => debate.status === "ONGOING");
@@ -36,7 +41,7 @@ export function normalizeText(value: string): string {
 }
 
 /** Recherche sur la proposition et les noms, insensible à la casse et aux accents. */
-export function matchesSearch(debate: HomeDebate, query: string): boolean {
+export function matchesSearch(debate: DebateSummary, query: string): boolean {
     const normalized = normalizeText(query.trim());
     if (!normalized) return true;
     const haystacks = [
@@ -46,21 +51,21 @@ export function matchesSearch(debate: HomeDebate, query: string): boolean {
     return haystacks.some((value) => normalizeText(value).includes(normalized));
 }
 
-export function hasFreeSeat(debate: HomeDebate): boolean {
+export function hasFreeSeat(debate: DebateSummary): boolean {
     return (
         debate.status === "WAITING_FOR_OPPONENT" &&
-        debate.participants.length < 2
+        debate.participants.length === 1
     );
 }
 
-export function freeSide(debate: HomeDebate): DebateSide | null {
+export function freeSide(debate: DebateSummary): DebateSide | null {
     if (!hasFreeSeat(debate)) return null;
     const sides = new Set(debate.participants.map((p) => p.side));
     return sides.has("FOR") ? "AGAINST" : "FOR";
 }
 
 /** Une seule place libre sous la liste : celle qui attend le plus longtemps. */
-export function openSeat(feed: HomeDebate[]): HomeDebate | null {
+export function openSeat(feed: DebateSummary[]): DebateSummary | null {
     const seats = visibleDebates(feed).filter(hasFreeSeat);
     if (seats.length === 0) return null;
     return [...seats].sort(
@@ -69,13 +74,17 @@ export function openSeat(feed: HomeDebate[]): HomeDebate | null {
     )[0];
 }
 
-function byNewest(a: HomeDebate, b: HomeDebate): number {
+function byNewest(a: DebateSummary, b: DebateSummary): number {
     return b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
 }
 
-function hasOnePerSide(debate: HomeDebate): boolean {
+function hasOnePerSide(debate: DebateSummary): boolean {
     const sides = new Set(debate.participants.map((p) => p.side));
-    return sides.has("FOR") && sides.has("AGAINST");
+    return (
+        debate.participants.length === 2 &&
+        sides.has("FOR") &&
+        sides.has("AGAINST")
+    );
 }
 
 /**
@@ -84,9 +93,9 @@ function hasOnePerSide(debate: HomeDebate): boolean {
  * d'affichage de l'onglet « À rejoindre »), sinon un terminé.
  */
 export function selectDebate(
-    feed: HomeDebate[],
+    feed: DebateSummary[],
     preferredId: string | null,
-): HomeDebate | null {
+): DebateSummary | null {
     const visible = visibleDebates(feed);
     if (preferredId && isUuid(preferredId)) {
         const explicit = visible.find((debate) => debate.id === preferredId);
@@ -106,9 +115,9 @@ export function selectDebate(
 }
 
 /** Déduplication d'une suite de pages par identifiant. */
-export function mergePages(pages: HomeDebate[][]): HomeDebate[] {
+export function mergePages(pages: DebateSummary[][]): DebateSummary[] {
     const seen = new Set<string>();
-    const merged: HomeDebate[] = [];
+    const merged: DebateSummary[] = [];
     for (const page of pages) {
         for (const debate of page) {
             if (seen.has(debate.id)) continue;

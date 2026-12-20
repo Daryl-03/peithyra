@@ -1,14 +1,17 @@
 "use server";
 
 import { z } from "zod";
+import {
+    fetchDebatesPage,
+    toDebateSummary,
+} from "@/features/debates/api/public-feed";
+import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { actionClient } from "@/lib/apis/safe-action";
-import type { HomeDebate } from "../model/types";
-import { fetchDebatesPage, summaryToHomeDebate } from "../server/live-source";
 
 export type LoadDebatesPageResult =
     | {
           status: "ok";
-          debates: HomeDebate[];
+          debates: DebateSummary[];
           page: number;
           totalPages: number;
       }
@@ -27,7 +30,7 @@ export const loadDebatesPage = actionClient
                 const data = await fetchDebatesPage(page);
                 return {
                     status: "ok",
-                    debates: data.content.map(summaryToHomeDebate),
+                    debates: data.content.map(toDebateSummary),
                     page,
                     totalPages: data.totalPages,
                 };

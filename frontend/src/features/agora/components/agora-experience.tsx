@@ -3,9 +3,12 @@
 import { ChevronDown, List, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
-import type { DebateStatus } from "@/features/debates/model/debate-summary";
-import { cn } from "@/lib/utils";
-import { loadDebatesPage } from "../actions/load-debates-page";
+import { OpinionDialog } from "@/features/debates/components/opinion-dialog";
+import { SpectatorStage } from "@/features/debates/components/spectator-stage";
+import type {
+    DebateStatus,
+    DebateSummary,
+} from "@/features/debates/model/debate-summary";
 import {
     filterByTab,
     matchesSearch,
@@ -14,22 +17,26 @@ import {
     type RailTab,
     selectDebate,
     visibleDebates,
-} from "../model/feed";
-import { onHomeCommand } from "../model/home-commands";
+} from "@/features/debates/model/feed";
 import {
     type DebateOpinion,
     EMPTY_OPINION,
     type OpinionChoice,
     parseOpinion,
-} from "../model/opinions";
-import type { HomeDebate, HomeStage, HomeViewState } from "../model/types";
+} from "@/features/debates/model/opinions";
+import type { DebateStage } from "@/features/debates/model/types";
+import { cn } from "@/lib/utils";
+import { loadDebatesPage } from "../actions/load-debates-page";
+import { onAgoraCommand } from "../model/agora-commands";
+import type { AgoraView } from "../model/types";
 import { DebateRail } from "./debate-rail";
-import { OpinionDialog } from "./opinion-dialog";
-import { SpectatorStage } from "./spectator-stage";
 
 const TAB_ORDER: RailTab[] = ["live", "join", "done"];
 
-function initialTab(feed: HomeDebate[], preferredId: string | null): RailTab {
+function initialTab(
+    feed: DebateSummary[],
+    preferredId: string | null,
+): RailTab {
     const selected = selectDebate(feed, preferredId);
     if (!selected) return "live";
     if (selected.status === "DONE") return "done";
@@ -38,14 +45,14 @@ function initialTab(feed: HomeDebate[], preferredId: string | null): RailTab {
 }
 
 /** Avis préchargés de l'exemple `fin` : mémoire locale, par sujet. */
-function seedOpinions(view: HomeViewState): Record<string, DebateOpinion> {
+function seedOpinions(view: AgoraView): Record<string, DebateOpinion> {
     if (!view.selectedId || !view.opinions) return {};
     const parsed = parseOpinion(view.opinions);
     return parsed ? { [view.selectedId]: parsed } : {};
 }
 
 /**
- * Parcours accueil (spectateur) : liste à gauche, scène du direct à droite.
+ * Agora (spectateur) : liste à gauche, scène du direct à droite.
  * En téléphone, la liste vit derrière une ouverture pleine largeur qui
  * conserve l'en-tête ; la scène reste pleine largeur sous cette ligne.
  *
@@ -54,22 +61,21 @@ function seedOpinions(view: HomeViewState): Record<string, DebateOpinion> {
  * pagination de l'exemple partiel, transition « Terminer l'exemple », état
  * d'erreur avec nouvelle tentative et retour aux débats en fin de fil.
  */
-export function HomeExperience({ view }: { view: HomeViewState }) {
+export function AgoraExperience({ view }: { view: AgoraView }) {
     const [tab, setTab] = useState<RailTab>(() =>
         initialTab(view.feed, view.selectedId),
     );
     const [query, setQuery] = useState("");
     const [searchOpen, setSearchOpen] = useState(false);
-    const [selectedId, setSelectedId] = useState<string | null>(
-        view.selectedId,
-    );
+    const [previewId, setPreviewId] = useState<string | null>(view.selectedId);
+    const selectedId = view.preview ? previewId : view.selectedId;
     const [listOpen, setListOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [retried, setRetried] = useState(false);
     const [extraLoaded, setExtraLoaded] = useState(false);
     // Pagination du mode réel : pages chargées via « Charger la suite »,
     // index de la prochaine page à demander et état de la dernière demande.
-    const [extraPages, setExtraPages] = useState<HomeDebate[]>([]);
+    const [extraPages, setExtraPages] = useState<DebateSummary[]>([]);
     const [nextPageIndex, setNextPageIndex] = useState<number | null>(
         view.nextPageIndex ?? null,
     );
@@ -132,7 +138,7 @@ export function HomeExperience({ view }: { view: HomeViewState }) {
         [visible, selectedId],
     );
     const turnsFor = useMemo(
-        () => (debate: HomeDebate) => view.turnsById[debate.id] ?? null,
+        () => (debate: DebateSummary) => view.turnsById[debate.id] ?? null,
         [view.turnsById],
     );
 
@@ -224,7 +230,7 @@ export function HomeExperience({ view }: { view: HomeViewState }) {
     // l'exemple partiel) ; les autres sujets utilisent un état sans messages
     // plutôt que d'inventer un fil.
     const stageTargetId = view.stageForId ?? view.selectedId;
-    const baseStage: HomeStage | null = useMemo(() => {
+    const baseStage: DebateStage | null = useMemo(() => {
         if (!selected) return null;
         if (view.stage && selected.id === stageTargetId) return view.stage;
         return {
@@ -243,7 +249,7 @@ export function HomeExperience({ view }: { view: HomeViewState }) {
     // Transition : la démonstration Termine l'exemple — le sujet passe à
     // « DONE » et les messages suivants rejoignent le fil, sans remonter le
     // débat (la lecture est conservée).
-    const stage = useMemo<HomeStage | null>(() => {
+    const stage = useMemo<DebateStage | null>(() => {
         if (!baseStage) return null;
         if (
             transitionFinished &&
@@ -325,7 +331,7 @@ export function HomeExperience({ view }: { view: HomeViewState }) {
     // Le menu mobile peut ouvrir la recherche depuis l'expérience.
     useEffect(
         () =>
-            onHomeCommand((command) => {
+            onAgoraCommand((command) => {
                 if (command !== "open-search") return;
                 setFocusSearchOnOpen(true);
                 setSearchOpen(true);
@@ -335,7 +341,11 @@ export function HomeExperience({ view }: { view: HomeViewState }) {
     );
 
     const handleSelect = (id: string) => {
-        setSelectedId(id);
+        if (view.preview) setPreviewId(id);
+        else if (id !== view.selectedId)
+            router.push(`/agora?debate=${encodeURIComponent(id)}`, {
+                scroll: false,
+            });
         setListOpen(false);
     };
 
@@ -422,7 +432,10 @@ export function HomeExperience({ view }: { view: HomeViewState }) {
         query,
         onQueryChange: setQuery,
         searchOpen,
-        onSearchOpenChange: setSearchOpen,
+        onSearchOpenChange: (open: boolean) => {
+            setSearchOpen(open);
+            if (!open) setQuery("");
+        },
         debates: rows,
         turnsFor,
         // La liste souligne le sujet affiché en scène : sans sélection
@@ -519,7 +532,7 @@ export function HomeExperience({ view }: { view: HomeViewState }) {
                             expanded ? "lg:hidden" : "lg:block",
                         )}
                     />
-                    <div className="flex flex-1 flex-col md:mx-auto md:max-w-[786px]">
+                    <div className="flex min-w-0 w-full flex-1 flex-col md:mx-auto md:max-w-[786px]">
                         {selected && stage ? (
                             <SpectatorStage
                                 debate={selected}

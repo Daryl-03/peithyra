@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
-
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { Controller, useForm } from "react-hook-form";
@@ -15,14 +14,15 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import type { CreationMode } from "@/features/agora/model/creation";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import { createProfile } from "../actions/create-profile";
 import { onboardingFormSchema } from "../model/onboarding-schema";
 
-export function OnboardingForm() {
+export function OnboardingForm({ create }: { create?: CreationMode }) {
     const form = useForm<z.infer<typeof onboardingFormSchema>>({
         resolver: zodResolver(onboardingFormSchema),
-        defaultValues: { username: "" },
+        defaultValues: { username: "", create },
         mode: "onBlur",
     });
     const username = form.watch("username");

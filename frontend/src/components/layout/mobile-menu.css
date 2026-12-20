@@ -1,0 +1,99 @@
+.ph-burger {
+    display: none;
+}
+@media (max-width: 767px) {
+    .ph-burger {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        margin-right: -10px;
+        color: var(--ph-ink);
+    }
+}
+.ph-drawer-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(27 27 32 / 37%);
+}
+.ph-drawer {
+    position: fixed;
+    z-index: 61;
+    outline: none;
+    --inset: clamp(20px, 6.1vw, 30px);
+    inset: 0 0 0 auto;
+    background: var(--ph-bg);
+    color: var(--ph-ink);
+    font: 1rem / 1.45 var(--ph-font-body);
+    letter-spacing: -0.009em;
+    width: min(84%, 360px);
+    height: 100dvh;
+    max-height: 100%;
+    overflow: auto;
+    border-radius: 20px 0 0 20px;
+    box-shadow: none;
+    padding: calc(21px + env(safe-area-inset-top)) var(--inset)
+        calc(26px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+.ph-drawer h2 {
+    font: 800 2rem / 1.1 var(--ph-font-display);
+    font-variation-settings: "opsz" 40;
+    letter-spacing: -0.035em;
+}
+.ph-drawer .ph-close {
+    position: absolute;
+    top: calc(16px + env(safe-area-inset-top));
+    right: calc(var(--inset) - 10px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+.ph-drawer nav {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--ph-line);
+}
+.ph-drawer nav :is(a, button) {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    border-top: 1px solid var(--ph-line);
+    min-height: 60px;
+    padding: 15px 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+}
+.ph-drawer nav :is(a, button):hover {
+    color: var(--ph-for);
+}
+.ph-drawer .ph-account {
+    margin-top: auto;
+}
+.ph-drawer .ph-account a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    width: 100%;
+    border-radius: 13px;
+    font-size: 1.04rem;
+    letter-spacing: -0.015em;
+    font-weight: 650;
+    background: var(--ph-ink);
+    color: var(--ph-surface);
+}
+.ph-drawer .ph-account a:hover {
+    background: var(--ph-for);
+}
+.ph-drawer :focus-visible,
+.ph-burger:focus-visible {
+    outline: 3px solid var(--ph-for-strong);
+    outline-offset: 3px;
+}

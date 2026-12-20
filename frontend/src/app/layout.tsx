@@ -4,7 +4,6 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { Toaster } from "@/components/ui/sonner";
-import { HomeHeader } from "@/features/home/components/home-header";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -48,7 +47,6 @@ export default function RootLayout({
         >
             <body className="min-h-screen flex flex-col flex-1 items-center  w-full justify-center">
                 <SiteChrome
-                    homeHeader={<HomeHeader />}
                     legacyHeader={<Header />}
                     legacyFooter={
                         <footer className="w-full bg-card">

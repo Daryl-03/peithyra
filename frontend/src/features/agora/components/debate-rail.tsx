@@ -2,10 +2,10 @@
 
 import { Search, X } from "lucide-react";
 import { useRef } from "react";
+import { OpenSeat } from "@/features/debates/components/open-seat";
+import type { DebateSummary } from "@/features/debates/model/debate-summary";
+import { freeSide, type RailTab } from "@/features/debates/model/feed";
 import { cn } from "@/lib/utils";
-import { freeSide, type RailTab } from "../model/feed";
-import type { HomeDebate } from "../model/types";
-import { OpenSeat } from "./open-seat";
 
 const TABS: { id: RailTab; label: string }[] = [
     { id: "live", label: "En direct" },
@@ -35,7 +35,7 @@ export function DebateRow({
     selected,
     onSelect,
 }: {
-    debate: HomeDebate;
+    debate: DebateSummary;
     turns: [number, number] | null;
     selected: boolean;
     onSelect: (id: string) => void;
@@ -139,11 +139,11 @@ export function DebateRail({
     onQueryChange: (query: string) => void;
     searchOpen: boolean;
     onSearchOpenChange: (open: boolean) => void;
-    debates: HomeDebate[];
-    turnsFor: (debate: HomeDebate) => [number, number] | null;
+    debates: DebateSummary[];
+    turnsFor: (debate: DebateSummary) => [number, number] | null;
     selectedId: string | null;
     onSelect: (id: string) => void;
-    seat: HomeDebate | null;
+    seat: DebateSummary | null;
     preview: boolean;
     notice?: string | null;
     pagination?: { loaded: number; total: number } | null;

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "../features/home/home.css";
+@import "./peithyra.css";
 
 :root {
     --background: oklch(98.4% 0.003 247.858);
@@ -145,7 +145,7 @@
     --color-camp-against-foreground: var(--camp-against-foreground);
     --color-status-ongoing: var(--status-ongoing);
 
-    /* Parcours accueil (voir features/home/home.css) */
+    /* Parcours accueil (voir peithyra.css) */
     --color-ph-bg: var(--ph-bg);
     --color-ph-surface: var(--ph-surface);
     --color-ph-ink: var(--ph-ink);

@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { creationModes } from "@/features/agora/model/creation";
 
 export const onboardingFormSchema = z.object({
+    create: z.enum(creationModes).optional(),
     username: z
         .string()
         .trim()
