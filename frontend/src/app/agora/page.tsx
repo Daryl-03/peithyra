@@ -29,11 +29,16 @@ export default async function AgoraPage({
 }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-    const params = await searchParams;
-    const authenticated = await getKindeServerSession().isAuthenticated();
+    const [params, authenticated] = await Promise.all([
+        searchParams,
+        getKindeServerSession().isAuthenticated(),
+    ]);
     const create = authenticated ? parseCreationMode(params.create) : undefined;
-    if (authenticated) await requireOnboardedUser(create);
-    const view = await readView(params.ui, params.debate);
+    // La lecture est publique. Le rendu membre reste conditionné au profil.
+    const [view] = await Promise.all([
+        readView(params.ui, params.debate),
+        authenticated ? requireOnboardedUser(create) : null,
+    ]);
     return (
         <div className="ph flex min-h-dvh w-full flex-col">
             <AgoraHeader authenticated={!!authenticated} create={create} />

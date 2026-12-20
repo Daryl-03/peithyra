@@ -7,8 +7,8 @@ import type { DebateSummaryDTO } from "./debate-summary-dto";
 
 /** Contrats de liste acceptés : page/size uniquement (ARCHITECTURE.md). */
 const PAGE_SIZE = 20;
-/** Recherche initiale limitée à 3 pages de 20 ; le reste via « Charger la suite ». */
-const MAX_INITIAL_PAGES = 3;
+/** La première lecture regroupe trois pages. La suite se charge par lots de 20. */
+const INITIAL_PAGES = 3;
 
 export type DebatePageDTO = {
     content: DebateSummaryDTO[];
@@ -73,23 +73,11 @@ export function toDebateSummary(
 
 /** Même échantillon initial sur les deux pages. Seule l’Agora charge le détail. */
 export async function readPublicFeed() {
-    const first = await fetchDebatesPage(0);
-    const pages = [first.content.map(toDebateSummary)];
-    let { totalElements: total, totalPages } = first;
-    while (pages.length < Math.min(totalPages, MAX_INITIAL_PAGES)) {
-        try {
-            const next = await fetchDebatesPage(pages.length);
-            pages.push(next.content.map(toDebateSummary));
-            total = next.totalElements;
-            totalPages = next.totalPages;
-        } catch {
-            // L’Agora pourra reprendre à la première page manquante.
-            break;
-        }
-    }
+    const first = await fetchDebatesPage(0, PAGE_SIZE * INITIAL_PAGES);
     return {
-        feed: mergePages(pages),
-        total,
-        nextPageIndex: pages.length < totalPages ? pages.length : null,
+        feed: mergePages([first.content.map(toDebateSummary)]),
+        total: first.totalElements,
+        // Les pages suivantes réutilisent PAGE_SIZE. La page 3 démarre à l’élément 61.
+        nextPageIndex: first.totalPages > 1 ? INITIAL_PAGES : null,
     };
 }

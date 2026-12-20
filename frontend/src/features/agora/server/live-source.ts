@@ -76,9 +76,8 @@ function resolvedTimeZone(): string {
 }
 
 /**
- * Agora en données réelles : liste paginée (une page à la fois, 3
- * pages au maximum), sélection dérivée côté serveur, détail unique du sujet
- * sélectionné. Aucun appel STOMP, aucune écriture.
+ * Avec un lien direct, le détail et la liste sont indépendants.
+ * Sans identifiant, la sélection dépend du premier lot de résultats.
  */
 export async function loadAgoraView(
     preferredId?: string | null,
@@ -94,6 +93,8 @@ export async function loadAgoraView(
         "feed" | "selectedId" | "stage" | "seat" | "pagination"
     >;
 
+    const requestedId = preferredId && isUuid(preferredId) ? preferredId : null;
+    const requestedDetail = requestedId ? readDebateDetails(requestedId) : null;
     let sample: Awaited<ReturnType<typeof readPublicFeed>>;
     try {
         sample = await readPublicFeed();
@@ -113,64 +114,36 @@ export async function loadAgoraView(
 
     let { feed } = sample;
     const { total, nextPageIndex } = sample;
-    // 2. Sélection `?debate=` : UUID validé, statut vérifié, lecture ciblée
-    // hors liste. Une absence contrôlée remplace une redirection.
     let notice: string | null = null;
-    let detailsCache: DebateDetailsDTO | null = null;
-    let selectedId: string | null = null;
-    if (preferredId && isUuid(preferredId)) {
-        const inFeed = feed.find(
-            (debate) =>
-                debate.id === preferredId && isConsultable(debate.status),
-        );
-        if (inFeed) {
-            selectedId = preferredId;
-        } else {
-            const outcome = await readDebateDetails(preferredId);
-            if (
-                outcome.kind === "ok" &&
-                isConsultable(outcome.details.status)
-            ) {
-                feed = mergePages([[toDebateSummary(outcome.details)], feed]);
-                detailsCache = outcome.details;
-                selectedId = preferredId;
-            } else if (outcome.kind === "ok") {
-                notice = "Le débat demandé n'est pas ouvert à la consultation.";
-            } else if (outcome.kind === "missing") {
-                notice = "Le débat demandé n'est plus disponible.";
-            } else {
-                notice = "Le débat demandé n'a pas pu être chargé.";
-            }
-        }
-    }
-
-    // 3. Sélection dérivée quand aucun sujet explicite n'est retenu : mêmes
-    // règles que la liste côté client.
-    if (!selectedId) {
-        selectedId = selectDebate(feed, null)?.id ?? null;
-    }
-
-    // Un sujet a pu être retiré entre le chargement de la liste et celui
-    // du détail. Dans ce cas, essayer au plus un autre sujet.
+    let selectedId: string | null =
+        requestedId ?? selectDebate(feed, null)?.id ?? null;
     let stage: DebateStage | null = null;
+    // Si le sujet a disparu, on autorise une seule tentative de repli.
     for (let attempt = 0; selectedId && attempt < 2; attempt++) {
-        const outcome: DetailOutcome = detailsCache
-            ? { kind: "ok", details: detailsCache }
-            : await readDebateDetails(selectedId);
-        if (outcome.kind === "error") {
+        const outcome: DetailOutcome = await (attempt === 0 && requestedDetail
+            ? requestedDetail
+            : readDebateDetails(selectedId));
+        const listed = feed.some(
+            (d) => d.id === selectedId && isConsultable(d.status),
+        );
+        if (outcome.kind === "ok" && isConsultable(outcome.details.status)) {
+            const summary = toDebateSummary(outcome.details);
+            feed = listed
+                ? feed.map((d) => (d.id === summary.id ? summary : d))
+                : mergePages([[summary], feed]);
+            stage = provisionalStage(outcome.details);
+            break;
+        }
+        if (outcome.kind === "error" && listed) {
             notice = "Le détail du débat n’a pas pu être chargé.";
             break;
         }
-        if (outcome.kind === "ok" && isConsultable(outcome.details.status)) {
-            const details = outcome.details;
-            feed = feed.map((d) =>
-                d.id === details.id ? toDebateSummary(details) : d,
-            );
-            stage = provisionalStage(details);
-            break;
-        }
+        if (outcome.kind === "error")
+            notice = "Le débat demandé n'a pas pu être chargé.";
+        else if (outcome.kind === "missing")
+            notice = "Le débat demandé n'est plus disponible.";
+        else notice = "Le débat demandé n'est pas ouvert à la consultation.";
         feed = feed.filter((d) => d.id !== selectedId);
-        notice = "Le débat demandé n’est plus disponible.";
         selectedId = selectDebate(feed, null)?.id ?? null;
     }
 

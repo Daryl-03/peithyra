@@ -1,9 +1,19 @@
+import { AgoraHeaderFrame } from "@/features/agora/components/agora-header";
+import { AgoraSkeleton } from "@/features/agora/components/agora-skeleton";
+
 export default function AgoraLoading() {
     return (
-        <main className="w-full flex-1 px-5 py-10 sm:px-8 sm:py-12">
-            <output className="text-muted-foreground">
-                Chargement de l’Agora…
-            </output>
-        </main>
+        <div className="ph flex min-h-dvh w-full flex-col">
+            <AgoraHeaderFrame>
+                <div
+                    aria-hidden="true"
+                    className="ml-auto flex items-center gap-8"
+                >
+                    <span className="hidden h-4 w-24 rounded bg-ph-line-soft md:block" />
+                    <span className="h-10 w-24 rounded-xl bg-ph-line-soft md:w-44 lg:h-[46px]" />
+                </div>
+            </AgoraHeaderFrame>
+            <AgoraSkeleton />
+        </div>
     );
 }

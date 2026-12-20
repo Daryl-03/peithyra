@@ -6,6 +6,7 @@ import {
     within,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import AgoraLoading from "@/app/agora/loading";
 import type { DebateSummaryDTO } from "@/features/debates/api/debate-summary-dto";
 import { toDebateSummary } from "@/features/debates/api/public-feed";
 import { MessageThread } from "@/features/debates/components/message-thread";
@@ -36,6 +37,24 @@ afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     navigate.mockClear();
+});
+
+test("Chargement de l’Agora — le retour à l’accueil reste accessible et la scène indique son état", () => {
+    render(<AgoraLoading />);
+    expect(
+        screen
+            .getByRole("link", { name: "Peithyra, accueil" })
+            .getAttribute("href"),
+    ).toBe("/");
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("status").textContent).toMatch(
+        /Chargement des débats/,
+    );
+    expect(
+        main
+            .getByRole("region", { name: "Débat en cours de chargement" })
+            .getAttribute("aria-busy"),
+    ).toBe("true");
 });
 
 test("Création membre — le déclencheur du dialogue est un bouton natif", () => {

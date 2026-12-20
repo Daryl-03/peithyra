@@ -78,7 +78,7 @@ export async function FeaturedDebate() {
             <Link
                 className="btn outlined"
                 href={open ? `/debates/${id}` : `/agora?debate=${id}`}
-                prefetch={false}
+                prefetch={open ? false : null}
             >
                 {live && <Eye className="icon" aria-hidden="true" />}
                 {live ? "Regarder" : open ? joinLabel : "Voir le débat"}

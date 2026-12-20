@@ -2,6 +2,7 @@ import { LoginLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { agoraUrl } from "@/features/agora/model/creation";
 import { FeaturedDebate } from "./featured-debate";
@@ -18,9 +19,31 @@ function Underline() {
         </svg>
     );
 }
+
+function FeaturedPlaceholder() {
+    return (
+        <section
+            className="spot wrap"
+            aria-label="Dans l’Agora"
+            aria-busy="true"
+        >
+            <Scene name="chercher" />
+            <div className="feature flex flex-col gap-3" aria-hidden="true">
+                <span className="h-4 w-2/5 max-w-44 rounded bg-ph-line-soft" />
+                <span className="h-5 w-11/12 max-w-lg rounded bg-ph-line-soft md:h-7" />
+                <span className="h-5 w-1/2 rounded bg-ph-line-soft md:hidden" />
+            </div>
+            <span
+                className="btn w-32 bg-ph-line-soft md:w-36"
+                aria-hidden="true"
+            />
+        </section>
+    );
+}
+
 function AgoraLink() {
     return (
-        <Link className="btn primary" href="/agora" prefetch={false}>
+        <Link className="btn primary" href="/agora">
             Entrer dans l’Agora
         </Link>
     );
@@ -43,9 +66,7 @@ export function Landing() {
                         Se connecter
                     </LoginLink>
                     <MobileMenu account={<LoginLink>Se connecter</LoginLink>}>
-                        <Link href="/agora" prefetch={false}>
-                            L’Agora
-                        </Link>
+                        <Link href="/agora">L’Agora</Link>
                         <LoginLink postLoginRedirectURL={agoraUrl("1")}>
                             Lancer un débat
                         </LoginLink>
@@ -110,7 +131,9 @@ export function Landing() {
                         />
                     </div>
                 </section>
-                <FeaturedDebate />
+                <Suspense fallback={<FeaturedPlaceholder />}>
+                    <FeaturedDebate />
+                </Suspense>
                 <section
                     id="comment-ca-marche"
                     className="explanation wrap"

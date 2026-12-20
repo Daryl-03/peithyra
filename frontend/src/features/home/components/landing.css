@@ -222,6 +222,10 @@
         padding: clamp(24px, 3.5svh, 44px) 3px;
         margin-bottom: clamp(6px, 1.35svh, 24px);
     }
+    .spot[aria-busy] .btn {
+        box-shadow: none;
+        cursor: default;
+    }
     .spot .peithyra-scene {
         --largeur: clamp(125px, 11.9vw, 171px);
     }

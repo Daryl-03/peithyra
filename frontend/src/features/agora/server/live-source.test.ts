@@ -6,7 +6,6 @@ import { loadAgoraView } from "./live-source";
 const BACKEND = "http://localhost:8080";
 const UUID_A = "00000000-0000-4000-8000-00000000000a";
 const UUID_B = "00000000-0000-4000-8000-00000000000b";
-const UUID_C = "00000000-0000-4000-8000-00000000000c";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -76,7 +75,7 @@ function page(
     return {
         content,
         page: 0,
-        size: 20,
+        size: 60,
         totalPages: 1,
         totalElements: content.length,
         ...overrides,
@@ -130,7 +129,7 @@ afterEach(() => {
 });
 
 describe("loadAgoraView", () => {
-    test("reads the list page by page without a status filter and enriches the selected debate", async () => {
+    test("reads one initial batch without a status filter and enriches the selected debate", async () => {
         fetchMock.mockImplementation(
             route(
                 {
@@ -160,10 +159,10 @@ describe("loadAgoraView", () => {
 
         // Contrat de liste : page/size uniquement, jamais de filtre de statut.
         expect(fetchMock).toHaveBeenCalledWith(
-            `${BACKEND}/api/debates?page=0&size=20`,
+            `${BACKEND}/api/debates?page=0&size=60`,
             { cache: "no-cache" },
         );
-        expect(listUrls()).toEqual([`${BACKEND}/api/debates?page=0&size=20`]);
+        expect(listUrls()).toEqual([`${BACKEND}/api/debates?page=0&size=60`]);
         expect(listUrls().every((url) => !url.includes("status"))).toBe(true);
 
         // Vue de base du mode réel : rien n'est simulé.
@@ -177,8 +176,7 @@ describe("loadAgoraView", () => {
         // Sélection dérivée : le direct par camp le plus récent (A).
         expect(view.selectedId).toBe(UUID_A);
 
-        // Le détail du sujet sélectionné enrichit la ligne ; les autres gardent
-        // le résumé, sans `creatorId` que le DTO de résumé n'expose pas.
+        // Seule la ligne sélectionnée reçoit les informations du détail.
         expect(view.feed).toHaveLength(2);
         expect(view.feed[0]).toStrictEqual({
             id: UUID_A,
@@ -214,25 +212,20 @@ describe("loadAgoraView", () => {
         expect(view.error).toBeUndefined();
     });
 
-    test("deduplicates a later page and selects the newest live debate", async () => {
+    test("deduplicates the batch and selects the newest live debate", async () => {
         fetchMock.mockImplementation(
             route(
                 {
                     0: jsonResponse(
-                        page([summary(UUID_A)], {
-                            totalPages: 2,
-                            totalElements: 2,
-                        }),
-                    ),
-                    1: jsonResponse(
                         page(
                             [
+                                summary(UUID_A),
                                 summary(UUID_A, { proposition: "Doublon" }),
                                 summary(UUID_B, {
                                     createdAt: "2026-01-02T10:00:00.000Z",
                                 }),
                             ],
-                            { page: 1, totalPages: 2, totalElements: 2 },
+                            { totalElements: 2 },
                         ),
                     ),
                 },
@@ -245,78 +238,61 @@ describe("loadAgoraView", () => {
                 },
             ),
         );
-
         const view = await loadAgoraView();
-
-        expect(listUrls()).toHaveLength(2);
-        // La première occurrence gagne : la ligne de A garde sa proposition.
-        expect(view.feed.map((debate) => debate.id)).toEqual([UUID_A, UUID_B]);
+        expect(listUrls()).toHaveLength(1);
+        expect(view.feed.map((d) => d.id)).toEqual([UUID_A, UUID_B]);
         expect(view.feed[0].proposition).toBe("Proposition a");
-        // Le direct le plus récent (B) est sélectionné et enrichi.
         expect(view.selectedId).toBe(UUID_B);
         expect(view.feed[1].creatorId).toBe("u1");
         expect(detailUrls()).toEqual([`${BACKEND}/api/debates/${UUID_B}`]);
-        expect(view.pagination).toEqual({ loaded: 2, total: 2 });
-        expect(view.nextPageIndex).toBeNull();
     });
 
-    test("limits the initial search to three pages and offers the next one", async () => {
-        const waitingSeat = summary(UUID_B, {
+    test("one request covers 60 subjects and the next 20 begin at offset 60", async () => {
+        const rows = Array.from({ length: 60 }, (_, i) =>
+            summary(
+                `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+                { status: "DONE" },
+            ),
+        );
+        rows[0] = summary(UUID_A);
+        rows[59] = summary(UUID_B, {
             status: "WAITING_FOR_OPPONENT",
             participantViewList: [{ id: "u1", username: "alice", side: "FOR" }],
-            createdAt: "2026-01-02T10:00:00.000Z",
         });
         fetchMock.mockImplementation(
             route(
                 {
                     0: jsonResponse(
-                        page(
-                            [
-                                summary(UUID_A, {
-                                    createdAt: "2026-01-03T10:00:00.000Z",
-                                }),
-                            ],
-                            { totalPages: 5, totalElements: 100 },
-                        ),
-                    ),
-                    1: jsonResponse(
-                        page([waitingSeat], {
-                            page: 1,
-                            totalPages: 5,
-                            totalElements: 100,
-                        }),
-                    ),
-                    2: jsonResponse(
-                        page([summary(UUID_C, { status: "DONE" })], {
-                            page: 2,
-                            totalPages: 5,
-                            totalElements: 100,
-                        }),
+                        page(rows, { totalPages: 2, totalElements: 100 }),
                     ),
                 },
-                {
-                    [UUID_A]: jsonResponse(
-                        details(UUID_A, {
-                            createdAt: "2026-01-03T10:00:00.000Z",
-                        }),
-                    ),
-                },
+                { [UUID_A]: jsonResponse(details(UUID_A)) },
             ),
         );
-
         const view = await loadAgoraView();
-
-        expect(listUrls()).toEqual([
-            `${BACKEND}/api/debates?page=0&size=20`,
-            `${BACKEND}/api/debates?page=1&size=20`,
-            `${BACKEND}/api/debates?page=2&size=20`,
-        ]);
-        expect(view.feed).toHaveLength(3);
+        expect(listUrls()).toEqual([`${BACKEND}/api/debates?page=0&size=60`]);
         expect(view.selectedId).toBe(UUID_A);
-        expect(view.pagination).toEqual({ loaded: 3, total: 100 });
+        expect(view.pagination).toEqual({ loaded: 60, total: 100 });
         expect(view.nextPageIndex).toBe(3);
-        // La place libre du débat en attente est signalée sous la liste.
         expect(view.seat?.id).toBe(UUID_B);
+    });
+
+    test("starts the requested detail without waiting for the list and reuses the result", async () => {
+        let resolvePage!: (response: Response) => void;
+        const delayed = new Promise<Response>((resolve) => {
+            resolvePage = resolve;
+        });
+        fetchMock.mockImplementation(async (url) =>
+            String(url).includes("?") ? delayed : jsonResponse(details(UUID_A)),
+        );
+        const pending = loadAgoraView(UUID_A);
+        expect(detailUrls()).toEqual([`${BACKEND}/api/debates/${UUID_A}`]);
+        expect(listUrls()).toHaveLength(1);
+        resolvePage(jsonResponse(page([summary(UUID_A)])));
+        const view = await pending;
+        expect(view.selectedId).toBe(UUID_A);
+        expect(view.stage?.description).toBe("Description du débat.");
+        expect(detailUrls()).toHaveLength(1);
     });
 
     test("yields a clean error state when the first page fails", async () => {
@@ -332,32 +308,6 @@ describe("loadAgoraView", () => {
         expect(view.pagination).toBeNull();
         expect(listUrls()).toHaveLength(1);
         expect(detailUrls()).toHaveLength(0);
-    });
-
-    test("keeps the loaded sample when an intermediate page fails", async () => {
-        fetchMock.mockImplementation(
-            route(
-                {
-                    0: jsonResponse(
-                        page([summary(UUID_A)], {
-                            totalPages: 3,
-                            totalElements: 3,
-                        }),
-                    ),
-                    1: errorResponse(500),
-                },
-                { [UUID_A]: jsonResponse(details(UUID_A)) },
-            ),
-        );
-
-        const view = await loadAgoraView();
-
-        expect(view.error).toBeUndefined();
-        expect(listUrls()).toHaveLength(2);
-        expect(view.feed.map((debate) => debate.id)).toEqual([UUID_A]);
-        expect(view.selectedId).toBe(UUID_A);
-        expect(view.pagination).toEqual({ loaded: 1, total: 3 });
-        expect(view.nextPageIndex).toBe(1);
     });
 
     test("keeps a requested debate present in the list", async () => {

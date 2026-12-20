@@ -29,6 +29,39 @@ export function AgoraHeader({
         </>
     );
     return (
+        <AgoraHeaderFrame>
+            <nav
+                aria-label="Principal"
+                className="ml-auto flex items-center gap-3 md:gap-8"
+            >
+                <div className="hidden text-[15px] font-medium hover:text-ph-for md:block">
+                    {account}
+                </div>
+                {authenticated ? (
+                    <NewDebateDialog
+                        create={create}
+                        trigger={
+                            <button type="button" className={actionClass}>
+                                {label}
+                            </button>
+                        }
+                    />
+                ) : (
+                    <LoginLink
+                        postLoginRedirectURL={agoraUrl("1")}
+                        className={actionClass}
+                    >
+                        {label}
+                    </LoginLink>
+                )}
+                <AgoraMenu account={account} />
+            </nav>
+        </AgoraHeaderFrame>
+    );
+}
+
+export function AgoraHeaderFrame({ children }: { children: React.ReactNode }) {
+    return (
         <header className="relative z-50 w-full">
             <div
                 data-ui="header"
@@ -47,32 +80,7 @@ export function AgoraHeader({
                         className="h-[28px] w-auto lg:h-[40px]"
                     />
                 </Link>
-                <nav
-                    aria-label="Principal"
-                    className="ml-auto flex items-center gap-3 md:gap-8"
-                >
-                    <div className="hidden text-[15px] font-medium hover:text-ph-for md:block">
-                        {account}
-                    </div>
-                    {authenticated ? (
-                        <NewDebateDialog
-                            create={create}
-                            trigger={
-                                <button type="button" className={actionClass}>
-                                    {label}
-                                </button>
-                            }
-                        />
-                    ) : (
-                        <LoginLink
-                            postLoginRedirectURL={agoraUrl("1")}
-                            className={actionClass}
-                        >
-                            {label}
-                        </LoginLink>
-                    )}
-                    <AgoraMenu account={account} />
-                </nav>
+                {children}
             </div>
         </header>
     );

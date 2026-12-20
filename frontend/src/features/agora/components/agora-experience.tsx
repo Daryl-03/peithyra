@@ -2,7 +2,14 @@
 
 import { ChevronDown, List, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import {
+    startTransition,
+    useEffect,
+    useMemo,
+    useOptimistic,
+    useRef,
+    useState,
+} from "react";
 import { OpinionDialog } from "@/features/debates/components/opinion-dialog";
 import { SpectatorStage } from "@/features/debates/components/spectator-stage";
 import type {
@@ -29,6 +36,7 @@ import { cn } from "@/lib/utils";
 import { loadDebatesPage } from "../actions/load-debates-page";
 import { onAgoraCommand } from "../model/agora-commands";
 import type { AgoraView } from "../model/types";
+import { StageSkeleton } from "./agora-skeleton";
 import { DebateRail } from "./debate-rail";
 
 const TAB_ORDER: RailTab[] = ["live", "join", "done"];
@@ -68,6 +76,7 @@ export function AgoraExperience({ view }: { view: AgoraView }) {
     const [query, setQuery] = useState("");
     const [searchOpen, setSearchOpen] = useState(false);
     const [previewId, setPreviewId] = useState<string | null>(view.selectedId);
+    const [pendingId, setPendingId] = useOptimistic<string | null>(null);
     const selectedId = view.preview ? previewId : view.selectedId;
     const [listOpen, setListOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
@@ -342,10 +351,14 @@ export function AgoraExperience({ view }: { view: AgoraView }) {
 
     const handleSelect = (id: string) => {
         if (view.preview) setPreviewId(id);
-        else if (id !== view.selectedId)
-            router.push(`/agora?debate=${encodeURIComponent(id)}`, {
-                scroll: false,
+        else if (id !== view.selectedId || pendingId) {
+            startTransition(() => {
+                setPendingId(id);
+                router.push(`/agora?debate=${encodeURIComponent(id)}`, {
+                    scroll: false,
+                });
             });
+        }
         setListOpen(false);
     };
 
@@ -441,7 +454,7 @@ export function AgoraExperience({ view }: { view: AgoraView }) {
         // La liste souligne le sujet affiché en scène : sans sélection
         // explicite (échantillon partiel), on retombe sur la sélection
         // repli calculée par selectDebate.
-        selectedId: selected?.id ?? selectedId,
+        selectedId: pendingId ?? selected?.id ?? selectedId,
         onSelect: handleSelect,
         // L'invitation appartient à l'onglet « En direct » (règle
         // INTERACTIONS.md) et ne répète pas le sujet déjà en scène.
@@ -533,7 +546,11 @@ export function AgoraExperience({ view }: { view: AgoraView }) {
                         )}
                     />
                     <div className="flex min-w-0 w-full flex-1 flex-col md:mx-auto md:max-w-[786px]">
-                        {selected && stage ? (
+                        {pendingId && pendingId !== view.selectedId ? (
+                            <StageSkeleton
+                                debate={visible.find((d) => d.id === pendingId)}
+                            />
+                        ) : selected && stage ? (
                             <SpectatorStage
                                 debate={selected}
                                 stage={stage}
