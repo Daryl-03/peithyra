@@ -1,44 +1,27 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
-import { NewDebateDialog } from "@/features/agora/components/new-debate-dialog";
-import { LatestDebates } from "@/features/home/components/latest-debates";
+import { HomeExperience } from "@/features/home/components/home-experience";
+import { loadHomeView } from "@/features/home/server/live-source";
 import { requireOnboardedUser } from "@/features/identity/server/current-profile";
 
 export const metadata: Metadata = { title: "Agora | Peithyra" };
 
-export default async function AgoraPage() {
+export default async function AgoraPage({
+    searchParams,
+}: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+    // Règle d'accès de `/agora` : membre onboardé (sinon redirection gérée
+    // par `requireOnboardedUser`).
     await requireOnboardedUser();
 
-    return (
-        <main className="w-full flex-1 px-5 py-10 sm:px-8 sm:py-12">
-            <div className="mb-8 space-y-3">
-                <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
-                    Agora
-                </h1>
-                <p className="text-muted-foreground">
-                    Une proposition à défendre, un point de vue à découvrir.
-                </p>
-            </div>
+    const params = await searchParams;
+    const debateParam =
+        typeof params.debate === "string" ? params.debate : undefined;
 
-            <section aria-labelledby="debates-title" className="space-y-3">
-                <div className="flex items-center  justify-between">
-                    <h2 id="debates-title" className="text-xl font-medium">
-                        Les propositions du moment
-                    </h2>
-
-                    <NewDebateDialog />
-                </div>
-                <Suspense
-                    fallback={
-                        <output className="block py-8 text-muted-foreground">
-                            Chargement des débats…
-                        </output>
-                    }
-                >
-                    <LatestDebates />
-                </Suspense>
-            </section>
-        </main>
-    );
+    // Accueil partagé avec `/`, en données réelles. La création reste via
+    // `NewDebateDialog`, présent dans l'en-tête membre de l'accueil ; la
+    // liste et la fiche du débat restent accessibles depuis la scène.
+    const view = await loadHomeView(debateParam ?? null);
+    return <HomeExperience view={view} />;
 }

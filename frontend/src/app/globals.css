@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../features/home/home.css";
 
 :root {
     --background: oklch(98.4% 0.003 247.858);
@@ -143,6 +144,24 @@
     --color-camp-against: var(--camp-against);
     --color-camp-against-foreground: var(--camp-against-foreground);
     --color-status-ongoing: var(--status-ongoing);
+
+    /* Parcours accueil (voir features/home/home.css) */
+    --color-ph-bg: var(--ph-bg);
+    --color-ph-surface: var(--ph-surface);
+    --color-ph-ink: var(--ph-ink);
+    --color-ph-ink-soft: var(--ph-ink-soft);
+    --color-ph-line: var(--ph-line);
+    --color-ph-line-soft: var(--ph-line-soft);
+    --color-ph-for: var(--ph-for);
+    --color-ph-for-strong: var(--ph-for-strong);
+    --color-ph-for-tint: var(--ph-for-tint);
+    --color-ph-against: var(--ph-against);
+    --color-ph-against-strong: var(--ph-against-strong);
+    --color-ph-against-tint: var(--ph-against-tint);
+    --color-ph-live: var(--ph-live);
+    --color-ph-ready: var(--ph-ready);
+    --font-ph-display: var(--ph-font-display);
+    --font-ph-body: var(--ph-font-body);
     --font-heading: var(--font-sans);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);

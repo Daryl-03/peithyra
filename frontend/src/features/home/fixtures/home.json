@@ -1,0 +1,181 @@
+{
+    "kind": "presentation-example",
+    "now": "2026-12-19T13:06:52.000Z",
+    "timeZone": "Europe/Paris",
+    "selectedId": "00000000-0000-4000-8000-000000000001",
+    "feed": [
+        {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "proposition": "L’intelligence artificielle supprimera plus d’emplois qu’elle n’en créera.",
+            "status": "ONGOING",
+            "createdAt": "2026-12-19T12:58:00.000Z",
+            "participants": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000010",
+                    "username": "Thomas",
+                    "side": "FOR"
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000011",
+                    "username": "Camille",
+                    "side": "AGAINST"
+                }
+            ],
+            "creatorId": "00000000-0000-4000-8000-000000000010"
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "proposition": "L’entrée des musées publics devrait être gratuite.",
+            "status": "ONGOING",
+            "createdAt": "2026-12-19T12:57:00.000Z",
+            "participants": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000012",
+                    "username": "Malik",
+                    "side": "FOR"
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000013",
+                    "username": "Jeanne",
+                    "side": "AGAINST"
+                }
+            ],
+            "creatorId": "00000000-0000-4000-8000-000000000012"
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "proposition": "L’école devrait se passer de notes jusqu’au lycée.",
+            "status": "ONGOING",
+            "createdAt": "2026-12-19T12:56:00.000Z",
+            "participants": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000014",
+                    "username": "Isaac",
+                    "side": "FOR"
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000015",
+                    "username": "Lila",
+                    "side": "AGAINST"
+                }
+            ],
+            "creatorId": "00000000-0000-4000-8000-000000000014"
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "proposition": "Un album s’écoute dans l’ordre.",
+            "status": "ONGOING",
+            "createdAt": "2026-12-19T12:55:00.000Z",
+            "participants": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000016",
+                    "username": "Mona",
+                    "side": "FOR"
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000017",
+                    "username": "Yanis",
+                    "side": "AGAINST"
+                }
+            ],
+            "creatorId": "00000000-0000-4000-8000-000000000016"
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "proposition": "La semaine de quatre jours devrait devenir la norme.",
+            "status": "WAITING_FOR_OPPONENT",
+            "createdAt": "2026-12-19T12:54:00.000Z",
+            "participants": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000018",
+                    "username": "Lina",
+                    "side": "FOR"
+                }
+            ],
+            "creatorId": "00000000-0000-4000-8000-000000000018"
+        }
+    ],
+    "turnsById": {
+        "00000000-0000-4000-8000-000000000001": [3, 3],
+        "00000000-0000-4000-8000-000000000002": [2, 3],
+        "00000000-0000-4000-8000-000000000003": [1, 3],
+        "00000000-0000-4000-8000-000000000004": [2, 2]
+    },
+    "format": {
+        "numberOfTurns": 3,
+        "turnTimeLimitSeconds": 180
+    },
+    "description": "L’automatisation transforme le travail. Les nouveaux métiers créés grâce à l’IA suffiront-ils à compenser les emplois qui disparaîtront ?",
+    "live": {
+        "deadline": "2026-12-19T13:09:00.000Z",
+        "speakerId": "00000000-0000-4000-8000-000000000010",
+        "typing": true,
+        "messages": [
+            {
+                "id": "m1",
+                "authorId": "00000000-0000-4000-8000-000000000010",
+                "body": "Si une équipe de dix peut faire le même travail à six, qui va recruter les quatre autres ?",
+                "at": "2026-12-19T13:02:00.000Z",
+                "reactions": [
+                    {
+                        "emoji": "👍",
+                        "count": 3
+                    }
+                ]
+            },
+            {
+                "id": "m2",
+                "authorId": "00000000-0000-4000-8000-000000000011",
+                "body": "Et si les prix baissent ? Davantage de clients pourraient alors s’offrir ce service.",
+                "at": "2026-12-19T13:03:00.000Z",
+                "reactions": []
+            },
+            {
+                "id": "m3",
+                "authorId": "00000000-0000-4000-8000-000000000010",
+                "body": "À condition que la demande suive. Une entreprise n’aura pas besoin de deux fois plus de fiches de paie.",
+                "at": "2026-12-19T13:05:00.000Z",
+                "reactions": [
+                    {
+                        "emoji": "💡",
+                        "count": 2
+                    }
+                ]
+            },
+            {
+                "id": "m4",
+                "authorId": "00000000-0000-4000-8000-000000000011",
+                "body": "D’accord pour la paie. À ce prix, un cabinet pourrait aussi conseiller des artisans qui font leur compta eux-mêmes.",
+                "at": "2026-12-19T13:06:00.000Z",
+                "reactions": []
+            }
+        ]
+    },
+    "after": {
+        "extraMessages": [
+            {
+                "id": "m5",
+                "authorId": "00000000-0000-4000-8000-000000000010",
+                "body": "Ça suppose que les petites entreprises aient les moyens de payer ce conseil, même à prix réduit.",
+                "at": "2026-12-19T13:08:00.000Z",
+                "reactions": []
+            },
+            {
+                "id": "m6",
+                "authorId": "00000000-0000-4000-8000-000000000011",
+                "body": "C’est ce qui me fait hésiter. Je regarderais aussi les emplois créés chez ces artisans quand ils ont plus de temps pour leurs clients.",
+                "at": "2026-12-19T13:09:00.000Z",
+                "reactions": [
+                    {
+                        "emoji": "👏",
+                        "count": 2
+                    }
+                ]
+            }
+        ],
+        "initial": "FOR",
+        "final": "UNDECIDED",
+        "now": "2026-12-19T13:09:10.000Z"
+    },
+    "reactions": ["👍", "👏", "💡", "🤔", "😮"]
+}

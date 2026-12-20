@@ -1,51 +1,45 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import { MoveRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
-import { LatestDebates } from "@/features/home/components/latest-debates";
+import { HomeExperience } from "@/features/home/components/home-experience";
+import { loadHomeView } from "@/features/home/server/live-source";
 
-export default async function Home() {
+export default async function Home({
+    searchParams,
+}: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+    const params = await searchParams;
+    const ui = typeof params.ui === "string" ? params.ui : undefined;
+    const debateParam =
+        typeof params.debate === "string" ? params.debate : undefined;
+
+    // Démonstration isolée : développement local explicitement activé et
+    // paramètre présent. Les exemples sont lus côté serveur uniquement et
+    // aucun identifiant fictif n'est envoyé au service réel.
+    if (
+        process.env.NODE_ENV === "development" &&
+        process.env.PEITHYRA_UI_PREVIEW === "1" &&
+        ui
+    ) {
+        const { loadDemoView } = await import(
+            "@/features/home/server/demo-source"
+        );
+        return <HomeExperience view={loadDemoView(ui, debateParam ?? null)} />;
+    }
+
     await connection();
 
     const { isAuthenticated } = getKindeServerSession();
 
+    // Règle d'accès de `/` : pour un membre, l'accueil est Agora.
     if (await isAuthenticated()) {
         redirect("/agora");
     }
 
-    return (
-        <main className="flex-1 py-10 px-8 w-full flex flex-col gap-16">
-            <section className="flex flex-col gap-2 w-full lg:w-1/2 items-start">
-                <p className="uppercase text-muted-foreground  ">
-                    Une proposition. Deux camps.
-                </p>
-                <h1 className="text-5xl font-medium leading-tight mt-2 mb-4">
-                    Vos convictions méritent une vraie confrontation.
-                </h1>
-                <p className="text-muted-foreground  ">
-                    Défendez ou contestez une proposition, à deux et à tour de
-                    rôle. Ou lisez les échanges pour vous faire votre propre
-                    opinion.
-                </p>
-
-                <Button variant="default" size="lg" className="mt-4">
-                    Lancer une proposition
-                    <MoveRight />
-                </Button>
-            </section>
-
-            <section>
-                <h2 className="text-3xl font-medium leading-tight mt-2 mb-4">
-                    Les propositions du moment
-                </h2>
-
-                <Suspense fallback={<output>Chargement des débats…</output>}>
-                    <LatestDebates />
-                </Suspense>
-            </section>
-        </main>
-    );
+    // Accueil visiteur : même expérience qu'Agora, données réelles, aucune
+    // redirection. La lecture du détail reste publique au contrat.
+    const view = await loadHomeView(debateParam ?? null);
+    return <HomeExperience view={view} />;
 }

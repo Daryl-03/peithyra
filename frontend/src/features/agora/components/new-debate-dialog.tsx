@@ -1,7 +1,7 @@
 "use client";
 
 import { MoveRight } from "lucide-react";
-import { useState } from "react";
+import { type ReactElement, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -12,17 +12,27 @@ import {
 } from "@/components/ui/dialog";
 import { NewDebateForm } from "./new-debate-form";
 
-export function NewDebateDialog() {
+export function NewDebateDialog({
+    trigger,
+}: {
+    /**
+     * Déclencheur optionnel (en-tête accueil : appel à l'action sombre).
+     * Sans valeur, le déclencheur historique est conservé tel quel.
+     */
+    trigger?: ReactElement;
+}) {
     const [open, setOpen] = useState(false);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
                 render={
-                    <Button variant="default" size="lg">
-                        Lancer une proposition
-                        <MoveRight />
-                    </Button>
+                    trigger ?? (
+                        <Button variant="default" size="lg">
+                            Lancer une proposition
+                            <MoveRight />
+                        </Button>
+                    )
                 }
             />
             <DialogContent>

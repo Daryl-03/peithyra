@@ -1,0 +1,231 @@
+{
+    "pages": [
+        {
+            "page": 0,
+            "size": 5,
+            "totalPages": 2,
+            "totalElements": 10,
+            "content": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000050",
+                    "proposition": "L’intelligence artificielle supprimera plus d’emplois qu’elle n’en créera.",
+                    "status": "DONE",
+                    "createdAt": "2026-12-19T13:04:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000010",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000010",
+                            "username": "Thomas",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000011",
+                            "username": "Camille",
+                            "side": "AGAINST"
+                        }
+                    ]
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000051",
+                    "proposition": "L’entrée des musées publics devrait être gratuite.",
+                    "status": "WAITING_FOR_READY",
+                    "createdAt": "2026-12-19T13:03:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000012",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000012",
+                            "username": "Malik",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000013",
+                            "username": "Jeanne",
+                            "side": "AGAINST"
+                        }
+                    ]
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000052",
+                    "proposition": "L’école devrait se passer de notes jusqu’au lycée.",
+                    "status": "CANCELED",
+                    "createdAt": "2026-12-19T13:02:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000014",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000014",
+                            "username": "Isaac",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000015",
+                            "username": "Lila",
+                            "side": "AGAINST"
+                        }
+                    ]
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000053",
+                    "proposition": "Un album s’écoute dans l’ordre.",
+                    "status": "DONE",
+                    "createdAt": "2026-12-19T13:01:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000016",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000016",
+                            "username": "Mona",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000017",
+                            "username": "Yanis",
+                            "side": "AGAINST"
+                        }
+                    ]
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000054",
+                    "proposition": "L’intelligence artificielle supprimera plus d’emplois qu’elle n’en créera.",
+                    "status": "DONE",
+                    "createdAt": "2026-12-19T13:04:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000010",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000010",
+                            "username": "Thomas",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000011",
+                            "username": "Camille",
+                            "side": "AGAINST"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "page": 1,
+            "size": 5,
+            "totalPages": 2,
+            "totalElements": 10,
+            "content": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "proposition": "L’intelligence artificielle supprimera plus d’emplois qu’elle n’en créera.",
+                    "status": "ONGOING",
+                    "createdAt": "2026-12-19T12:58:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000010",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000010",
+                            "username": "Thomas",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000011",
+                            "username": "Camille",
+                            "side": "AGAINST"
+                        }
+                    ]
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "proposition": "L’entrée des musées publics devrait être gratuite.",
+                    "status": "ONGOING",
+                    "createdAt": "2026-12-19T12:57:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000012",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000012",
+                            "username": "Malik",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000013",
+                            "username": "Jeanne",
+                            "side": "AGAINST"
+                        }
+                    ]
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000003",
+                    "proposition": "L’école devrait se passer de notes jusqu’au lycée.",
+                    "status": "ONGOING",
+                    "createdAt": "2026-12-19T12:56:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000014",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000014",
+                            "username": "Isaac",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000015",
+                            "username": "Lila",
+                            "side": "AGAINST"
+                        }
+                    ]
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000004",
+                    "proposition": "Un album s’écoute dans l’ordre.",
+                    "status": "ONGOING",
+                    "createdAt": "2026-12-19T12:55:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000016",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000016",
+                            "username": "Mona",
+                            "side": "FOR"
+                        },
+                        {
+                            "id": "00000000-0000-4000-8000-000000000017",
+                            "username": "Yanis",
+                            "side": "AGAINST"
+                        }
+                    ]
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000005",
+                    "proposition": "La semaine de quatre jours devrait devenir la norme.",
+                    "status": "WAITING_FOR_OPPONENT",
+                    "createdAt": "2026-12-19T12:54:00.000Z",
+                    "creatorId": "00000000-0000-4000-8000-000000000018",
+                    "participantViewList": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000018",
+                            "username": "Lina",
+                            "side": "FOR"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "detail": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "proposition": "L’intelligence artificielle supprimera plus d’emplois qu’elle n’en créera.",
+        "status": "ONGOING",
+        "createdAt": "2026-12-19T12:58:00.000Z",
+        "creatorId": "00000000-0000-4000-8000-000000000010",
+        "participants": [
+            {
+                "id": "00000000-0000-4000-8000-000000000010",
+                "username": "Thomas",
+                "side": "FOR",
+                "isReady": true
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000011",
+                "username": "Camille",
+                "side": "AGAINST",
+                "isReady": true
+            }
+        ],
+        "format": {
+            "numberOfTurns": 3,
+            "turnTimeLimitSeconds": 180
+        },
+        "description": "L’automatisation transforme le travail. Les nouveaux métiers créés grâce à l’IA suffiront-ils à compenser les emplois qui disparaîtront ?"
+    }
+}

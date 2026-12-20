@@ -1,0 +1,144 @@
+/* Parcours accueil (visiteur `/` et membre `/agora`).
+   Les jetons sont préfixés `--ph-` et portés par `.ph` pour ne pas déborder
+   sur les pages existantes ; les polices restent locales (kit Peithyra). */
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("/peithyra/fonts/bricolage.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "DM Sans";
+    src: url("/peithyra/fonts/dmsans.woff2") format("woff2");
+    font-weight: 100 1000;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Jetons préfixés `--ph-` posés sur :root pour rester accessibles aux
+   dialogues rendus par portail ; ils ne portent aucune couleur héritée et
+   n'entrent dans aucune règle des pages hors lot. */
+:root {
+    --ph-bg: #faf9f5;
+    --ph-surface: #ffffff;
+    --ph-ink: #1b1b20;
+    --ph-ink-soft: #65656b;
+    --ph-line: #deded9;
+    --ph-line-soft: #e9e9e5;
+    --ph-for: #193fd1;
+    --ph-for-strong: #2447ec;
+    --ph-for-tint: #edf2ff;
+    --ph-against: #c13f12;
+    --ph-against-strong: #ff5018;
+    --ph-against-tint: #fff0e8;
+    --ph-live: #ec4928;
+    --ph-ready: #247749;
+    --ph-font-display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+    --ph-font-body: "DM Sans", "Segoe UI", sans-serif;
+}
+
+.ph {
+    background: var(--ph-bg);
+    color: var(--ph-ink);
+    font-family: var(--ph-font-body);
+    letter-spacing: -0.006em;
+}
+
+/* Sous 768 px le parcours respire sur fond blanc, sans contour externe. */
+@media (max-width: 767px) {
+    .ph {
+        background: var(--ph-surface);
+    }
+}
+
+.ph-display {
+    font-family: var(--ph-font-display);
+    text-wrap: balance;
+}
+
+/* Typographie du parcours pour les contenus rendus par portail (dialogues) :
+   mêmes jetons que `.ph` sans héritage de son fond. */
+.ph-type {
+    font-family: var(--ph-font-body);
+    color: var(--ph-ink);
+    letter-spacing: -0.006em;
+}
+
+.ph-numeric {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Scènes décoratives : quadrants de scenes.png (voir assets/scenes.css du kit).
+   url() absolu car le fichier est servi depuis public/peithyra/. */
+.ph .peithyra-scene {
+    display: inline-block;
+    flex: none;
+    width: var(--largeur, 192px);
+    max-width: 100%;
+    aspect-ratio: 1672 / 941;
+    background: url("/peithyra/scenes.png") no-repeat;
+    background-size: 200% 200%;
+    mix-blend-mode: multiply;
+    vertical-align: middle;
+}
+
+.ph .peithyra-scene[data-scene="chercher"] {
+    background-position: left top;
+}
+.ph .peithyra-scene[data-scene="attendre"] {
+    background-position: right top;
+}
+.ph .peithyra-scene[data-scene="ecrire"] {
+    background-position: left bottom;
+}
+.ph .peithyra-scene[data-scene="rire"] {
+    background-position: right bottom;
+}
+
+/* Dialogues du parcours (étape C). Ces règles sont hors couche : elles
+   priment sur les utilitaires du composant de portail. L'avis privé est
+   une carte centrée sur grand écran, une feuille basse sur téléphone. */
+.ph-dialog {
+    font-family: var(--ph-font-body);
+    color: var(--ph-ink);
+    letter-spacing: -0.006em;
+}
+
+.ph-opinion {
+    width: min(466px, calc(100% - 2rem));
+    max-width: min(466px, calc(100% - 2rem));
+}
+
+@media (max-width: 1023px) {
+    .ph-opinion {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        /* Tailwind v4 centre le dialogue via la propriété `translate`
+           (utilitaires -translate-x/-y), pas `transform`. Annuler les deux
+           propriétés jointivement amène le minifieur CSS à les fondre en un
+           seul `transform` et à perdre l'annulation de `translate` : on ne
+           déclare donc que `translate: none`. */
+        translate: none;
+        border-radius: 20px 20px 0 0;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Mouvement réduit (INTERACTIONS.md, accessibilité) : les dialogues
+   s'affichent sans fondu ni zoom. */
+@media (prefers-reduced-motion: reduce) {
+    [data-slot="dialog-content"],
+    [data-slot="dialog-overlay"] {
+        /* biome-ignore lint/complexity/noImportantStyles: contrat « mouvement réduit » (INTERACTIONS.md) : doit primer sur les animations déclarées par les composants de dialogue */
+        animation: none !important;
+        /* biome-ignore lint/complexity/noImportantStyles: même contrat « mouvement réduit » (INTERACTIONS.md) que la règle animation ci-dessus */
+        transition: none !important;
+    }
+}

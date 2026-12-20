@@ -1,0 +1,193 @@
+{
+  "path": "/",
+  "viewport": [
+    1360,
+    960
+  ],
+  "dpr": 1,
+  "overflow": 0,
+  "fonts": "loaded",
+  "assets": [],
+  "boxes": {
+    "header": [
+      {
+        "x": 88,
+        "y": 0,
+        "w": 1184,
+        "h": 88,
+        "font": "\"DM Sans\", \"Segoe UI\", sans-serif",
+        "size": "16px",
+        "line": "24px",
+        "weight": "400",
+        "color": "rgb(27, 27, 32)",
+        "background": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "scroll": [
+          0,
+          88,
+          88
+        ]
+      }
+    ],
+    "rail": [
+      {
+        "x": 88,
+        "y": 110,
+        "w": 350,
+        "h": 796,
+        "font": "\"DM Sans\", \"Segoe UI\", sans-serif",
+        "size": "16px",
+        "line": "24px",
+        "weight": "400",
+        "color": "rgb(27, 27, 32)",
+        "background": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "scroll": [
+          0,
+          796,
+          796
+        ]
+      }
+    ],
+    "invite": [
+      {
+        "x": 88,
+        "y": 700,
+        "w": 350,
+        "h": 206,
+        "font": "\"DM Sans\", \"Segoe UI\", sans-serif",
+        "size": "16px",
+        "line": "24px",
+        "weight": "400",
+        "color": "rgb(27, 27, 32)",
+        "background": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "scroll": [
+          0,
+          205,
+          205
+        ]
+      }
+    ],
+    "stage": [
+      {
+        "x": 486,
+        "y": 110,
+        "w": 786,
+        "h": 807,
+        "font": "\"DM Sans\", \"Segoe UI\", sans-serif",
+        "size": "16px",
+        "line": "24px",
+        "weight": "400",
+        "color": "rgb(27, 27, 32)",
+        "background": "rgb(255, 255, 255)",
+        "radius": "24px",
+        "scroll": [
+          0,
+          805,
+          805
+        ]
+      }
+    ],
+    "progress": [
+      {
+        "x": 523,
+        "y": 171,
+        "w": 712,
+        "h": 4,
+        "font": "\"DM Sans\", \"Segoe UI\", sans-serif",
+        "size": "16px",
+        "line": "24px",
+        "weight": "400",
+        "color": "rgb(27, 27, 32)",
+        "background": "rgb(233, 233, 229)",
+        "radius": "3.35544e+07px",
+        "scroll": [
+          0,
+          4,
+          4
+        ]
+      }
+    ],
+    "subject": [
+      {
+        "x": 523,
+        "y": 194,
+        "w": 712,
+        "h": 74,
+        "font": "\"Bricolage Grotesque\", \"Trebuchet MS\", sans-serif",
+        "size": "34px",
+        "line": "37px",
+        "weight": "700",
+        "color": "rgb(27, 27, 32)",
+        "background": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "scroll": [
+          0,
+          76,
+          74
+        ]
+      }
+    ],
+    "duo": [
+      {
+        "x": 786,
+        "y": 284,
+        "w": 192,
+        "h": 108,
+        "font": "\"DM Sans\", \"Segoe UI\", sans-serif",
+        "size": "16px",
+        "line": "24px",
+        "weight": "400",
+        "color": "rgb(27, 27, 32)",
+        "background": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "scroll": [
+          0,
+          108,
+          108
+        ]
+      }
+    ],
+    "thread": [
+      {
+        "x": 523,
+        "y": 431,
+        "w": 712,
+        "h": 419,
+        "font": "\"DM Sans\", \"Segoe UI\", sans-serif",
+        "size": "16px",
+        "line": "24px",
+        "weight": "400",
+        "color": "rgb(27, 27, 32)",
+        "background": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "scroll": [
+          0,
+          419,
+          419
+        ]
+      }
+    ],
+    "status": [
+      {
+        "x": 523,
+        "y": 869,
+        "w": 712,
+        "h": 21,
+        "font": "\"DM Sans\", \"Segoe UI\", sans-serif",
+        "size": "15px",
+        "line": "21px",
+        "weight": "400",
+        "color": "rgb(101, 101, 107)",
+        "background": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "scroll": [
+          0,
+          21,
+          21
+        ]
+      }
+    ]
+  }
+}
