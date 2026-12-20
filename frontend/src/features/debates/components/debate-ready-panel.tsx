@@ -7,20 +7,25 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { SetReadyActionResult } from "../actions/set-ready";
 import type { ParticipantDetailsDTO } from "../api/debate-details-dto";
+import { useDebateEvents } from "../hooks/use-debate-events";
 
 type DebateReadyPanelProps = {
     participants: ParticipantDetailsDTO[];
     currentParticipant?: ParticipantDetailsDTO;
+	debateId: string;
     setReadyAction: (ready: boolean) => Promise<SetReadyActionResult>;
 };
 
 export function DebateReadyPanel({
     participants,
     currentParticipant,
+	debateId,
     setReadyAction,
 }: DebateReadyPanelProps) {
     const router = useRouter();
     const [isPending, setIsPending] = useState(false);
+
+	useDebateEvents(debateId);
 
     async function handleReadyToggle() {
         if (!currentParticipant || isPending) return;
