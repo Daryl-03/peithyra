@@ -21,8 +21,14 @@ async function sendRequest(path: string, options: RequestInit) {
     return response;
 }
 
-export async function getPublicJson<T>(path: string): Promise<T> {
-    const response = await sendRequest(path, { cache: "no-cache" });
+export async function getPublicJson<T>(
+    path: string,
+    signal?: AbortSignal,
+): Promise<T> {
+    const response = await sendRequest(path, {
+        cache: "no-cache",
+        ...(signal && { signal }),
+    });
     if (!response.ok) throw await ApiError.fromResponse(response);
     return response.json();
 }

@@ -35,6 +35,7 @@ export function AvailableDebate({ seat }: { seat: DebateSummary }) {
                 {seat.proposition}
             </p>
             <Link
+                prefetch={false}
                 href={`/debates/${seat.id}`}
                 className="mt-[16px] inline-flex items-center gap-1.5 text-[15px] font-semibold leading-[21px] text-accent-foreground"
             >

@@ -85,12 +85,12 @@ test("l’Agora déduplique la liste et enrichit uniquement le direct le plus r�
     expect(fetchMock).toHaveBeenLastCalledWith(`${api}/api/debates/${second}`, {
         cache: "no-cache",
     });
-    expect(view.feed.map((d) => d.id)).toEqual([first, second]);
-    expect(view.feed[0].creatorId).toBeUndefined();
-    expect(view.feed[1].creatorId).toBe("alice");
-    expect(view.feed[1].participants).toEqual(recent.participantViewList);
-    expect(view.selectedId).toBe(second);
-    expect(view.details).toEqual({
+    expect(view.debates.map((d) => d.id)).toEqual([first, second]);
+    expect(view.debates[0].creatorId).toBeUndefined();
+    expect(view.debates[1].creatorId).toBe("alice");
+    expect(view.debates[1].participants).toEqual(recent.participantViewList);
+    expect(view.selectedDebate?.id).toBe(second);
+    expect(view.selectedDebate).toMatchObject({
         description: `Contexte de ${second}`,
         format: { numberOfTurns: 3, turnTimeLimitSeconds: 90 },
     });
@@ -132,11 +132,13 @@ test.each([
     });
     finish(page(listed ? [summary(first), summary(second)] : [summary(first)]));
     const view = await request;
-    expect(view.selectedId).toBe(second);
-    expect(view.feed.map((d) => d.id)).toEqual(
+    expect(view.selectedDebate?.id).toBe(second);
+    expect(view.debates.map((d) => d.id)).toEqual(
         listed ? [first, second] : [second, first],
     );
-    expect(view.details?.description).toBe(`Contexte de ${second}`);
+    expect(view.selectedDebate).toMatchObject({
+        description: `Contexte de ${second}`,
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
@@ -153,10 +155,12 @@ test.each([
             : new Response(null, { status });
     });
     const view = await loadAgora(second);
-    expect(view.selectedId).toBe(first);
+    expect(view.selectedDebate?.id).toBe(first);
     expect(view.notice).toContain(notice);
-    expect(view.feed.map((d) => d.id)).toEqual([first]);
-    expect(view.details?.description).toBe(`Contexte de ${first}`);
+    expect(view.debates.map((d) => d.id)).toEqual([first]);
+    expect(view.selectedDebate).toMatchObject({
+        description: `Contexte de ${first}`,
+    });
 });
 
 test("un sujet retiré entre les deux lectures est écarté et le repli est borné", async () => {
@@ -165,8 +169,8 @@ test("un sujet retiré entre les deux lectures est écarté et le repli est born
         .mockResolvedValueOnce(new Response(null, { status: 404 }))
         .mockResolvedValueOnce(new Response(null, { status: 404 }));
     const view = await loadAgora();
-    expect(view.feed).toEqual([]);
-    expect(view.selectedId).toBeNull();
+    expect(view.debates).toEqual([]);
+    expect(view.selectedDebate).toBeNull();
     expect(view.notice).toContain("plus disponible");
     expect(fetchMock).toHaveBeenCalledTimes(3);
 });
@@ -176,17 +180,17 @@ test("si le détail échoue temporairement, le résumé reste consultable", asyn
         .mockResolvedValueOnce(page([summary(first)]))
         .mockResolvedValueOnce(new Response(null, { status: 503 }));
     const view = await loadAgora();
-    expect(view.selectedId).toBe(first);
-    expect(view.feed[0].participants).toHaveLength(2);
-    expect(view.details).toBeNull();
+    expect(view.selectedDebate?.id).toBe(first);
+    expect(view.debates[0].participants).toHaveLength(2);
+    expect(view.selectedDebate).not.toHaveProperty("description");
     expect(view.notice).toContain("détail");
 });
 
 test("un identifiant invalide ne provoque aucune lecture supplémentaire", async () => {
     fetchMock.mockResolvedValueOnce(page([]));
     const view = await loadAgora("invalide");
-    expect(view.feed).toEqual([]);
-    expect(view.selectedId).toBeNull();
+    expect(view.debates).toEqual([]);
+    expect(view.selectedDebate).toBeNull();
     expect(view.nextPageIndex).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
 });
@@ -214,9 +218,9 @@ test("la fiche actualise une place qui vient d’être prise sans perdre le déb
         .mockResolvedValueOnce(page([open]))
         .mockResolvedValueOnce(details(first, "WAITING_FOR_READY"));
     const view = await loadAgora();
-    expect(view.selectedId).toBe(first);
-    expect(view.feed[0].status).toBe("WAITING_FOR_READY");
-    expect(view.feed[0].participants).toEqual(
+    expect(view.selectedDebate?.id).toBe(first);
+    expect(view.debates[0].status).toBe("WAITING_FOR_READY");
+    expect(view.debates[0].participants).toEqual(
         summary(first).participantViewList,
     );
     expect(view.notice).toBeNull();

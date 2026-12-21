@@ -1,4 +1,3 @@
-import type { DebateSide } from "@/features/debates/model/debate-side";
 import "server-only";
 
 import { notFound } from "next/navigation";
@@ -6,7 +5,7 @@ import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch, getPublicJson } from "@/lib/apis/backend-fetch";
 import type { CreateDebateInput } from "../model/create-debate-schema";
 import type { DebateDetails } from "../model/debate-details";
-
+import type { DebateSide } from "../model/debate-side";
 import type { DebateDetailsDTO } from "./debate-details-dto";
 import { toDebateSummary } from "./debate-mapper";
 import type { DebatePageDTO } from "./debate-summary-dto";
@@ -14,9 +13,13 @@ import type { DebatePageDTO } from "./debate-summary-dto";
 const PAGE_SIZE = 20;
 const INITIAL_PAGES = 3;
 
-export function fetchDebate(debateId: string): Promise<DebateDetails> {
+export function fetchDebate(
+    debateId: string,
+    signal?: AbortSignal,
+): Promise<DebateDetails> {
     return getPublicJson<DebateDetailsDTO>(
         `/api/debates/${encodeURIComponent(debateId)}`,
+        signal,
     );
 }
 

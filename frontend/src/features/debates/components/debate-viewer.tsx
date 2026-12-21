@@ -253,6 +253,7 @@ export function DebateViewer({
                                     {`Prends la position « ${sideLabels[free]} » pour débattre avec ${occupant.username}.`}
                                 </p>
                                 <Link
+                                    prefetch={false}
                                     href={`/debates/${debate.id}`}
                                     className="mt-4 inline-flex min-h-11 items-center rounded-[10px] bg-primary px-5 text-[15px] font-semibold leading-5 text-primary-foreground hover:bg-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                                 >
@@ -284,6 +285,7 @@ export function DebateViewer({
                     {!done ? (
                         <p className="mt-3 text-center">
                             <Link
+                                prefetch={false}
                                 href={`/debates/${debate.id}`}
                                 className="inline-flex min-h-11 items-center rounded-[10px] border-[1.5px] border-border px-4 text-[14px] font-semibold leading-5 text-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                             >

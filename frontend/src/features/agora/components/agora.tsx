@@ -2,21 +2,15 @@
 
 import { ChevronDown, List, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-    startTransition,
-    useEffect,
-    useOptimistic,
-    useRef,
-    useState,
-} from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { DebateViewer } from "@/features/debates/components/debate-viewer";
-import type { DebateFeed } from "@/features/debates/model/feed";
 import {
     type DebateOpinion,
     EMPTY_OPINION,
 } from "@/features/debates/model/opinions";
 import { cn } from "@/lib/utils";
 import { useDebateList } from "../hooks/use-debate-list";
+import type { AgoraData } from "../model/agora-data";
 import { AgoraHeader } from "./agora-header";
 import { DebateViewerSkeleton } from "./agora-skeleton";
 import { DebateList } from "./debate-list";
@@ -48,22 +42,20 @@ export function AgoraError({ authenticated }: { authenticated: boolean }) {
 }
 
 export function Agora({
-    view,
+    initialData,
     authenticated,
 }: {
-    view: DebateFeed;
+    initialData: AgoraData;
     authenticated: boolean;
 }) {
-    const { selected, visible, list, hasLiveOrPreparing } = useDebateList(view);
+    const { selected, selection, list, hasLiveOrPreparing } =
+        useDebateList(initialData);
     const searchOpen = list.query !== null;
-    const [pendingId, setPendingId] = useOptimistic<string | null>(null);
-    const { selectedId } = view;
     const [listOpen, setListOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [opinions, setOpinions] = useState<Record<string, DebateOpinion>>({});
     const focusSearchOnOpen = useRef(false);
 
-    const router = useRouter();
     const triggerRef = useRef<HTMLButtonElement>(null);
     const sheetCloseRef = useRef<HTMLButtonElement>(null);
     const sheetWasOpenRef = useRef(false);
@@ -119,14 +111,7 @@ export function Agora({
     };
 
     const handleSelect = (id: string) => {
-        if (id !== selectedId || pendingId) {
-            startTransition(() => {
-                setPendingId(id);
-                router.push(`/agora?debate=${encodeURIComponent(id)}`, {
-                    scroll: false,
-                });
-            });
-        }
+        selection.select(id);
         setListOpen(false);
     };
 
@@ -141,7 +126,7 @@ export function Agora({
 
     const listProps = {
         ...list,
-        selectedId: pendingId ?? selected?.id ?? selectedId,
+        selectedId: selection.selectedId,
         onSelect: handleSelect,
     };
 
@@ -174,18 +159,34 @@ export function Agora({
                         className={expanded ? "lg:hidden" : undefined}
                     />
                     <div className="flex min-w-0 w-full flex-1 flex-col md:mx-auto md:max-w-[786px]">
-                        {pendingId && pendingId !== selectedId ? (
-                            <DebateViewerSkeleton
-                                debate={visible.find((d) => d.id === pendingId)}
-                            />
+                        {selection.retry && (
+                            <p
+                                role="alert"
+                                className="flex items-center justify-center gap-3 p-3 text-sm"
+                            >
+                                Le détail du débat n’a pas pu être chargé.
+                                <button
+                                    type="button"
+                                    className="font-semibold underline"
+                                    onClick={selection.retry}
+                                >
+                                    Réessayer
+                                </button>
+                            </p>
+                        )}
+                        {selection.loading ? (
+                            <DebateViewerSkeleton debate={selected} />
+                        ) : selection.missing ? (
+                            <p
+                                role="alert"
+                                className="p-8 text-center text-muted-foreground"
+                            >
+                                Ce débat n’est plus disponible.
+                            </p>
                         ) : selected ? (
                             <DebateViewer
                                 debate={selected}
-                                details={
-                                    selected.id === selectedId
-                                        ? view.details
-                                        : null
-                                }
+                                details={selection.details}
                                 expanded={expanded}
                                 onToggleExpand={() => setExpanded((v) => !v)}
                                 key={selected.id}

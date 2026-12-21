@@ -3,17 +3,6 @@ import type {
     DebateStatus,
     DebateSummary,
 } from "@/features/debates/model/debate-summary";
-import type { DebateDetails } from "./debate-details";
-
-export type DebateFeed = {
-    feed: DebateSummary[];
-    total: number;
-    nextPageIndex: number | null;
-    selectedId: string | null;
-    details: Pick<DebateDetails, "description" | "format"> | null;
-    notice: string | null;
-};
-
 export type DebateTab = "live" | "join" | "done";
 
 const tabByStatus: Record<DebateStatus, DebateTab | null> = {

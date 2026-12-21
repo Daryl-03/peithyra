@@ -1,0 +1,87 @@
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { DebateDetails } from "@/features/debates/model/debate-details";
+import { debateIdSchema } from "@/features/debates/model/debate-id";
+import type { AgoraData } from "../model/agora-data";
+
+type Selection =
+    | { status: "loading" | "error" | "missing"; id: string; details?: never }
+    | { status: "ready"; id: string; details: DebateDetails };
+
+export function useDebateSelection(
+    initialData: AgoraData,
+    onResult: (id: string, debate: DebateDetails | null) => void,
+) {
+    const initial = initialData.selectedDebate;
+    const [selection, setSelection] = useState<Selection | null>(null);
+    const pending = useRef<AbortController | null>(null);
+    const selectedId = selection?.id ?? initial?.id ?? null;
+    const initialDetails = initial && "format" in initial ? initial : null;
+    const failed = selection
+        ? selection.status === "error"
+        : initial && !initialDetails;
+
+    async function load(id: string) {
+        pending.current?.abort();
+        const controller = new AbortController();
+        pending.current = controller;
+        const { signal } = controller;
+        setSelection({ status: "loading", id });
+        try {
+            const response = await fetch(
+                `/api/agora/debates/${encodeURIComponent(id)}`,
+                { signal },
+            );
+            if (signal.aborted) return;
+            if (response.status === 404 || response.status === 410) {
+                onResult(id, null);
+                setSelection({ status: "missing", id });
+                return;
+            }
+            if (!response.ok) throw new Error("Debate unavailable");
+            const detail: DebateDetails = await response.json();
+            if (signal.aborted) return;
+            if (detail.id !== id) throw new Error("Unexpected debate");
+            onResult(id, detail);
+            setSelection({ status: "ready", id, details: detail });
+        } catch {
+            if (!signal.aborted) setSelection({ status: "error", id });
+        }
+    }
+
+    function select(id: string) {
+        if (id === selectedId) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set("debate", id);
+        // Keep the server-rendered list mounted when only the selection changes.
+        window.history.pushState(null, "", url);
+        void load(id);
+    }
+
+    const restore = useEffectEvent(() => {
+        if (window.location.pathname !== "/agora") return;
+        const requested = new URLSearchParams(window.location.search).get(
+            "debate",
+        );
+        const id = debateIdSchema.safeParse(requested).data ?? initial?.id;
+        if (id && id !== selectedId) void load(id);
+    });
+
+    useEffect(() => {
+        const onPopState = () => restore();
+        window.addEventListener("popstate", onPopState);
+        return () => {
+            window.removeEventListener("popstate", onPopState);
+            pending.current?.abort();
+        };
+    }, []);
+
+    return {
+        selectedId,
+        select,
+        details: selection ? (selection.details ?? null) : initialDetails,
+        loading: selection?.status === "loading",
+        missing: selection?.status === "missing",
+        notice: selection ? null : initialData.notice,
+        retry: selectedId && failed ? () => void load(selectedId) : null,
+    };
+}

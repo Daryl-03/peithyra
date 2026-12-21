@@ -2,12 +2,9 @@ import "server-only";
 import { fetchDebate, getDebatesPage } from "@/features/debates/api/api";
 import { toDebateSummary } from "@/features/debates/api/debate-mapper";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
-import {
-    type DebateFeed,
-    mergeDebates,
-    selectDebate,
-} from "@/features/debates/model/feed";
+import { mergeDebates, selectDebate } from "@/features/debates/model/feed";
 import { ApiError } from "@/lib/apis/api-error";
+import type { AgoraData } from "../model/agora-data";
 
 // An unavailable debate must not prevent browsing the other debates.
 async function readDetail(id: string) {
@@ -29,7 +26,7 @@ const notices = {
 
 export async function loadAgora(
     preferredId?: string | null,
-): Promise<DebateFeed> {
+): Promise<AgoraData> {
     const requested = debateIdSchema.safeParse(preferredId).data ?? null;
     // A direct link makes it possible to request the detail without waiting for the list.
     const pending = requested ? readDetail(requested) : null;
@@ -38,7 +35,7 @@ export async function loadAgora(
     let selectedId: string | null =
         requested ?? selectDebate(feed, null)?.id ?? null;
     let notice: string | null = null;
-    let details: DebateFeed["details"] = null;
+    let selectedDebate: AgoraData["selectedDebate"] = null;
 
     // If the topic is gone, try at most one other debate.
     for (let attempt = 0; selectedId && attempt < 2; attempt++) {
@@ -50,10 +47,7 @@ export async function loadAgora(
             const summary = toDebateSummary(result);
             if (index === -1) feed.unshift(summary);
             else feed[index] = summary;
-            details = {
-                description: result.description,
-                format: result.format,
-            };
+            selectedDebate = result;
             break;
         }
         if (
@@ -61,6 +55,7 @@ export async function loadAgora(
             index >= 0 &&
             feed[index].status !== "CANCELED"
         ) {
+            selectedDebate = feed[index];
             notice = "Le détail du débat n’a pas pu être chargé.";
             break;
         }
@@ -69,5 +64,12 @@ export async function loadAgora(
         selectedId = selectDebate(feed, null)?.id ?? null;
     }
 
-    return { feed, total, nextPageIndex, selectedId, details, notice };
+    return {
+        debates: feed,
+        total,
+        nextPageIndex,
+        selectedDebate:
+            selectedDebate ?? feed.find((row) => row.id === selectedId) ?? null,
+        notice,
+    };
 }
