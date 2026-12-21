@@ -1,0 +1,137 @@
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import type { DebateDetails } from "../../model/debate-details";
+import { DebateReadyPanel } from "./debate-ready-panel";
+
+const { ready, leave, refresh, listen } = vi.hoisted(() => ({
+    ready: vi.fn(),
+    leave: vi.fn(),
+    refresh: vi.fn(),
+    listen: vi.fn(),
+}));
+vi.mock("../../actions/set-ready", () => ({ setReadyAction: ready }));
+vi.mock("../../actions/leave-debate", () => ({ leaveDebate: leave }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("../../hooks/use-debate-events", () => ({ useDebateEvents: listen }));
+
+const debate: DebateDetails = {
+    id: "00000000-0000-4000-8000-000000000001",
+    proposition: "La ville doit-elle rendre les transports gratuits ?",
+    creatorId: "alice",
+    description: "Un contexte.",
+    createdAt: "2026-01-01",
+    status: "WAITING_FOR_READY",
+    format: { numberOfTurns: 4, turnTimeLimitSeconds: 90 },
+    participants: [
+        { id: "bob", username: "Bob", side: "AGAINST", isReady: false },
+        { id: "alice", username: "Alice", side: "FOR", isReady: true },
+    ],
+};
+const click = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+
+afterEach(() => {
+    cleanup();
+    vi.resetAllMocks();
+});
+
+test("l’ordre des camps est stable et la durée vient du débat", () => {
+    render(<DebateReadyPanel debate={debate} viewerId="bob" />);
+    expect(
+        screen
+            .getByText("Alice")
+            .compareDocumentPosition(screen.getByText("Bob")) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByText(/1 minute et 30 secondes/)).toBeTruthy();
+    expect(screen.getByText("Prêt")).toBeTruthy();
+    expect(screen.getByText("En attente")).toBeTruthy();
+    expect(
+        screen
+            .getByRole("link", { name: /retour à la proposition/ })
+            .getAttribute("href"),
+    ).toBe(`/debates/${debate.id}`);
+});
+
+test("confirmer, recevoir une nouvelle disponibilité et revenir sur son choix", async () => {
+    ready.mockResolvedValue({ data: { success: true } });
+    render(<DebateReadyPanel debate={debate} viewerId="bob" />);
+    click("Je suis prêt");
+    expect(
+        await screen.findByText("Vous êtes prêts tous les deux"),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Début dans/)).toBeNull();
+    expect(ready.mock.calls[0][0]).toEqual({
+        debateId: debate.id,
+        ready: true,
+    });
+    const [id, update] = listen.mock.lastCall ?? [];
+    expect(id).toBe(debate.id);
+    act(() => update("alice", false));
+    expect(screen.getByText("Ta présence est confirmée")).toBeTruthy();
+    click("Je ne suis plus prêt");
+    await screen.findByRole("button", { name: "Je suis prêt" });
+    expect(ready.mock.calls[1][0]).toEqual({
+        debateId: debate.id,
+        ready: false,
+    });
+    expect(refresh).toHaveBeenCalledTimes(2);
+});
+
+test("un refus conserve l’état précédent et autorise une nouvelle tentative", async () => {
+    ready.mockResolvedValueOnce({ serverError: "Échec de la confirmation." });
+    render(<DebateReadyPanel debate={debate} viewerId="bob" />);
+    click("Je suis prêt");
+    expect(await screen.findByText("Échec de la confirmation.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Je suis prêt" })).toHaveProperty(
+        "disabled",
+        false,
+    );
+    expect(refresh).not.toHaveBeenCalled();
+});
+
+test("un spectateur ne peut ni confirmer ni quitter le débat", () => {
+    render(<DebateReadyPanel debate={debate} viewerId="eve" />);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText("Le débat se prépare")).toBeTruthy();
+});
+
+test("le créateur doit confirmer l’annulation du débat", async () => {
+    leave.mockResolvedValue({ serverError: "Impossible de quitter." });
+    render(<DebateReadyPanel debate={debate} viewerId="alice" />);
+    click("Quitter le débat");
+    expect(screen.getByText(/annulé pour vous deux/)).toBeTruthy();
+    click("Rester");
+    expect(leave).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    click("Quitter le débat");
+    click("Annuler le débat");
+    expect(await screen.findByText("Impossible de quitter.")).toBeTruthy();
+    expect(leave.mock.calls[0][0]).toEqual({ debateId: debate.id });
+});
+
+test("une nouvelle fiche serveur actualise les confirmations", () => {
+    const { rerender } = render(
+        <DebateReadyPanel debate={debate} viewerId="bob" />,
+    );
+    rerender(
+        <DebateReadyPanel
+            debate={{
+                ...debate,
+                participants: debate.participants.map((person) => ({
+                    ...person,
+                    isReady: true,
+                })),
+            }}
+            viewerId="bob"
+        />,
+    );
+    expect(screen.getByText("Vous êtes prêts tous les deux")).toBeTruthy();
+});

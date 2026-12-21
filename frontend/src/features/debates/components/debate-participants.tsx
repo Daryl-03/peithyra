@@ -1,0 +1,110 @@
+import { Check } from "lucide-react";
+import Image from "next/image";
+import {
+    type DebateSide,
+    sideLabels,
+} from "@/features/debates/model/debate-side";
+import { cn } from "@/lib/utils";
+import type { DebateSummary } from "../model/debate-summary";
+import { freeSide } from "../model/feed";
+
+function Participant({
+    debate,
+    side,
+    ready,
+}: {
+    debate: DebateSummary;
+    side: DebateSide;
+    ready?: boolean;
+}) {
+    const participant = debate.participants.find((p) => p.side === side);
+    const available = !participant && freeSide(debate) === side;
+    return (
+        <div
+            className={cn(
+                "min-w-0 wrap-anywhere",
+                side === "FOR" ? "text-right" : "text-left",
+            )}
+        >
+            <p
+                className={cn(
+                    "font-heading text-balance text-[16px] font-bold leading-4.5 lg:text-[22px] lg:leading-6.25",
+                    available ? "text-muted-foreground" : "text-foreground",
+                )}
+            >
+                {participant?.username ??
+                    (available ? "Place libre" : "Participant")}
+            </p>
+            <p
+                className={cn(
+                    "mt-1 text-[14px] font-semibold leading-5 lg:text-[16px] lg:leading-5.5",
+                    side === "FOR"
+                        ? "text-camp-for-foreground"
+                        : "text-camp-against-foreground",
+                )}
+            >
+                {sideLabels[side]}
+            </p>
+            {ready !== undefined && (
+                <p
+                    className={cn(
+                        "mt-1 flex items-center gap-1 text-[13px] leading-[18px] font-semibold lg:text-[15px] lg:leading-[21px]",
+                        side === "FOR" && "justify-end",
+                        ready ? "text-status-ready" : "text-muted-foreground",
+                    )}
+                >
+                    {ready && (
+                        <Check
+                            size={15}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                            className="shrink-0"
+                        />
+                    )}
+                    {ready ? "Prêt" : "En attente"}
+                </p>
+            )}
+        </div>
+    );
+}
+
+export function DebateParticipants({
+    debate,
+    readiness,
+}: {
+    debate: DebateSummary;
+    readiness?: Partial<Record<DebateSide, boolean>>;
+}) {
+    return (
+        <div
+            className={cn(
+                "items-center justify-center gap-2 lg:gap-5.75",
+                readiness
+                    ? "grid w-full max-w-[332px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:max-w-[616px]"
+                    : "mt-4 flex",
+            )}
+        >
+            <Participant side="FOR" debate={debate} ready={readiness?.FOR} />
+            <Image
+                unoptimized
+                loading="eager"
+                data-ui="duo"
+                src="/peithyra/replique.webp"
+                alt=""
+                width={192}
+                height={108}
+                className={cn(
+                    "h-17.5 w-31 flex-none",
+                    readiness
+                        ? "object-contain max-[370px]:w-[29vw] lg:h-[135px] lg:w-[240px]"
+                        : "lg:h-27 lg:w-48",
+                )}
+            />
+            <Participant
+                side="AGAINST"
+                debate={debate}
+                ready={readiness?.AGAINST}
+            />
+        </div>
+    );
+}
