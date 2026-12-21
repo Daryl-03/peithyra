@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch, getPublicJson } from "@/lib/apis/backend-fetch";
 import type { DebateDetails } from "../model/debate-details";
-import { mergePages } from "../model/feed";
+
 import type { DebateDetailsDTO } from "./debate-details-dto";
 import { toDebateSummary } from "./debate-mapper";
 import type { DebatePageDTO } from "./debate-summary-dto";
@@ -26,12 +26,11 @@ export async function getDebatesPage(page = 0) {
     );
     const next = page === 0 ? INITIAL_PAGES : page + 1;
     return {
-        feed: mergePages([data.content.map(toDebateSummary)]),
+        feed: data.content.map(toDebateSummary),
         total: data.totalElements,
         nextPageIndex: data.page + 1 < data.totalPages ? next : null,
     };
 }
-
 
 export async function getDebateById(debateId: string) {
     try {

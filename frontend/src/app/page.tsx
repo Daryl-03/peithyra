@@ -1,6 +1,6 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
-import { isUuid } from "@/features/debates/model/feed";
+import { debateIdSchema } from "@/features/debates/model/debate-id";
 import { Landing } from "@/features/home/components/landing";
 
 export default async function Home({
@@ -10,10 +10,8 @@ export default async function Home({
         debate?: string | string[];
     }>;
 }) {
-    const { debate } = await searchParams;
-    if (typeof debate === "string" && isUuid(debate)) {
-        redirect(`/agora?debate=${debate}`);
-    }
+    const id = debateIdSchema.safeParse((await searchParams).debate);
+    if (id.success) redirect(`/agora?debate=${id.data}`);
     if (await getKindeServerSession().isAuthenticated()) redirect("/agora");
     return <Landing />;
 }

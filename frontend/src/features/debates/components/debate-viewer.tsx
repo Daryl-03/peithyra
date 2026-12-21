@@ -295,10 +295,7 @@ export function DebateViewer({
                     ) : null}
 
                     {done ? (
-                        <div
-                            data-ui="status"
-                            className="mt-4 lg:mt-4.75"
-                        >
+                        <div data-ui="status" className="mt-4 lg:mt-4.75">
                             {opinion.initial ? (
                                 <>
                                     <h2 className="text-[20px] font-bold leading-6.5 tracking-[-0.01em] text-foreground lg:text-[22px] lg:leading-7">

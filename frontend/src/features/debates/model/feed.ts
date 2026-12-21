@@ -16,13 +16,6 @@ export type DebateFeed = {
 
 export type DebateTab = "live" | "join" | "done";
 
-const UUID_PATTERN =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string): boolean {
-    return UUID_PATTERN.test(value);
-}
-
 const tabByStatus: Record<DebateStatus, DebateTab | null> = {
     ONGOING: "live",
     WAITING_FOR_READY: "live",
@@ -53,22 +46,23 @@ export function filterByTab(
     );
 }
 
-export function normalizeText(value: string): string {
+function normalizeText(value: string): string {
     return value
         .toLowerCase()
         .normalize("NFD")
         .replace(/\p{Diacritic}/gu, "");
 }
 
-/** Search over the proposition and names, insensitive to case and accents. */
-export function matchesSearch(debate: DebateSummary, query: string): boolean {
-    const normalized = normalizeText(query.trim());
-    if (!normalized) return true;
-    const haystacks = [
-        debate.proposition,
-        ...debate.participants.map((participant) => participant.username),
-    ];
-    return haystacks.some((value) => normalizeText(value).includes(normalized));
+export function searchDebates(debates: DebateSummary[], query: string | null) {
+    const term = normalizeText(query?.trim() ?? "");
+    if (!term) return debates;
+    return debates.filter(
+        (debate) =>
+            normalizeText(debate.proposition).includes(term) ||
+            debate.participants.some(({ username }) =>
+                normalizeText(username).includes(term),
+            ),
+    );
 }
 
 export function hasFreeSeat(debate: DebateSummary): boolean {
@@ -112,7 +106,7 @@ export function selectDebate(
     preferredId: string | null,
 ): DebateSummary | null {
     const visible = visibleDebates(feed);
-    if (preferredId && isUuid(preferredId)) {
+    if (preferredId) {
         const explicit = visible.find((debate) => debate.id === preferredId);
         if (explicit) return explicit;
     }
@@ -131,16 +125,12 @@ export function selectDebate(
     return null;
 }
 
-/** Deduplicate a sequence of pages by identifier. */
-export function mergePages(pages: DebateSummary[][]): DebateSummary[] {
-    const seen = new Set<string>();
-    const merged: DebateSummary[] = [];
-    for (const page of pages) {
-        for (const debate of page) {
-            if (seen.has(debate.id)) continue;
-            seen.add(debate.id);
-            merged.push(debate);
-        }
-    }
-    return merged;
+/** Update summaries by id without moving an existing row. */
+export function mergeDebates(
+    current: DebateSummary[],
+    incoming: DebateSummary[],
+) {
+    const rows = new Map(current.map((debate) => [debate.id, debate]));
+    for (const debate of incoming) rows.set(debate.id, debate);
+    return Array.from(rows.values());
 }

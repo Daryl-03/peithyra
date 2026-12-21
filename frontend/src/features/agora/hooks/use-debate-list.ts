@@ -4,9 +4,9 @@ import {
     type DebateFeed,
     type DebateTab,
     filterByTab,
-    matchesSearch,
-    mergePages,
+    mergeDebates,
     openSeat,
+    searchDebates,
     selectDebate,
     tabForDebate,
     visibleDebates,
@@ -23,7 +23,7 @@ export function useDebateList(view: DebateFeed) {
     );
     const [query, setQuery] = useState<string | null>(null);
     const feed = useMemo(
-        () => mergePages([view.feed, more]),
+        () => mergeDebates(view.feed, more),
         [view.feed, more],
     );
     const visible = useMemo(() => visibleDebates(feed), [feed]);
@@ -41,9 +41,7 @@ export function useDebateList(view: DebateFeed) {
         if (selectedId) setTab(selectedTab);
     }, [selectedId, selectedTab]);
 
-    const rows = filterByTab(visible, tab).filter((debate) =>
-        matchesSearch(debate, query ?? ""),
-    );
+    const rows = searchDebates(filterByTab(visible, tab), query);
     const filledTab =
         !rows.length && !query?.trim()
             ? TABS.find(
@@ -79,7 +77,7 @@ export function useDebateList(view: DebateFeed) {
                 setLoading("error");
                 return;
             }
-            setMore((previous) => mergePages([previous, data.feed]));
+            setMore((previous) => [...previous, ...data.feed]);
             setNextPage(data.nextPageIndex);
             setLoading("idle");
         } catch {

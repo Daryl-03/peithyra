@@ -1,9 +1,10 @@
 import "server-only";
 import { fetchDebate, getDebatesPage } from "@/features/debates/api/api";
 import { toDebateSummary } from "@/features/debates/api/debate-mapper";
+import { debateIdSchema } from "@/features/debates/model/debate-id";
 import {
     type DebateFeed,
-    isUuid,
+    mergeDebates,
     selectDebate,
 } from "@/features/debates/model/feed";
 import { ApiError } from "@/lib/apis/api-error";
@@ -29,10 +30,11 @@ const notices = {
 export async function loadAgora(
     preferredId?: string | null,
 ): Promise<DebateFeed> {
-    const requested = preferredId && isUuid(preferredId) ? preferredId : null;
+    const requested = debateIdSchema.safeParse(preferredId).data ?? null;
     // A direct link makes it possible to request the detail without waiting for the list.
     const pending = requested ? readDetail(requested) : null;
-    const { feed, total, nextPageIndex } = await getDebatesPage();
+    const { feed: rows, total, nextPageIndex } = await getDebatesPage();
+    const feed = mergeDebates([], rows);
     let selectedId: string | null =
         requested ?? selectDebate(feed, null)?.id ?? null;
     let notice: string | null = null;

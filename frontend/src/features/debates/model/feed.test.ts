@@ -3,15 +3,14 @@ import type {
     DebateSummary,
     ParticipantSummary,
 } from "@/features/debates/model/debate-summary";
+import { debateIdSchema } from "./debate-id";
 import {
     filterByTab,
     freeSide,
     hasFreeSeat,
-    isUuid,
-    matchesSearch,
-    mergePages,
-    normalizeText,
+    mergeDebates,
     openSeat,
+    searchDebates,
     selectDebate,
     tabForDebate,
     visibleDebates,
@@ -37,24 +36,20 @@ function makeDebate(overrides: Partial<DebateSummary> = {}): DebateSummary {
     };
 }
 
-describe("isUuid", () => {
-    test("accepts a full UUID", () => {
-        expect(isUuid("00000000-0000-4000-8000-00000000000a")).toBe(true);
+describe("debateIdSchema", () => {
+    test("canonicalizes UUIDs from links", () => {
+        expect(
+            debateIdSchema.parse("00000000-0000-4000-8000-00000000000A"),
+        ).toBe("00000000-0000-4000-8000-00000000000a");
     });
-
-    test("rejects a non-UUID string", () => {
-        expect(isUuid("")).toBe(false);
-        expect(isUuid("pas-un-uuid")).toBe(false);
-        expect(isUuid("0000000000004000800000000000000a")).toBe(false);
-        expect(isUuid("0000000g-0000-4000-8000-00000000000a")).toBe(false);
-    });
-});
-
-describe("normalizeText", () => {
-    test("lowercases and strips accents", () => {
-        expect(normalizeText("École Obligatoire ?")).toBe(
-            "ecole obligatoire ?",
-        );
+    test.each([
+        "",
+        "pas-un-uuid",
+        "0000000000004000800000000000000a",
+        "0000000g-0000-4000-8000-00000000000a",
+        "00000000-0000-4000-1000-000000000001",
+    ])("rejects invalid UUID %s", (id) => {
+        expect(debateIdSchema.safeParse(id).success).toBe(false);
     });
 });
 
@@ -86,7 +81,19 @@ describe("filterByTab", () => {
     });
 });
 
-describe("matchesSearch", () => {
+describe("searchDebates", () => {
+    function matchesSearch(debate: DebateSummary, query: string) {
+        return searchDebates([debate], query).length === 1;
+    }
+    test("trims and strips accents from both user names and input", () => {
+        const debate = makeDebate({
+            participants: [{ ...BOTH_SIDES[0], username: "Maël" }],
+        });
+        expect(searchDebates([makeDebate(), debate], "  MAEL ")).toEqual([
+            debate,
+        ]);
+    });
+
     test("keeps every debate for an empty query", () => {
         expect(matchesSearch(makeDebate(), "")).toBe(true);
         expect(matchesSearch(makeDebate(), "   ")).toBe(true);
@@ -297,18 +304,20 @@ describe("selectDebate", () => {
     });
 });
 
-describe("mergePages", () => {
-    test("deduplicates by id keeping the first occurrence", () => {
-        const a = makeDebate({ id: "00000000-0000-4000-8000-00000000000a" });
-        const b = makeDebate({ id: "00000000-0000-4000-8000-00000000000b" });
-        const duplicate = { ...a, proposition: "Doublon" };
-        expect(mergePages([[a], [duplicate, b]])).toEqual([a, b]);
+describe("mergeDebates", () => {
+    test("a new status replaces an older row in place, including a direct link beyond page one", () => {
+        const a = makeDebate({ status: "WAITING_FOR_READY" });
+        const b = makeDebate();
+        const c = makeDebate();
+        const updated = { ...a, status: "ONGOING" as const };
+        expect(mergeDebates([a, b], [c, updated])).toEqual([updated, b, c]);
+        expect(a.status).toBe("WAITING_FOR_READY");
     });
 
-    test("preserves page order and handles empty pages", () => {
+    test("preserves order and handles duplicates in a single page", () => {
         const a = makeDebate();
         const b = makeDebate();
-        expect(mergePages([[], [a], [], [b]])).toEqual([a, b]);
-        expect(mergePages([])).toEqual([]);
+        expect(mergeDebates([], [a, a, b])).toEqual([a, b]);
+        expect(mergeDebates([a], [])).toEqual([a]);
     });
 });
