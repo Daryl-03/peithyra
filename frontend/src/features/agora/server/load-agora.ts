@@ -66,6 +66,7 @@ export async function loadAgora(
 
     return {
         debates: feed,
+        requestedDebateId: requested,
         total,
         nextPageIndex,
         selectedDebate:

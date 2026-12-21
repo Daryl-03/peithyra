@@ -156,6 +156,7 @@ test.each([
     });
     const view = await loadAgora(second);
     expect(view.selectedDebate?.id).toBe(first);
+    expect(view.requestedDebateId).toBe(second);
     expect(view.notice).toContain(notice);
     expect(view.debates.map((d) => d.id)).toEqual([first]);
     expect(view.selectedDebate).toMatchObject({

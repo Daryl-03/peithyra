@@ -93,6 +93,7 @@ beforeEach(() => {
 const view: AgoraData = {
     debates: [first, second],
     selectedDebate: detail(first),
+    requestedDebateId: null,
     total: 2,
     nextPageIndex: null,
     notice: null,
@@ -267,6 +268,39 @@ test("l’historique restaure le choix initial sans ajouter une entrée", async 
         expect.anything(),
     );
     expect(window.location.search).toBe("");
+});
+
+test("revenir d’une autre page restaure le choix qui a suivi le rendu serveur", async () => {
+    window.history.replaceState(null, "", `/agora?debate=${second.id}`);
+    fetchDetail.mockResolvedValueOnce(Response.json(detail(second)));
+    render(<Agora authenticated={false} initialData={view} />);
+    await screen.findByText("Mon avis");
+    expect(fetchDetail).toHaveBeenCalledExactlyOnceWith(
+        `/api/agora/debates/${second.id}`,
+        expect.anything(),
+    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+        second.proposition,
+    );
+});
+
+test("l’hydratation conserve le repli du serveur pour un lien indisponible", () => {
+    window.history.replaceState(null, "", `/agora?debate=${second.id}`);
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{
+                ...view,
+                debates: [first],
+                requestedDebateId: second.id,
+                notice: "Ce débat est indisponible.",
+            }}
+        />,
+    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+        first.proposition,
+    );
+    expect(fetchDetail).not.toHaveBeenCalled();
 });
 
 test("en cas d’erreur la tentative suivante recharge la page", () => {

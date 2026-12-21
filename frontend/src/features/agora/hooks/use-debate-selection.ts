@@ -62,11 +62,18 @@ export function useDebateSelection(
         const requested = new URLSearchParams(window.location.search).get(
             "debate",
         );
-        const id = debateIdSchema.safeParse(requested).data ?? initial?.id;
+        const parsed = debateIdSchema.safeParse(requested).data;
+        const id =
+            !parsed || parsed === initialData.requestedDebateId
+                ? initial?.id
+                : parsed;
         if (id && id !== selectedId) void load(id);
     });
 
     useEffect(() => {
+        // Next may remount cached server data after navigating away from the Agora.
+        // In that case the popstate event already fired before this listener existed.
+        restore();
         const onPopState = () => restore();
         window.addEventListener("popstate", onPopState);
         return () => {
