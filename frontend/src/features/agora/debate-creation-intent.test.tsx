@@ -6,7 +6,7 @@ import {
     clearCreationIntent,
     consumeCreationIntent,
     saveCreationIntent,
-} from "./model/debate-creation-intent";
+} from "./debate-creation-intent";
 
 vi.mock("./actions/create-debate", () => ({ createDebate: vi.fn() }));
 

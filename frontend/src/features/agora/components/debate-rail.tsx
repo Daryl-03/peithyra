@@ -25,18 +25,12 @@ const CAMP_LABEL: Record<string, string> = {
 
 const SIDE_ORDER: Record<string, number> = { FOR: 0, AGAINST: 1 };
 
-/** Ligne de liste : proposition, camps (le camp libre nommé « Place libre »),
- * puis indication de tour. Le camp vient de `side`, jamais de l'ordre (règle
- * INTERACTIONS.md) ; la place libre n'apparaît qu'avec un statut et une place
- * vérifiés. */
-export function DebateRow({
+function DebateRow({
     debate,
-    turns,
     selected,
     onSelect,
 }: {
     debate: DebateSummary;
-    turns: [number, number] | null;
     selected: boolean;
     onSelect: (id: string) => void;
 }) {
@@ -57,9 +51,6 @@ export function DebateRow({
               ]
             : []),
     ].sort((a, b) => SIDE_ORDER[a.side] - SIDE_ORDER[b.side]);
-
-    const ongoing = debate.status === "ONGOING";
-    const played = turns ? Math.max(turns[0], turns[1]) : null;
 
     return (
         <button
@@ -92,15 +83,6 @@ export function DebateRow({
                         </span>
                     </span>
                 ))}
-                {turns ? (
-                    <span className="ph-numeric ml-auto flex-none">
-                        {ongoing
-                            ? `Tour ${turns[0]}/${turns[1]}`
-                            : played === 1
-                              ? "1 tour"
-                              : `${played} tours`}
-                    </span>
-                ) : null}
             </span>
         </button>
     );
@@ -121,14 +103,12 @@ export function DebateRail({
     searchOpen,
     onSearchOpenChange,
     debates,
-    turnsFor,
     selectedId,
     onSelect,
     seat,
-    preview,
     notice,
-    pagination,
     onLoadMore,
+    loadingMore,
     filledTab,
     className,
 }: {
@@ -140,14 +120,13 @@ export function DebateRail({
     searchOpen: boolean;
     onSearchOpenChange: (open: boolean) => void;
     debates: DebateSummary[];
-    turnsFor: (debate: DebateSummary) => [number, number] | null;
     selectedId: string | null;
     onSelect: (id: string) => void;
     seat: DebateSummary | null;
-    preview: boolean;
     notice?: string | null;
     pagination?: { loaded: number; total: number } | null;
     onLoadMore?: () => void;
+    loadingMore: boolean;
     filledTab?: RailTab | null;
     className?: string;
 }) {
@@ -178,9 +157,6 @@ export function DebateRail({
         tabRefs.current[next]?.focus();
     };
 
-    const showLoadMore = Boolean(
-        pagination && onLoadMore && pagination.loaded < pagination.total,
-    );
     const emptyTab =
         debates.length === 0 && !query.trim() && filledTab && filledTab !== tab;
 
@@ -315,24 +291,25 @@ export function DebateRail({
                         <DebateRow
                             key={debate.id}
                             debate={debate}
-                            turns={turnsFor(debate)}
                             selected={debate.id === selectedId}
                             onSelect={onSelect}
                         />
                     ))
                 )}
-                {showLoadMore ? (
+                {onLoadMore ? (
                     <button
                         type="button"
                         onClick={onLoadMore}
+                        disabled={loadingMore}
+                        aria-busy={loadingMore}
                         className="mt-1 self-start rounded-[10px] border-[1.5px] border-ph-line px-4 py-2 text-[14px] font-semibold leading-[20px] text-ph-ink hover:border-ph-ink-soft focus-visible:outline-2 focus-visible:outline-ph-for"
                     >
-                        Charger la suite
+                        {loadingMore ? "Chargement…" : "Charger la suite"}
                     </button>
                 ) : null}
             </div>
 
-            <OpenSeat seat={seat} preview={preview} />
+            {seat && <OpenSeat seat={seat} />}
         </div>
     );
 }

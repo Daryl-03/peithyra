@@ -1,7 +1,3 @@
-/* Parcours accueil (visiteur `/` et membre `/agora`).
-   Les jetons sont préfixés `--ph-` et portés par `.ph` pour ne pas déborder
-   sur les pages existantes ; les polices restent locales (kit Peithyra). */
-
 @font-face {
     font-family: "Bricolage Grotesque";
     src: url("/peithyra/fonts/bricolage.woff2") format("woff2");
@@ -59,20 +55,6 @@
     text-wrap: balance;
 }
 
-/* Typographie du parcours pour les contenus rendus par portail (dialogues) :
-   mêmes jetons que `.ph` sans héritage de son fond. */
-.ph-type {
-    font-family: var(--ph-font-body);
-    color: var(--ph-ink);
-    letter-spacing: -0.006em;
-}
-
-.ph-numeric {
-    font-variant-numeric: tabular-nums;
-}
-
-/* Scènes décoratives : quadrants de scenes.png (voir assets/scenes.css du kit).
-   url() absolu car le fichier est servi depuis public/peithyra/. */
 .ph .peithyra-scene {
     display: inline-block;
     flex: none;
@@ -98,9 +80,6 @@
     background-position: right bottom;
 }
 
-/* Dialogues du parcours (étape C). Ces règles sont hors couche : elles
-   priment sur les utilitaires du composant de portail. L'avis privé est
-   une carte centrée sur grand écran, une feuille basse sur téléphone. */
 .ph-dialog {
     font-family: var(--ph-font-body);
     color: var(--ph-ink);
@@ -131,14 +110,12 @@
     }
 }
 
-/* Mouvement réduit (INTERACTIONS.md, accessibilité) : les dialogues
-   s'affichent sans fondu ni zoom. */
 @media (prefers-reduced-motion: reduce) {
     [data-slot="dialog-content"],
     [data-slot="dialog-overlay"] {
-        /* biome-ignore lint/complexity/noImportantStyles: contrat « mouvement réduit » (INTERACTIONS.md) : doit primer sur les animations déclarées par les composants de dialogue */
+        /* biome-ignore lint/complexity/noImportantStyles: La préférence de mouvement réduit prime sur les animations du dialogue. */
         animation: none !important;
-        /* biome-ignore lint/complexity/noImportantStyles: même contrat « mouvement réduit » (INTERACTIONS.md) que la règle animation ci-dessus */
+        /* biome-ignore lint/complexity/noImportantStyles: La préférence de mouvement réduit prime sur les transitions du dialogue. */
         transition: none !important;
     }
 }

@@ -21,7 +21,7 @@ const MARK: Record<OpinionChoice, string | null> = {
     AGAINST: "h-2.5 w-2.5 rounded-[3px] bg-ph-against-strong",
 };
 
-export function ChoiceMark({ choice }: { choice: OpinionChoice }) {
+function ChoiceMark({ choice }: { choice: OpinionChoice }) {
     const mark = MARK[choice];
     return (
         <span
@@ -34,7 +34,7 @@ export function ChoiceMark({ choice }: { choice: OpinionChoice }) {
 }
 
 /** Couleur de la sélection : le camp teinté pour l'avis d'arrivée, encrée
- * pour le choix de fin (frames 04 et 10). */
+ * pour le choix de fin. */
 const SELECTED_INITIAL: Record<OpinionChoice, string> = {
     FOR: "border-ph-for-strong bg-ph-for-tint text-ph-for",
     UNDECIDED: "border-ph-ink bg-ph-surface text-ph-ink",
@@ -43,7 +43,7 @@ const SELECTED_INITIAL: Record<OpinionChoice, string> = {
 const SELECTED_FINAL = "border-ph-ink bg-ph-surface text-ph-ink";
 
 /**
- * Groupe de choix d'avis (règles « avis », INTERACTIONS.md) : trois cibles
+ * Groupe de choix d'avis : trois cibles
  * d'au moins 44 px en rangée, navigation aux flèches, aucun envoi — le choix
  * reste en mémoire locale. `variant` distingue l'avis d'arrivée du choix de
  * fin de débat.
@@ -130,7 +130,7 @@ export function OpinionChoices({
 }
 
 /**
- * Dialogue d'avis privé (frames 04 et 05) : la proposition est rappelée,
+ * Dialogue d'avis privé : la proposition est rappelée,
  * trois choix, enregistrement désactivé sans choix, fermeture sans
  * enregistrement sans effet. Réouverture : consulter ou effacer ; effacer
  * supprime aussi la comparaison de fin de débat.
@@ -140,7 +140,6 @@ export function OpinionDialog({
     onOpenChange,
     proposition,
     opinion,
-    preview,
     onSave,
     onErase,
 }: {
@@ -148,8 +147,6 @@ export function OpinionDialog({
     onOpenChange: (open: boolean) => void;
     proposition: string;
     opinion: DebateOpinion;
-    /** Mode réel : l'avis vit en mémoire de session ; la note le rappelle. */
-    preview: boolean;
     onSave: (choice: OpinionChoice) => void;
     onErase: () => void;
 }) {
@@ -199,15 +196,13 @@ export function OpinionDialog({
                         />
                         Avis privé · à revoir à la fin du débat
                     </p>
-                    {!preview ? (
-                        <p className="flex items-center gap-1.5 text-[13px] leading-[18px] text-ph-ink-soft">
-                            <Lock
-                                aria-hidden="true"
-                                className="h-3.5 w-3.5 flex-none"
-                            />
-                            Un rechargement de la page efface cet avis.
-                        </p>
-                    ) : null}
+                    <p className="flex items-center gap-1.5 text-[13px] leading-[18px] text-ph-ink-soft">
+                        <Lock
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 flex-none"
+                        />
+                        Un rechargement de la page efface cet avis.
+                    </p>
                     {opinion.initial ? (
                         <p className="flex items-center gap-1.5 text-[13px] leading-[18px] text-ph-ink-soft">
                             <Lock

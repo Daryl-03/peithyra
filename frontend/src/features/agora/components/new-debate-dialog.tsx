@@ -10,7 +10,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { consumeCreationIntent } from "../model/debate-creation-intent";
+import { consumeCreationIntent } from "../debate-creation-intent";
 import { NewDebateForm } from "./new-debate-form";
 
 export function NewDebateDialog({

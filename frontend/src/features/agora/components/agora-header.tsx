@@ -2,14 +2,21 @@ import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { MobileMenu } from "@/components/layout/mobile-menu";
+import { DialogClose } from "@/components/ui/dialog";
 import { CreateDebateLink, SignInLink } from "./agora-login-link";
-import { AgoraMenu } from "./agora-menu";
 import { NewDebateDialog } from "./new-debate-dialog";
 
 const actionClass =
     "inline-flex h-[40px] flex-none items-center gap-1.5 rounded-[12px] bg-ph-ink px-4 text-[14px] font-semibold leading-[20px] text-ph-surface lg:h-[46px] lg:px-5 lg:text-[15px] lg:leading-[21px] hover:bg-ph-for focus-visible:outline-2 focus-visible:outline-ph-for";
 
-export function AgoraHeader({ authenticated }: { authenticated: boolean }) {
+export function AgoraHeader({
+    authenticated,
+    onSearch,
+}: {
+    authenticated: boolean;
+    onSearch?: () => void;
+}) {
     const account = authenticated ? (
         <LogoutLink>Se déconnecter</LogoutLink>
     ) : (
@@ -44,7 +51,13 @@ export function AgoraHeader({ authenticated }: { authenticated: boolean }) {
                         {label}
                     </CreateDebateLink>
                 )}
-                <AgoraMenu account={account} />
+                <MobileMenu account={account}>
+                    {onSearch && (
+                        <DialogClose onClick={onSearch}>
+                            Rechercher dans les débats
+                        </DialogClose>
+                    )}
+                </MobileMenu>
             </nav>
         </AgoraHeaderFrame>
     );

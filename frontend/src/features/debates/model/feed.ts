@@ -2,6 +2,16 @@ import type {
     DebateSide,
     DebateSummary,
 } from "@/features/debates/model/debate-summary";
+import type { DebateDetails } from "./debate-details";
+
+export type DebateFeed = {
+    feed: DebateSummary[];
+    total: number;
+    nextPageIndex: number | null;
+    selectedId: string | null;
+    details: Pick<DebateDetails, "description" | "format"> | null;
+    notice: string | null;
+};
 
 export type RailTab = "live" | "join" | "done";
 
@@ -21,16 +31,13 @@ export function filterByTab(
     feed: DebateSummary[],
     tab: RailTab,
 ): DebateSummary[] {
-    const visible = visibleDebates(feed);
-    if (tab === "live") {
-        return visible.filter((debate) => debate.status === "ONGOING");
-    }
-    if (tab === "join") {
-        return visible.filter(
-            (debate) => debate.status === "WAITING_FOR_OPPONENT",
-        );
-    }
-    return visible.filter((debate) => debate.status === "DONE");
+    const status =
+        tab === "live"
+            ? "ONGOING"
+            : tab === "join"
+              ? "WAITING_FOR_OPPONENT"
+              : "DONE";
+    return feed.filter((debate) => debate.status === status);
 }
 
 export function normalizeText(value: string): string {
@@ -60,13 +67,12 @@ export function hasFreeSeat(debate: DebateSummary): boolean {
 
 export function freeSide(debate: DebateSummary): DebateSide | null {
     if (!hasFreeSeat(debate)) return null;
-    const sides = new Set(debate.participants.map((p) => p.side));
-    return sides.has("FOR") ? "AGAINST" : "FOR";
+    return debate.participants[0].side === "FOR" ? "AGAINST" : "FOR";
 }
 
 /** Une seule place libre sous la liste : celle qui attend le plus longtemps. */
 export function openSeat(feed: DebateSummary[]): DebateSummary | null {
-    const seats = visibleDebates(feed).filter(hasFreeSeat);
+    const seats = feed.filter(hasFreeSeat);
     if (seats.length === 0) return null;
     return [...seats].sort(
         (a, b) =>

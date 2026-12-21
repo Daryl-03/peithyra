@@ -3,16 +3,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch } from "@/lib/apis/backend-fetch";
-import {
-    fetchDebatesPage,
-    fetchPublicDebate,
-    toDebateSummary,
-} from "./public-feed";
-
-export async function getLatestDebates(limit: number) {
-    const data = await fetchDebatesPage(undefined, limit);
-    return data.content.map(toDebateSummary);
-}
+import { fetchPublicDebate } from "./public-feed";
 
 export async function getDebateById(debateId: string) {
     try {

@@ -5,7 +5,7 @@ import type { MouseEvent, ReactNode } from "react";
 import {
     clearCreationIntent,
     saveCreationIntent,
-} from "../model/debate-creation-intent";
+} from "../debate-creation-intent";
 
 type LinkProps = { children: ReactNode; className?: string };
 

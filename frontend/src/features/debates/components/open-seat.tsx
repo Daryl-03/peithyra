@@ -1,23 +1,11 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
-import { freeSide } from "../model/feed";
+import { hasFreeSeat } from "../model/feed";
 
-/**
- * Invitation discrète sous la liste : une seule place libre, celle qui attend
- * depuis le plus longtemps. En démonstration, le lien de fiche reste local.
- */
-export function OpenSeat({
-    seat,
-    preview,
-}: {
-    seat: DebateSummary | null;
-    preview: boolean;
-}) {
-    if (!seat) return null;
-    if (!freeSide(seat)) return null;
+export function OpenSeat({ seat }: { seat: DebateSummary }) {
+    if (!hasFreeSeat(seat)) return null;
     const occupant = seat.participants[0];
-    if (!occupant) return null;
     const occupantName = occupant.username;
     const campWord = occupant.side === "FOR" ? "est pour" : "est contre";
     const markClass =
@@ -50,25 +38,13 @@ export function OpenSeat({
             <p className="ph-display mt-[14px] text-[18px] font-bold leading-[24px] tracking-[-0.039em]">
                 {seat.proposition}
             </p>
-            {preview ? (
-                <button
-                    type="button"
-                    aria-disabled="true"
-                    title="Aperçu local : la fiche réelle ouvre hors démonstration"
-                    className="mt-[16px] inline-flex items-center gap-1.5 text-[15px] font-semibold leading-[21px] text-ph-for"
-                >
-                    Voir la proposition
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </button>
-            ) : (
-                <Link
-                    href={`/debates/${seat.id}`}
-                    className="mt-[16px] inline-flex items-center gap-1.5 text-[15px] font-semibold leading-[21px] text-ph-for"
-                >
-                    Voir la proposition
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </Link>
-            )}
+            <Link
+                href={`/debates/${seat.id}`}
+                className="mt-[16px] inline-flex items-center gap-1.5 text-[15px] font-semibold leading-[21px] text-ph-for"
+            >
+                Voir la proposition
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
         </div>
     );
 }

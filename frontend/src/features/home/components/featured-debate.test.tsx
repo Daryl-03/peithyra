@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { consumeCreationIntent } from "@/features/agora/model/debate-creation-intent";
+import { consumeCreationIntent } from "@/features/agora/debate-creation-intent";
 import { readPublicFeed } from "@/features/debates/api/public-feed";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { FeaturedDebate } from "./featured-debate";

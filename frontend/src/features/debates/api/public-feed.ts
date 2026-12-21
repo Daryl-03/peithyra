@@ -1,16 +1,20 @@
 import "server-only";
 import { ApiError } from "@/lib/apis/api-error";
 import type { DebateSummary } from "../model/debate-summary";
-import { mergePages } from "../model/feed";
+import {
+    type DebateFeed,
+    isUuid,
+    mergePages,
+    selectDebate,
+} from "../model/feed";
 import type { DebateDetailsDTO } from "./debate-details-dto";
 import type { DebateSummaryDTO } from "./debate-summary-dto";
 
-/** Contrats de liste acceptés : page/size uniquement (ARCHITECTURE.md). */
 const PAGE_SIZE = 20;
 /** La première lecture regroupe trois pages. La suite se charge par lots de 20. */
 const INITIAL_PAGES = 3;
 
-export type DebatePageDTO = {
+type DebatePageDTO = {
     content: DebateSummaryDTO[];
     page: number;
     size: number;
@@ -43,13 +47,7 @@ export function fetchPublicDebate(debateId: string) {
     );
 }
 
-export function fetchDebatesPage(page?: number, size = PAGE_SIZE) {
-    const query =
-        page === undefined ? `?size=${size}` : `?page=${page}&size=${size}`;
-    return requestJson<DebatePageDTO>("/api/debates", query);
-}
-
-export function toDebateSummary(
+function toDebateSummary(
     item: DebateSummaryDTO | DebateDetailsDTO,
 ): DebateSummary {
     const { id, createdAt, creatorId, proposition, status } = item;
@@ -71,13 +69,78 @@ export function toDebateSummary(
     };
 }
 
-/** Même échantillon initial sur les deux pages. Seule l’Agora charge le détail. */
-export async function readPublicFeed() {
-    const first = await fetchDebatesPage(0, PAGE_SIZE * INITIAL_PAGES);
+export async function readPublicFeed(page = 0) {
+    const size = page === 0 ? PAGE_SIZE * INITIAL_PAGES : PAGE_SIZE;
+    const data = await requestJson<DebatePageDTO>(
+        "/api/debates",
+        `?page=${page}&size=${size}`,
+    );
+    const next = page === 0 ? INITIAL_PAGES : page + 1;
     return {
-        feed: mergePages([first.content.map(toDebateSummary)]),
-        total: first.totalElements,
-        // Les pages suivantes réutilisent PAGE_SIZE. La page 3 démarre à l’élément 61.
-        nextPageIndex: first.totalPages > 1 ? INITIAL_PAGES : null,
+        feed: mergePages([data.content.map(toDebateSummary)]),
+        total: data.totalElements,
+        nextPageIndex: data.page + 1 < data.totalPages ? next : null,
     };
+}
+
+// Une fiche indisponible ne doit pas empêcher la consultation des autres débats.
+async function readDetail(id: string) {
+    try {
+        const debate = await fetchPublicDebate(id);
+        return debate.status === "CANCELED" ? "canceled" : debate;
+    } catch (error) {
+        return error instanceof ApiError && error.status === 404
+            ? "missing"
+            : "error";
+    }
+}
+
+const notices = {
+    missing: "Le débat demandé n'est plus disponible.",
+    canceled: "Le débat demandé n'est pas ouvert à la consultation.",
+    error: "Le débat demandé n'a pas pu être chargé.",
+};
+
+export async function readFeedWithSelection(
+    preferredId?: string | null,
+): Promise<DebateFeed> {
+    const requested = preferredId && isUuid(preferredId) ? preferredId : null;
+    // Un lien direct permet de demander la fiche sans attendre la liste.
+    const pending = requested ? readDetail(requested) : null;
+    const { feed, total, nextPageIndex } = await readPublicFeed();
+    let selectedId: string | null =
+        requested ?? selectDebate(feed, null)?.id ?? null;
+    let notice: string | null = null;
+    let details: DebateFeed["details"] = null;
+
+    // Si le sujet a disparu, essayer au plus un autre débat.
+    for (let attempt = 0; selectedId && attempt < 2; attempt++) {
+        const result = await (attempt === 0 && pending
+            ? pending
+            : readDetail(selectedId));
+        const index = feed.findIndex((debate) => debate.id === selectedId);
+        if (typeof result !== "string") {
+            const summary = toDebateSummary(result);
+            if (index === -1) feed.unshift(summary);
+            else feed[index] = summary;
+            details = {
+                description: result.description,
+                format: result.format,
+            };
+            break;
+        }
+        if (
+            result === "error" &&
+            index >= 0 &&
+            feed[index].status !== "CANCELED"
+        ) {
+            notice = "Le détail du débat n’a pas pu être chargé.";
+            break;
+        }
+        notice = notices[result];
+        if (index >= 0) feed.splice(index, 1);
+        selectedId = selectDebate(feed, null)?.id ?? null;
+    }
+
+    return { feed, total, nextPageIndex, selectedId, details, notice };
 }

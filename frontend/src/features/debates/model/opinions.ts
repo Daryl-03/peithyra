@@ -1,11 +1,4 @@
-/**
- * Avis privés de la page d'accueil (INTERACTIONS.md, règles « avis »).
- *
- * Tenus en mémoire locale uniquement, par identifiant de débat : aucune URL,
- * aucune télémétrie, aucune API, aucun stockage persistant. Table limitée à la
- * page d'accueil montée et au profil courant ; effacée au rechargement.
- */
-
+/** Avis privés conservés dans l’Agora jusqu’au rechargement. */
 export type OpinionChoice = "FOR" | "UNDECIDED" | "AGAINST";
 
 export type DebateOpinion = {
@@ -25,24 +18,6 @@ export const OPINION_CHOICES: {
 ];
 
 export const EMPTY_OPINION: DebateOpinion = { initial: null, final: null };
-
-function isOpinionChoice(value: unknown): value is OpinionChoice {
-    return value === "FOR" || value === "UNDECIDED" || value === "AGAINST";
-}
-
-/** Restaure un avis lu depuis les fixtures de démonstration (fin). */
-export function parseOpinion(
-    raw: {
-        initial?: unknown;
-        final?: unknown;
-    } | null,
-): DebateOpinion | null {
-    if (!raw) return null;
-    return {
-        initial: isOpinionChoice(raw.initial) ? raw.initial : null,
-        final: isOpinionChoice(raw.final) ? raw.final : null,
-    };
-}
 
 /** Rappel de l'avis d'arrivée en fin de débat. */
 export function recallLabel(choice: OpinionChoice): string {

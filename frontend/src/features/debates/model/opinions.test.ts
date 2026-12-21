@@ -1,10 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-    EMPTY_OPINION,
-    OPINION_CHOICES,
-    parseOpinion,
-    recallLabel,
-} from "./opinions";
+import { EMPTY_OPINION, OPINION_CHOICES, recallLabel } from "./opinions";
 
 describe("OPINION_CHOICES", () => {
     test("lists the three choices in order with their exact labels", () => {
@@ -19,28 +14,6 @@ describe("OPINION_CHOICES", () => {
 describe("EMPTY_OPINION", () => {
     test("has a null initial and final choice", () => {
         expect(EMPTY_OPINION).toEqual({ initial: null, final: null });
-    });
-});
-
-describe("parseOpinion", () => {
-    test("returns null for null and an empty opinion for an empty object", () => {
-        expect(parseOpinion(null)).toBeNull();
-        expect(parseOpinion({})).toEqual({ initial: null, final: null });
-    });
-
-    test("keeps valid choices and ignores the rest", () => {
-        expect(parseOpinion({ initial: "FOR", final: "UNDECIDED" })).toEqual({
-            initial: "FOR",
-            final: "UNDECIDED",
-        });
-        expect(parseOpinion({ initial: "AGAINST", final: "Contre" })).toEqual({
-            initial: "AGAINST",
-            final: null,
-        });
-        expect(parseOpinion({ initial: "peut-être", final: "FOR" })).toEqual({
-            initial: null,
-            final: "FOR",
-        });
     });
 });
 
