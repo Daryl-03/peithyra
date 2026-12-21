@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import Image from "next/image";
 import {
     type DebateSide,
@@ -28,7 +27,7 @@ function Participant({
         >
             <p
                 className={cn(
-                    "font-heading text-balance text-[16px] font-bold leading-4.5 lg:text-[22px] lg:leading-6.25",
+                    "font-heading tracking-[-0.039em] text-balance text-[16px] font-bold leading-4.5 lg:text-[22px] lg:leading-6.25",
                     available ? "text-muted-foreground" : "text-foreground",
                 )}
             >
@@ -54,10 +53,11 @@ function Participant({
                     )}
                 >
                     {ready && (
-                        <Check
-                            size={15}
-                            strokeWidth={2}
-                            aria-hidden="true"
+                        <Image
+                            src="/peithyra/icons/check.svg"
+                            width={16}
+                            height={16}
+                            alt=""
                             className="shrink-0"
                         />
                     )}
@@ -71,15 +71,17 @@ function Participant({
 export function DebateParticipants({
     debate,
     readiness,
+    large = !!readiness,
 }: {
     debate: DebateSummary;
+    large?: boolean;
     readiness?: Partial<Record<DebateSide, boolean>>;
 }) {
     return (
         <div
             className={cn(
                 "items-center justify-center gap-2 lg:gap-5.75",
-                readiness
+                large
                     ? "grid w-full max-w-[332px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:max-w-[616px]"
                     : "mt-4 flex",
             )}
@@ -95,7 +97,7 @@ export function DebateParticipants({
                 height={108}
                 className={cn(
                     "h-17.5 w-31 flex-none",
-                    readiness
+                    large
                         ? "object-contain max-[370px]:w-[29vw] lg:h-[135px] lg:w-[240px]"
                         : "lg:h-27 lg:w-48",
                 )}

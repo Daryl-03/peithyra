@@ -1,6 +1,6 @@
 "use client";
 
-import { Info } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
@@ -96,8 +96,13 @@ export function DebateReadyPanel({
                 aria-label="Salle d’attente, retour à la proposition"
                 className="inline-flex items-center gap-2 rounded-md text-base leading-[22px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
-                <Info aria-hidden="true" size={17} strokeWidth={1.6} /> Salle
-                d’attente
+                <Image
+                    src="/peithyra/icons/info.svg"
+                    width={18}
+                    height={18}
+                    alt=""
+                />{" "}
+                Salle d’attente
             </Link>
             <h1 className="w-full max-w-[326px] text-2xl leading-[27px] font-bold tracking-[-0.039em] text-balance wrap-anywhere md:max-w-[720px] md:text-[36px] md:leading-10">
                 {debate.proposition}
@@ -139,7 +144,7 @@ export function DebateReadyPanel({
                             "h-[42px] w-full max-w-[326px] rounded-xl text-sm leading-[21px] font-semibold shadow-none md:h-[46px] md:text-[15px]",
                             current.isReady
                                 ? "bg-card md:w-[212px]"
-                                : "md:w-[196px]",
+                                : "border-0 md:w-[196px]",
                         )}
                     >
                         {isPending

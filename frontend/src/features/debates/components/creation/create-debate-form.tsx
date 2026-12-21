@@ -155,7 +155,7 @@ export function CreateDebateForm({ username }: { username: string }) {
                     <Button
                         type="submit"
                         disabled={pending}
-                        className="h-[42px] min-w-[172px] rounded-xl px-3 text-sm leading-[21px] font-semibold lg:h-[46px] lg:min-w-[195px] lg:px-[18px] lg:text-[15px]"
+                        className="h-[42px] min-w-[172px] rounded-xl border-0 px-3 text-sm leading-[21px] font-semibold lg:h-[46px] lg:min-w-[195px] lg:px-[18px] lg:text-[15px]"
                     >
                         {pending ? "Publication…" : "Publier la proposition"}
                     </Button>

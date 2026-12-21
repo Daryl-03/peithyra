@@ -37,9 +37,9 @@ test("un membre dispose d’un lien vers la page de création", () => {
     expect(replace).not.toHaveBeenCalled();
 });
 
-test("l’en-tête compact ne consomme pas la demande de création", () => {
+test("l’en-tête sans bouton de création ne consomme pas la demande de création", () => {
     saveCreationIntent({ proposition: "Un sujet" });
-    render(<Header variant="compact" authenticated />);
+    render(<Header authenticated />);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByText("Lancer un débat")).toBeNull();
     expect(screen.getByText("Se déconnecter")).toBeTruthy();
@@ -113,4 +113,14 @@ test("sans accès au stockage, les liens et l’Agora restent utilisables", () =
     guest.unmount();
     render(<CreationHeader authenticated />);
     expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("le pseudo du membre donne accès à la déconnexion", async () => {
+    render(<Header authenticated username="Camille" />);
+    const account = screen.getByRole("button", { name: "Camille" });
+    expect(screen.queryByText("Se déconnecter")).toBeNull();
+    fireEvent.click(account);
+    expect(
+        await screen.findByRole("link", { name: "Se déconnecter" }),
+    ).toBeTruthy();
 });

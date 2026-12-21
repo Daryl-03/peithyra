@@ -1,4 +1,4 @@
-import { ChevronDown, List } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -12,9 +12,20 @@ export function DebatesLink({ className }: { className?: string }) {
                 className,
             )}
         >
-            <List aria-hidden="true" size={18} />
+            <Image
+                src="/peithyra/icons/list.svg"
+                alt=""
+                width={18}
+                height={18}
+            />
             Tous les débats
-            <ChevronDown aria-hidden="true" size={16} className="ml-1" />
+            <Image
+                src="/peithyra/icons/down.svg"
+                alt=""
+                width={15}
+                height={15}
+                className="ml-1"
+            />
         </Link>
     );
 }

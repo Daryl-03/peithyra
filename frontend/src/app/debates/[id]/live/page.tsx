@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect, unstable_rethrow } from "next/navigation";
-import { Header } from "@/components/layout/header";
 import { getDebateById } from "@/features/debates/api/api";
-import { CreateDebateButton } from "@/features/debates/components/creation/create-debate-button";
-import { DebatesLink } from "@/features/debates/components/debates-link";
 import { DebateReadyPanel } from "@/features/debates/components/participation/debate-ready-panel";
+import { DebateRoom } from "@/features/debates/components/participation/debate-room";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
 import { requireOnboardedUser } from "@/features/identity/server/current-profile";
 
@@ -32,34 +30,25 @@ export default async function DebateRoomPage({
         redirect(`/agora?debate=${id.data}`);
 
     return (
-        <div className="flex min-h-dvh w-full flex-col bg-card tracking-[-0.006em] md:bg-background">
-            <Header
-                authenticated
-                menu={
-                    <Link href={`/debates/${id.data}`}>
-                        Voir la proposition
-                    </Link>
-                }
-            >
-                <CreateDebateButton authenticated />
-            </Header>
-            <main className="mx-auto flex w-full max-w-[874px] flex-col items-center pb-8 md:px-6 lg:items-start">
-                <DebatesLink />
-                {debate ? (
-                    <DebateReadyPanel
-                        key={debate.id}
-                        debate={debate}
-                        viewerId={profile.id}
-                    />
-                ) : (
-                    <p
-                        role="alert"
-                        className="w-full py-10 text-center text-muted-foreground"
-                    >
-                        Impossible de charger le débat. Réessayez plus tard.
-                    </p>
-                )}
-            </main>
-        </div>
+        <DebateRoom
+            authenticated
+            username={profile.username}
+            menu={<Link href={`/debates/${id.data}`}>Voir la proposition</Link>}
+        >
+            {debate ? (
+                <DebateReadyPanel
+                    key={debate.id}
+                    debate={debate}
+                    viewerId={profile.id}
+                />
+            ) : (
+                <p
+                    role="alert"
+                    className="w-full py-10 text-center text-muted-foreground"
+                >
+                    Impossible de charger le débat. Réessayez plus tard.
+                </p>
+            )}
+        </DebateRoom>
     );
 }

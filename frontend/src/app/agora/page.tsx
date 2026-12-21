@@ -17,7 +17,7 @@ export default async function AgoraPage({
         getKindeServerSession().isAuthenticated(),
     ]);
     // Reading is public. Member rendering stays gated on the profile.
-    const [initialData] = await Promise.all([
+    const [initialData, profile] = await Promise.all([
         loadAgora(typeof debate === "string" ? debate : null).catch(() => null),
         authenticated ? requireOnboardedUser() : null,
     ]);
@@ -27,6 +27,7 @@ export default async function AgoraPage({
                 <Agora
                     authenticated={!!authenticated}
                     initialData={initialData}
+                    username={profile?.username}
                 />
             ) : (
                 <AgoraError authenticated={!!authenticated} />

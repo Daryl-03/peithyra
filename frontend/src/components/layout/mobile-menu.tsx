@@ -1,7 +1,8 @@
 "use client";
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { Menu, X } from "lucide-react";
+import { X } from "lucide-react";
+import Image from "next/image";
 import { type ReactNode, useEffect, useState } from "react";
 import {
     Dialog,
@@ -33,7 +34,12 @@ export function MobileMenu({
                 aria-label="Ouvrir le menu"
                 className="mobile-menu-burger"
             >
-                <Menu aria-hidden="true" size={26} />
+                <Image
+                    src="/peithyra/icons/menu.svg"
+                    alt=""
+                    width={22}
+                    height={22}
+                />
             </DialogTrigger>
             <DialogPortal>
                 <BaseDialog.Backdrop className="mobile-menu-drawer-shade" />

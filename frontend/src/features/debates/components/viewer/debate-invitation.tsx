@@ -3,7 +3,7 @@ import type { DebateDetails } from "../../model/debate-details";
 import { sideLabels } from "../../model/debate-side";
 import type { DebateSummary } from "../../model/debate-summary";
 import { freeSide } from "../../model/feed";
-import { DebateRules } from "./debate-rules";
+import { DebateRules } from "../debate-rules";
 
 export function DebateInvitation({
     debate,
@@ -23,7 +23,7 @@ export function DebateInvitation({
                 </p>
             ) : null}
 
-            <DebateRules format={details?.format} />
+            <DebateRules variant="invitation" format={details?.format} />
             <div
                 aria-hidden="true"
                 className="mt-4 border-t border-muted lg:mt-5.75"

@@ -20,9 +20,11 @@ import { DebateList } from "./debate-list";
 export function Agora({
     initialData,
     authenticated,
+    username,
 }: {
     initialData: AgoraData;
     authenticated: boolean;
+    username?: string;
 }) {
     const { selected, selection, list, hasLiveOrPreparing } =
         useDebateList(initialData);
@@ -65,6 +67,7 @@ export function Agora({
     return (
         <>
             <Header
+                username={username}
                 authenticated={authenticated}
                 menu={
                     <DialogClose onClick={openSearch}>

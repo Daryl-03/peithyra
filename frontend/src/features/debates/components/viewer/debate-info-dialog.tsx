@@ -13,8 +13,8 @@ import {
 import { cn } from "@/lib/utils";
 import type { DebateDetails } from "../../model/debate-details";
 import type { DebateSummary } from "../../model/debate-summary";
+import { DebateRules } from "../debate-rules";
 import styles from "./debate-dialog.module.css";
-import { DebateRules } from "./debate-rules";
 
 const CAMP_DOT: Record<DebateSide, string> = {
     FOR: "h-2 w-2 rounded-full bg-camp-for-strong",
@@ -92,7 +92,7 @@ export function DebateInfoDialog({
                         ))}
                     </ul>
                 </div>
-                <DebateRules compact format={details?.format} />
+                <DebateRules variant="dialog" format={details?.format} />
             </DialogContent>
         </Dialog>
     );
