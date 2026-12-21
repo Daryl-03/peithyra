@@ -18,7 +18,7 @@ export default async function AgoraPage({
         searchParams,
         getKindeServerSession().isAuthenticated(),
     ]);
-    // La lecture est publique. Le rendu membre reste conditionné au profil.
+    // Reading is public. Member rendering stays gated on the profile.
     const [view] = await Promise.all([
         readFeedWithSelection(typeof debate === "string" ? debate : null).catch(
             () => null,

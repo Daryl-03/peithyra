@@ -39,7 +39,7 @@ export function SignInLink(props: LinkProps) {
         <LoginLink
             {...props}
             onClick={(event) => {
-                // Une connexion ordinaire annule une tentative de création abandonnée.
+                // An ordinary sign-in cancels an abandoned creation attempt.
                 if (sameTab(event)) clearCreationIntent();
             }}
         />

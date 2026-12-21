@@ -12,7 +12,7 @@ export function saveCreationIntent({
             JSON.stringify({ proposition, createdAt: Date.now() }),
         );
     } catch {
-        // Si le quota est atteint, ne pas réutiliser une ancienne proposition.
+        // If the quota is reached, do not reuse an old proposition.
         clearCreationIntent();
     }
 }
@@ -21,7 +21,7 @@ export function clearCreationIntent() {
     try {
         sessionStorage.removeItem(key);
     } catch {
-        // Le navigateur peut interdire l'accès à sessionStorage.
+        // The browser may block access to sessionStorage.
     }
 }
 
@@ -29,7 +29,7 @@ export function consumeCreationIntent(): { proposition: string } | null {
     try {
         const raw = sessionStorage.getItem(key);
         if (raw === null) return null;
-        // Retirer avant la lecture pour ne jamais rejouer une entrée invalide.
+        // Remove before reading so an invalid entry is never replayed.
         sessionStorage.removeItem(key);
         const intent = JSON.parse(raw);
         if (

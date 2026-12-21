@@ -22,7 +22,7 @@ export function isUuid(value: string): boolean {
     return UUID_PATTERN.test(value);
 }
 
-/** Les débats annulés quittent la liste. */
+/** Canceled debates leave the list. */
 export function visibleDebates(feed: DebateSummary[]): DebateSummary[] {
     return feed.filter((debate) => debate.status !== "CANCELED");
 }
@@ -47,7 +47,7 @@ export function normalizeText(value: string): string {
         .replace(/\p{Diacritic}/gu, "");
 }
 
-/** Recherche sur la proposition et les noms, insensible à la casse et aux accents. */
+/** Search over the proposition and names, insensitive to case and accents. */
 export function matchesSearch(debate: DebateSummary, query: string): boolean {
     const normalized = normalizeText(query.trim());
     if (!normalized) return true;
@@ -70,7 +70,7 @@ export function freeSide(debate: DebateSummary): DebateSide | null {
     return debate.participants[0].side === "FOR" ? "AGAINST" : "FOR";
 }
 
-/** Une seule place libre sous la liste : celle qui attend le plus longtemps. */
+/** A single free seat under the list: the one waiting the longest. */
 export function openSeat(feed: DebateSummary[]): DebateSummary | null {
     const seats = feed.filter(hasFreeSeat);
     if (seats.length === 0) return null;
@@ -94,9 +94,10 @@ function hasOnePerSide(debate: DebateSummary): boolean {
 }
 
 /**
- * Ordre de sélection : sujet explicite visible conservé, puis un direct par
- * camp (le plus récent), sinon la première place libre de la liste (ordre
- * d'affichage de l'onglet « À rejoindre »), sinon un terminé.
+ * Selection order: keep the visible explicit subject, then a live debate
+ * with one participant per camp (the most recent), otherwise the first free
+ * seat in the list (display order of the "À rejoindre" tab), otherwise a
+ * finished debate.
  */
 export function selectDebate(
     feed: DebateSummary[],
@@ -120,7 +121,7 @@ export function selectDebate(
     return null;
 }
 
-/** Déduplication d'une suite de pages par identifiant. */
+/** Deduplicate a sequence of pages by identifier. */
 export function mergePages(pages: DebateSummary[][]): DebateSummary[] {
     const seen = new Set<string>();
     const merged: DebateSummary[] = [];

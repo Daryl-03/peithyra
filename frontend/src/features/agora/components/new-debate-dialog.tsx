@@ -17,8 +17,8 @@ export function NewDebateDialog({
     trigger,
 }: {
     /**
-     * Déclencheur optionnel (en-tête de l’Agora : appel à l'action sombre).
-     * Sans valeur, le déclencheur historique est conservé tel quel.
+     * Optional trigger (Agora header: dark call to action).
+     * Without a value, the legacy trigger is kept as-is.
      */
     trigger?: ReactElement;
 }) {

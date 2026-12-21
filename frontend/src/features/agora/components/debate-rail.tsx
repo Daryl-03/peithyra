@@ -89,10 +89,10 @@ function DebateRow({
 }
 
 /**
- * Liste des débats, en colonne Web (rail) ou en liste ouverte sur téléphone
- * (feuille). Les deux partagent sélection, filtre et recherche ; la feuille
- * reçoit son en-tête (« Les débats » + croix) de l'hôte. Onglets au clavier :
- * flèches, Début et Fin, avec sélection au focus.
+ * Debate list, as a Web column (rail) or an open list on phones (sheet).
+ * Both share selection, filtering and search; the sheet gets its header
+ * ("Les débats" + close cross) from the host. Keyboard tab navigation:
+ * arrows, Home and End, with selection following focus.
  */
 export function DebateRail({
     variant,

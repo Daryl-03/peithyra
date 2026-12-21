@@ -33,8 +33,8 @@ function ChoiceMark({ choice }: { choice: OpinionChoice }) {
     );
 }
 
-/** Couleur de la sélection : le camp teinté pour l'avis d'arrivée, encrée
- * pour le choix de fin. */
+/** Selection color: the camp's tint for the arrival opinion, solid ink
+ * for the final choice. */
 const SELECTED_INITIAL: Record<OpinionChoice, string> = {
     FOR: "border-ph-for-strong bg-ph-for-tint text-ph-for",
     UNDECIDED: "border-ph-ink bg-ph-surface text-ph-ink",
@@ -43,10 +43,9 @@ const SELECTED_INITIAL: Record<OpinionChoice, string> = {
 const SELECTED_FINAL = "border-ph-ink bg-ph-surface text-ph-ink";
 
 /**
- * Groupe de choix d'avis : trois cibles
- * d'au moins 44 px en rangée, navigation aux flèches, aucun envoi — le choix
- * reste en mémoire locale. `variant` distingue l'avis d'arrivée du choix de
- * fin de débat.
+ * Opinion choice group: three targets of at least 44 px in a row,
+ * arrow-key navigation, no submission — the choice stays in local memory.
+ * `variant` tells the arrival opinion apart from the end-of-debate choice.
  */
 export function OpinionChoices({
     value,
@@ -101,7 +100,7 @@ export function OpinionChoices({
             {OPINION_CHOICES.map((choice) => {
                 const selected = value === choice.id;
                 return (
-                    /* biome-ignore lint/a11y/useSemanticElements: motif « radiogroup » conforme à l'APG (boutons role=radio, tabulation itinérante, flèches gérées) ; input[type=radio] imposerait de restructurer le rendu mesuré et validé aux étapes A–C */
+                    /* biome-ignore lint/a11y/useSemanticElements: the "radiogroup" pattern follows the APG (role=radio buttons, roaming tabindex, arrow keys handled); input[type=radio] would force restructuring the rendering measured and validated in steps A–C */
                     <button
                         key={choice.id}
                         type="button"
@@ -130,10 +129,10 @@ export function OpinionChoices({
 }
 
 /**
- * Dialogue d'avis privé : la proposition est rappelée,
- * trois choix, enregistrement désactivé sans choix, fermeture sans
- * enregistrement sans effet. Réouverture : consulter ou effacer ; effacer
- * supprime aussi la comparaison de fin de débat.
+ * Private opinion dialog: the proposition is recalled, three choices,
+ * saving disabled without a choice, closing without saving has no effect.
+ * Reopening: view or erase; erasing also removes the end-of-debate
+ * comparison.
  */
 export function OpinionDialog({
     open,
@@ -152,7 +151,7 @@ export function OpinionDialog({
 }) {
     const [draft, setDraft] = useState<OpinionChoice | null>(null);
 
-    // À l'ouverture, le choix enregistré est consulté, pas modifié sur place.
+    // On open, the saved choice is viewed, not edited in place.
     useEffect(() => {
         if (open) setDraft(opinion.initial);
     }, [open, opinion.initial]);

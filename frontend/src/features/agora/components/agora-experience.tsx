@@ -142,7 +142,7 @@ export function AgoraExperience({
     if (loadMoreFailed)
         notices.push("Le chargement de la suite a échoué. Réessayez.");
 
-    // Sur mobile, proposer les places libres sans masquer un lien vers une archive.
+    // On mobile, surface free seats without hiding a link to an archive.
     const autoOpenedRef = useRef(false);
     useEffect(() => {
         if (autoOpenedRef.current) return;
@@ -161,7 +161,7 @@ export function AgoraExperience({
         return null;
     }, [visible, tab]);
 
-    // Suivre le débat dans l’onglet « Terminés » quand son statut change.
+    // Follow the debate into the "Done" tab when its status changes.
     const selectedStatus = selected?.status ?? null;
     useEffect(() => {
         const previous = previousStatusRef.current;
@@ -171,7 +171,7 @@ export function AgoraExperience({
         }
     }, [selectedStatus]);
 
-    // Rendre le focus au bouton qui ouvrait la liste sur mobile.
+    // Return focus to the button that opened the list on mobile.
     useEffect(() => {
         if (listOpen && !sheetWasOpenRef.current) {
             if (focusSearchOnOpen.current) {
@@ -249,7 +249,7 @@ export function AgoraExperience({
         const id = selected.id;
         setOpinions((previous) => {
             const current = previous[id] ?? EMPTY_OPINION;
-            // Le choix d'arrivée est figé une fois confirmé.
+            // The arrival choice is frozen once confirmed.
             return {
                 ...previous,
                 [id]: { ...current, initial: current.initial ?? choice },

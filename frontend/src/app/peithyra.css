@@ -14,9 +14,9 @@
     font-display: swap;
 }
 
-/* Jetons préfixés `--ph-` posés sur :root pour rester accessibles aux
-   dialogues rendus par portail ; ils ne portent aucune couleur héritée et
-   n'entrent dans aucune règle des pages hors lot. */
+/* Tokens prefixed `--ph-` set on :root so they stay reachable for
+   dialogs rendered through a portal; they carry no inherited color and
+   enter no rule of pages outside the set. */
 :root {
     --ph-bg: #faf9f5;
     --ph-surface: #ffffff;
@@ -43,7 +43,7 @@
     letter-spacing: -0.006em;
 }
 
-/* Sous 768 px le parcours respire sur fond blanc, sans contour externe. */
+/* Below 768 px the journey breathes on a white background, without an outer border. */
 @media (max-width: 767px) {
     .ph {
         background: var(--ph-surface);
@@ -99,11 +99,11 @@
         left: 0;
         width: 100%;
         max-width: 100%;
-        /* Tailwind v4 centre le dialogue via la propriété `translate`
-           (utilitaires -translate-x/-y), pas `transform`. Annuler les deux
-           propriétés jointivement amène le minifieur CSS à les fondre en un
-           seul `transform` et à perdre l'annulation de `translate` : on ne
-           déclare donc que `translate: none`. */
+        /* Tailwind v4 centers the dialog through the `translate` property
+           (-translate-x/-y utilities), not `transform`. Canceling both
+           properties together makes the CSS minifier merge them into a
+           single `transform` and lose the `translate` cancellation: we
+           therefore declare only `translate: none`. */
         translate: none;
         border-radius: 20px 20px 0 0;
         padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
@@ -113,9 +113,9 @@
 @media (prefers-reduced-motion: reduce) {
     [data-slot="dialog-content"],
     [data-slot="dialog-overlay"] {
-        /* biome-ignore lint/complexity/noImportantStyles: La préférence de mouvement réduit prime sur les animations du dialogue. */
+        /* biome-ignore lint/complexity/noImportantStyles: The reduced-motion preference takes precedence over the dialog animations. */
         animation: none !important;
-        /* biome-ignore lint/complexity/noImportantStyles: La préférence de mouvement réduit prime sur les transitions du dialogue. */
+        /* biome-ignore lint/complexity/noImportantStyles: The reduced-motion preference takes precedence over the dialog transitions. */
         transition: none !important;
     }
 }

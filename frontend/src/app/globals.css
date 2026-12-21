@@ -12,12 +12,12 @@
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.2687 0.0096 303.84);
 
-    /* Actions principales : anthracite */
+    /* Primary actions: charcoal */
     --primary: oklch(0.2687 0.0096 303.84);
     --primary-foreground: oklch(1 0 0);
     --primary-hover: oklch(0.22 0.01 304);
 
-    /* Actions secondaires : violet discret */
+    /* Secondary actions: subtle purple */
     --secondary: oklch(0.9485 0.0114 308.33);
     --secondary-foreground: oklch(0.474 0.0593 307.69);
 
@@ -50,7 +50,7 @@
     --sidebar-border: oklch(0.9213 0.0045 314.8);
     --sidebar-ring: oklch(0.474 0.0593 307.69);
 
-    /* Camps et statut de la V3 */
+    /* V3 camps and status */
     --camp-for: oklch(0.9367 0.0127 306.02);
     --camp-for-foreground: oklch(0.474 0.0593 307.69);
     --camp-against: oklch(0.9465 0.0058 84.57);
@@ -145,7 +145,7 @@
     --color-camp-against-foreground: var(--camp-against-foreground);
     --color-status-ongoing: var(--status-ongoing);
 
-    /* Parcours accueil (voir peithyra.css) */
+    /* Home journey (see peithyra.css) */
     --color-ph-bg: var(--ph-bg);
     --color-ph-surface: var(--ph-surface);
     --color-ph-ink: var(--ph-ink);

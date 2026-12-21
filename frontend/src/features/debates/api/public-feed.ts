@@ -11,7 +11,7 @@ import type { DebateDetailsDTO } from "./debate-details-dto";
 import type { DebateSummaryDTO } from "./debate-summary-dto";
 
 const PAGE_SIZE = 20;
-/** La première lecture regroupe trois pages. La suite se charge par lots de 20. */
+/** The first read groups three pages. The rest loads in batches of 20. */
 const INITIAL_PAGES = 3;
 
 type DebatePageDTO = {
@@ -83,7 +83,7 @@ export async function readPublicFeed(page = 0) {
     };
 }
 
-// Une fiche indisponible ne doit pas empêcher la consultation des autres débats.
+// An unavailable debate must not prevent browsing the other debates.
 async function readDetail(id: string) {
     try {
         const debate = await fetchPublicDebate(id);
@@ -105,7 +105,7 @@ export async function readFeedWithSelection(
     preferredId?: string | null,
 ): Promise<DebateFeed> {
     const requested = preferredId && isUuid(preferredId) ? preferredId : null;
-    // Un lien direct permet de demander la fiche sans attendre la liste.
+    // A direct link makes it possible to request the detail without waiting for the list.
     const pending = requested ? readDetail(requested) : null;
     const { feed, total, nextPageIndex } = await readPublicFeed();
     let selectedId: string | null =
@@ -113,7 +113,7 @@ export async function readFeedWithSelection(
     let notice: string | null = null;
     let details: DebateFeed["details"] = null;
 
-    // Si le sujet a disparu, essayer au plus un autre débat.
+    // If the topic is gone, try at most one other debate.
     for (let attempt = 0; selectedId && attempt < 2; attempt++) {
         const result = await (attempt === 0 && pending
             ? pending

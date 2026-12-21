@@ -516,7 +516,7 @@
             display: none;
         }
     }
-    /* La section explicative reste dans la page. */
+    /* The explanation section stays in the page. */
     .explanation {
         padding: clamp(62px, 7vw, 100px) 0 clamp(70px, 7.3vw, 110px);
         text-align: center;

@@ -1,10 +1,10 @@
-/** Avis privés conservés dans l’Agora jusqu’au rechargement. */
+/** Private opinions kept in the Agora until reload. */
 export type OpinionChoice = "FOR" | "UNDECIDED" | "AGAINST";
 
 export type DebateOpinion = {
-    /** Choix exprimé à l'arrivée dans le débat ; figé une fois confirmé. */
+    /** Choice expressed on arrival in the debate; frozen once confirmed. */
     initial: OpinionChoice | null;
-    /** Choix exprimé en fin de débat ; modifiable immédiatement. */
+    /** Choice expressed at the end of the debate; editable immediately. */
     final: OpinionChoice | null;
 };
 
@@ -19,7 +19,7 @@ export const OPINION_CHOICES: {
 
 export const EMPTY_OPINION: DebateOpinion = { initial: null, final: null };
 
-/** Rappel de l'avis d'arrivée en fin de débat. */
+/** Reminder of the arrival opinion at the end of the debate. */
 export function recallLabel(choice: OpinionChoice): string {
     switch (choice) {
         case "FOR":
