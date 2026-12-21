@@ -1,14 +1,14 @@
 import { Eye, Plus } from "lucide-react";
 import Link from "next/link";
+import { Scene } from "@/components/scene";
 import { CreateDebateLink } from "@/features/agora/components/agora-login-link";
-import { readPublicFeed } from "@/features/debates/api/public-feed";
+import { getDebatesPage } from "@/features/debates/api/api";
 import { hasFreeSeat, selectDebate } from "@/features/debates/model/feed";
-import { Scene } from "./scene";
 
 const SUGGESTED_TOPIC = "Les musées devraient être gratuits.";
 
 export async function FeaturedDebate() {
-    const sample = await readPublicFeed().catch(() => null);
+    const sample = await getDebatesPage().catch(() => null);
     const debate = sample && selectDebate(sample.feed, null);
     if (!debate) {
         return (
@@ -46,6 +46,14 @@ export async function FeaturedDebate() {
     }
     const live = debate.status === "ONGOING";
     const open = hasFreeSeat(debate);
+    const preparing = debate.status === "WAITING_FOR_READY";
+    const status = live
+        ? "En direct"
+        : open
+          ? "Place libre"
+          : preparing
+            ? "En préparation"
+            : "Débat terminé";
     const [first] = debate.participants;
     const byline = open
         ? `${first.username} est ${first.side === "FOR" ? "pour" : "contre"}`
@@ -57,15 +65,15 @@ export async function FeaturedDebate() {
     const id = encodeURIComponent(debate.id);
     return (
         <section className="spot wrap" aria-label="Dans l’Agora">
-            <Scene name={live ? "chercher" : open ? "attendre" : "rire"} />
+            <Scene
+                name={
+                    live ? "chercher" : open || preparing ? "attendre" : "rire"
+                }
+            />
             <div className="feature">
                 <p className="metadata">
                     <span className={live ? "status live" : "status"}>
-                        {live
-                            ? "En direct"
-                            : open
-                              ? "Place libre"
-                              : "Débat terminé"}
+                        {status}
                     </span>
                     {byline && (
                         <>

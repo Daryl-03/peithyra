@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { DebateDetailsDTO } from "./debate-details-dto";
-import type { DebateSummaryDTO } from "./debate-summary-dto";
-import { readFeedWithSelection, readPublicFeed } from "./public-feed";
+import { getDebatesPage } from "@/features/debates/api/api";
+import type { DebateDetailsDTO } from "@/features/debates/api/debate-details-dto";
+import type { DebateSummaryDTO } from "@/features/debates/api/debate-summary-dto";
+import { loadAgora } from "./load-agora";
 
 const api = "http://localhost:8080";
 const list = `${api}/api/debates?page=0&size=60`;
@@ -64,7 +65,7 @@ test("l’accueil ne lit que les résumés publics, avec le créateur lorsqu’i
     fetchMock.mockResolvedValueOnce(
         page([{ ...summary(first), creatorId: "alice" }]),
     );
-    const { feed } = await readPublicFeed();
+    const { feed } = await getDebatesPage();
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(list, {
         cache: "no-cache",
     });
@@ -79,7 +80,7 @@ test("l’Agora déduplique la liste et enrichit uniquement le direct le plus r�
     fetchMock
         .mockResolvedValueOnce(page([summary(first), summary(first), recent]))
         .mockResolvedValueOnce(details(second));
-    const view = await readFeedWithSelection();
+    const view = await loadAgora();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock).toHaveBeenLastCalledWith(`${api}/api/debates/${second}`, {
         cache: "no-cache",
@@ -101,10 +102,10 @@ test("après les 60 premiers sujets, la page 3 reprend à 61 sans sauter de suje
     fetchMock
         .mockResolvedValueOnce(page(rows, 0, 61))
         .mockResolvedValueOnce(page([summary("61")], 3, 61));
-    const initial = await readPublicFeed();
+    const initial = await getDebatesPage();
     expect(initial.feed).toHaveLength(60);
     expect(initial.nextPageIndex).toBe(3);
-    const rest = await readPublicFeed(3);
+    const rest = await getDebatesPage(3);
     expect(fetchMock).toHaveBeenLastCalledWith(
         `${api}/api/debates?page=3&size=20`,
         { cache: "no-cache" },
@@ -124,7 +125,7 @@ test.each([
     fetchMock.mockImplementation(async (url) =>
         url === list ? pending : details(second),
     );
-    const request = readFeedWithSelection(second);
+    const request = loadAgora(second);
     expect(fetchMock).toHaveBeenCalledWith(list, { cache: "no-cache" });
     expect(fetchMock).toHaveBeenCalledWith(`${api}/api/debates/${second}`, {
         cache: "no-cache",
@@ -151,7 +152,7 @@ test.each([
             ? details(second, "CANCELED")
             : new Response(null, { status });
     });
-    const view = await readFeedWithSelection(second);
+    const view = await loadAgora(second);
     expect(view.selectedId).toBe(first);
     expect(view.notice).toContain(notice);
     expect(view.feed.map((d) => d.id)).toEqual([first]);
@@ -163,7 +164,7 @@ test("un sujet retiré entre les deux lectures est écarté et le repli est born
         .mockResolvedValueOnce(page([summary(first), summary(second)]))
         .mockResolvedValueOnce(new Response(null, { status: 404 }))
         .mockResolvedValueOnce(new Response(null, { status: 404 }));
-    const view = await readFeedWithSelection();
+    const view = await loadAgora();
     expect(view.feed).toEqual([]);
     expect(view.selectedId).toBeNull();
     expect(view.notice).toContain("plus disponible");
@@ -174,7 +175,7 @@ test("si le détail échoue temporairement, le résumé reste consultable", asyn
     fetchMock
         .mockResolvedValueOnce(page([summary(first)]))
         .mockResolvedValueOnce(new Response(null, { status: 503 }));
-    const view = await readFeedWithSelection();
+    const view = await loadAgora();
     expect(view.selectedId).toBe(first);
     expect(view.feed[0].participants).toHaveLength(2);
     expect(view.details).toBeNull();
@@ -183,7 +184,7 @@ test("si le détail échoue temporairement, le résumé reste consultable", asyn
 
 test("un identifiant invalide ne provoque aucune lecture supplémentaire", async () => {
     fetchMock.mockResolvedValueOnce(page([]));
-    const view = await readFeedWithSelection("invalide");
+    const view = await loadAgora("invalide");
     expect(view.feed).toEqual([]);
     expect(view.selectedId).toBeNull();
     expect(view.nextPageIndex).toBeNull();
@@ -194,11 +195,29 @@ test("les erreurs de liste restent distinctes d’une liste vide", async () => {
     fetchMock
         .mockResolvedValueOnce(new Response(null, { status: 500 }))
         .mockRejectedValueOnce(new TypeError("hors ligne"));
-    await expect(readFeedWithSelection()).rejects.toMatchObject({
+    await expect(loadAgora()).rejects.toMatchObject({
         status: 500,
     });
-    await expect(readFeedWithSelection()).rejects.toMatchObject({
+    await expect(loadAgora()).rejects.toMatchObject({
         status: 500,
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test("la fiche actualise une place qui vient d’être prise sans perdre le débat", async () => {
+    const open = {
+        ...summary(first),
+        status: "WAITING_FOR_OPPONENT" as const,
+        participantViewList: summary(first).participantViewList.slice(0, 1),
+    };
+    fetchMock
+        .mockResolvedValueOnce(page([open]))
+        .mockResolvedValueOnce(details(first, "WAITING_FOR_READY"));
+    const view = await loadAgora();
+    expect(view.selectedId).toBe(first);
+    expect(view.feed[0].status).toBe("WAITING_FOR_READY");
+    expect(view.feed[0].participants).toEqual(
+        summary(first).participantViewList,
+    );
+    expect(view.notice).toBeNull();
 });

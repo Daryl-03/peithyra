@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { MobileMenu } from "@/components/layout/mobile-menu";
+import { Scene } from "@/components/scene";
 import {
     CreateDebateLink,
     SignInLink,
 } from "@/features/agora/components/agora-login-link";
 import { FeaturedDebate } from "./featured-debate";
-import { Scene } from "./scene";
 import "./landing.css";
 
 function Underline() {
@@ -31,14 +31,11 @@ function FeaturedPlaceholder() {
         >
             <Scene name="chercher" />
             <div className="feature flex flex-col gap-3" aria-hidden="true">
-                <span className="h-4 w-2/5 max-w-44 rounded bg-ph-line-soft" />
-                <span className="h-5 w-11/12 max-w-lg rounded bg-ph-line-soft md:h-7" />
-                <span className="h-5 w-1/2 rounded bg-ph-line-soft md:hidden" />
+                <span className="h-4 w-2/5 max-w-44 rounded bg-muted" />
+                <span className="h-5 w-11/12 max-w-lg rounded bg-muted md:h-7" />
+                <span className="h-5 w-1/2 rounded bg-muted md:hidden" />
             </div>
-            <span
-                className="btn w-32 bg-ph-line-soft md:w-36"
-                aria-hidden="true"
-            />
+            <span className="btn w-32 bg-muted md:w-36" aria-hidden="true" />
         </section>
     );
 }
@@ -53,7 +50,7 @@ function AgoraLink() {
 
 export function Landing() {
     return (
-        <div className="ph landing">
+        <div className="landing">
             <header className="wrap">
                 <Link href="/" className="logo" aria-label="Peithyra, accueil">
                     <Image

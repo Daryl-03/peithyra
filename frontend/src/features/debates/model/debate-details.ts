@@ -3,6 +3,7 @@ import type { DebateStatus } from "./debate-summary";
 export type DebateDetails = {
     id: string;
     proposition: string;
+    creatorId: string;
     description: string;
     status: DebateStatus;
     format: DebateFormat;

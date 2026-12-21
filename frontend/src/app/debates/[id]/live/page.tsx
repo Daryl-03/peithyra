@@ -2,8 +2,8 @@ import { unstable_rethrow } from "next/dist/client/components/unstable-rethrow.s
 import { redirect } from "next/navigation";
 import { setReadyAction } from "@/features/debates/actions/set-ready";
 import { getDebateById } from "@/features/debates/api/api";
-import type { DebateDetailsDTO } from "@/features/debates/api/debate-details-dto";
 import { DebateReadyPanel } from "@/features/debates/components/debate-ready-panel";
+import type { DebateDetails } from "@/features/debates/model/debate-details";
 import { getCurrentProfile } from "@/features/identity/server/current-profile";
 
 export default async function DebatePage({
@@ -11,7 +11,7 @@ export default async function DebatePage({
 }: {
     params: Promise<{ id: string }>;
 }) {
-    let debate: DebateDetailsDTO;
+    let debate: DebateDetails;
     const { id: debateId } = await params;
     const profileData = await getCurrentProfile();
 

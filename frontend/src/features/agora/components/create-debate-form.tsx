@@ -30,7 +30,7 @@ import {
 } from "../models/create-debate-schema";
 import { DebateSide } from "../models/debate-side";
 
-export function NewDebateForm({
+export function CreateDebateForm({
     onSuccess,
     initialProposition = "",
 }: {

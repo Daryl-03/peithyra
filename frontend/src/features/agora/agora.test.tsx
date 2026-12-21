@@ -10,7 +10,7 @@ import AgoraLoading from "@/app/agora/loading";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import type { DebateFeed } from "@/features/debates/model/feed";
 import { loadDebatesPage } from "./actions/load-debates-page";
-import { AgoraError, AgoraExperience } from "./components/agora-experience";
+import { Agora, AgoraError } from "./components/agora";
 import { AgoraHeader } from "./components/agora-header";
 
 vi.mock("@kinde-oss/kinde-auth-nextjs/components", () => ({
@@ -25,8 +25,8 @@ vi.mock("next/navigation", () => ({
     useRouter: () => ({ refresh, push: navigate, replace: navigate }),
 }));
 vi.mock("./actions/load-debates-page", () => ({ loadDebatesPage: vi.fn() }));
-vi.mock("@/features/agora/components/new-debate-form", () => ({
-    NewDebateForm: () => null,
+vi.mock("@/features/agora/components/create-debate-form", () => ({
+    CreateDebateForm: () => null,
 }));
 afterEach(() => {
     cleanup();
@@ -96,7 +96,7 @@ test("une place libre affiche le temps par réponse et un lien vers la fiche", (
         participants: first.participants.slice(0, 1),
     };
     render(
-        <AgoraExperience
+        <Agora
             authenticated={false}
             view={{ ...view, feed: [waiting], total: 1 }}
         />,
@@ -110,12 +110,7 @@ test("une place libre affiche le temps par réponse et un lien vers la fiche", (
 });
 
 test("une fiche sans détail ne présente aucun format inventé", () => {
-    render(
-        <AgoraExperience
-            authenticated={false}
-            view={{ ...view, details: null }}
-        />,
-    );
+    render(<Agora authenticated={false} view={{ ...view, details: null }} />);
     fireEvent.click(screen.getByRole("button", { name: "Contexte du direct" }));
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(screen.queryByText("Les règles")).toBeNull();
@@ -123,7 +118,7 @@ test("une fiche sans détail ne présente aucun format inventé", () => {
 });
 
 test("un avis reste privé et peut être effacé tant que la page reste ouverte", async () => {
-    render(<AgoraExperience authenticated={false} view={view} />);
+    render(<Agora authenticated={false} view={view} />);
     const open = () =>
         fireEvent.click(
             screen.getByRole("button", {
@@ -148,7 +143,7 @@ test("un avis reste privé et peut être effacé tant que la page reste ouverte"
 });
 
 test("Recherche — la fermer ne cache pas le filtre en conservant une liste vide", () => {
-    render(<AgoraExperience authenticated={false} view={view} />);
+    render(<Agora authenticated={false} view={view} />);
     fireEvent.click(
         screen.getByRole("button", { name: "Rechercher dans la liste" }),
     );
@@ -162,7 +157,7 @@ test("Recherche — la fermer ne cache pas le filtre en conservant une liste vid
 });
 
 test("la sélection d’un sujet produit un lien partageable", () => {
-    render(<AgoraExperience authenticated={false} view={view} />);
+    render(<Agora authenticated={false} view={view} />);
     fireEvent.click(
         within(screen.getByRole("tabpanel")).getByText(second.proposition),
     );
@@ -184,7 +179,7 @@ test("un échec de pagination laisse la liste intacte et permet de réessayer", 
             data: { feed: [first, second], total: 2, nextPageIndex: null },
         });
     render(
-        <AgoraExperience
+        <Agora
             authenticated={false}
             view={{ ...view, feed: [first], nextPageIndex: 3 }}
         />,
@@ -204,4 +199,83 @@ test("un échec de pagination laisse la liste intacte et permet de réessayer", 
     expect(list.getAllByText(first.proposition)).toHaveLength(1);
     expect(screen.queryByText("Charger la suite")).toBeNull();
     expect(loadDebatesPage).toHaveBeenNthCalledWith(2, { page: 3 });
+});
+
+test("un débat en préparation est visible et consultable dans En direct", () => {
+    const ready: DebateSummary = { ...second, status: "WAITING_FOR_READY" };
+    render(
+        <Agora
+            authenticated
+            view={{ ...view, feed: [ready], selectedId: ready.id, total: 1 }}
+        />,
+    );
+    const list = within(screen.getByRole("tabpanel"));
+    expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+        "En direct",
+    );
+    expect(list.getByText("En préparation")).toBeTruthy();
+    expect(
+        list
+            .getByText(ready.proposition)
+            .closest("button")
+            ?.getAttribute("aria-current"),
+    ).toBe("true");
+    expect(
+        screen
+            .getByRole("link", { name: "Voir la fiche du débat" })
+            .getAttribute("href"),
+    ).toBe(`/debates/${ready.id}`);
+    expect(screen.queryByText(/Aucun débat/)).toBeNull();
+    expect(screen.queryByText("Mon avis")).toBeNull();
+    expect(screen.getByText("Lancer un débat")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "À rejoindre" }));
+    expect(list.queryByText(ready.proposition)).toBeNull();
+});
+
+test("une recherche retrouve une préparation après les directs, même après pagination", async () => {
+    const ready: DebateSummary = { ...second, status: "WAITING_FOR_READY" };
+    vi.mocked(loadDebatesPage).mockResolvedValueOnce({
+        data: { feed: [ready], total: 2, nextPageIndex: null },
+    });
+    render(
+        <Agora
+            authenticated={false}
+            view={{ ...view, feed: [first], nextPageIndex: 3 }}
+        />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Charger la suite" }));
+    const list = within(screen.getByRole("tabpanel"));
+    await list.findByText("En préparation");
+    expect(list.getAllByRole("button")[1].textContent).toContain(
+        ready.proposition,
+    );
+    fireEvent.click(
+        screen.getByRole("button", { name: "Rechercher dans la liste" }),
+    );
+    fireEvent.change(screen.getByRole("searchbox"), {
+        target: { value: "transports" },
+    });
+    expect(list.queryByText(first.proposition)).toBeNull();
+    fireEvent.click(list.getByText(ready.proposition));
+    expect(navigate).toHaveBeenCalledWith(`/agora?debate=${ready.id}`, {
+        scroll: false,
+    });
+});
+
+test("la sélection suit la préparation, le direct et la fin du même débat", () => {
+    const show = (status: DebateSummary["status"]) => (
+        <Agora
+            authenticated={false}
+            view={{ ...view, feed: [{ ...first, status }] }}
+        />
+    );
+    const { rerender } = render(show("WAITING_FOR_READY"));
+    expect(screen.getByText(/les deux participants seront prêts/)).toBeTruthy();
+    rerender(show("ONGOING"));
+    expect(screen.getByText("Mon avis")).toBeTruthy();
+    rerender(show("DONE"));
+    expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+        "Terminés",
+    );
+    expect(screen.queryByText("En préparation")).toBeNull();
 });

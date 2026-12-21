@@ -3,6 +3,30 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
 import { ApiError } from "./api-error";
 
+async function sendRequest(path: string, options: RequestInit) {
+    const startedAt = performance.now();
+    const response = await fetch(
+        `${process.env.BACKEND_URL}${path}`,
+        options,
+    ).catch((error: unknown) => {
+        throw ApiError.fromUnknown(error);
+    });
+    console.info("Backend HTTP response", {
+        method: options.method ?? "GET",
+        path: path.split("?")[0],
+        status: response.status,
+        durationMs: Math.round(performance.now() - startedAt),
+        requestId: response.headers.get("X-Request-ID"),
+    });
+    return response;
+}
+
+export async function getPublicJson<T>(path: string): Promise<T> {
+    const response = await sendRequest(path, { cache: "no-cache" });
+    if (!response.ok) throw await ApiError.fromResponse(response);
+    return response.json();
+}
+
 export async function backendFetch(
     path: string,
     options: RequestInit = {},
@@ -14,24 +38,13 @@ export async function backendFetch(
         if (redirectOnAuthError) redirect("/api/auth/login");
         return new Response(null, { status: 401 });
     }
-    const url = `${process.env.BACKEND_URL}${path}`;
     const headers = new Headers(options.headers || {});
     headers.set("Authorization", `Bearer ${token}`);
 
-    const startedAt = performance.now();
-    const response = await fetch(url, {
+    const response = await sendRequest(path, {
         cache: "no-store",
         ...options,
         headers,
-    }).catch((error: unknown) => {
-        throw ApiError.fromUnknown(error);
-    });
-    console.info("Backend HTTP response", {
-        method: options.method ?? "GET",
-        path,
-        status: response.status,
-        durationMs: Math.round(performance.now() - startedAt),
-        requestId: response.headers.get("X-Request-ID"),
     });
     if (redirectOnAuthError) {
         if (response.status === 401) redirect("/api/auth/login");

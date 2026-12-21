@@ -1,5 +1,6 @@
 import type {
     DebateSide,
+    DebateStatus,
     DebateSummary,
 } from "@/features/debates/model/debate-summary";
 import type { DebateDetails } from "./debate-details";
@@ -13,7 +14,7 @@ export type DebateFeed = {
     notice: string | null;
 };
 
-export type RailTab = "live" | "join" | "done";
+export type DebateTab = "live" | "join" | "done";
 
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,22 +23,34 @@ export function isUuid(value: string): boolean {
     return UUID_PATTERN.test(value);
 }
 
-/** Canceled debates leave the list. */
+const tabByStatus: Record<DebateStatus, DebateTab | null> = {
+    ONGOING: "live",
+    WAITING_FOR_READY: "live",
+    WAITING_FOR_OPPONENT: "join",
+    DONE: "done",
+    CANCELED: null,
+};
+
+export function tabForDebate(debate: DebateSummary) {
+    return tabByStatus[debate.status];
+}
+
 export function visibleDebates(feed: DebateSummary[]): DebateSummary[] {
-    return feed.filter((debate) => debate.status !== "CANCELED");
+    return feed.filter((debate) => tabForDebate(debate) !== null);
 }
 
 export function filterByTab(
     feed: DebateSummary[],
-    tab: RailTab,
+    tab: DebateTab,
 ): DebateSummary[] {
-    const status =
-        tab === "live"
-            ? "ONGOING"
-            : tab === "join"
-              ? "WAITING_FOR_OPPONENT"
-              : "DONE";
-    return feed.filter((debate) => debate.status === status);
+    const rows = feed.filter((debate) => tabForDebate(debate) === tab);
+    if (tab !== "live") return rows;
+    // Keep the API order within each group, even after loading another page.
+    return rows.sort(
+        (a, b) =>
+            Number(a.status === "WAITING_FOR_READY") -
+            Number(b.status === "WAITING_FOR_READY"),
+    );
 }
 
 export function normalizeText(value: string): string {
@@ -93,12 +106,7 @@ function hasOnePerSide(debate: DebateSummary): boolean {
     );
 }
 
-/**
- * Selection order: keep the visible explicit subject, then a live debate
- * with one participant per camp (the most recent), otherwise the first free
- * seat in the list (display order of the "À rejoindre" tab), otherwise a
- * finished debate.
- */
+/** A direct link takes priority over live pairs, preparing pairs, seats and archives. */
 export function selectDebate(
     feed: DebateSummary[],
     preferredId: string | null,
@@ -108,11 +116,13 @@ export function selectDebate(
         const explicit = visible.find((debate) => debate.id === preferredId);
         if (explicit) return explicit;
     }
-    const ongoing = visible.filter(
-        (debate) => debate.status === "ONGOING" && hasOnePerSide(debate),
-    );
-    if (ongoing.length > 0) {
-        return [...ongoing].sort(byNewest)[0];
+    for (const status of ["ONGOING", "WAITING_FOR_READY"]) {
+        const pair = visible
+            .filter(
+                (debate) => debate.status === status && hasOnePerSide(debate),
+            )
+            .sort(byNewest)[0];
+        if (pair) return pair;
     }
     const seat = visible.find(hasFreeSeat);
     if (seat) return seat;

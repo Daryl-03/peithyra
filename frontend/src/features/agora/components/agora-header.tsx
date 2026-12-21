@@ -5,10 +5,10 @@ import Link from "next/link";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { DialogClose } from "@/components/ui/dialog";
 import { CreateDebateLink, SignInLink } from "./agora-login-link";
-import { NewDebateDialog } from "./new-debate-dialog";
+import { CreateDebateDialog } from "./create-debate-dialog";
 
 const actionClass =
-    "inline-flex h-[40px] flex-none items-center gap-1.5 rounded-[12px] bg-ph-ink px-4 text-[14px] font-semibold leading-[20px] text-ph-surface lg:h-[46px] lg:px-5 lg:text-[15px] lg:leading-[21px] hover:bg-ph-for focus-visible:outline-2 focus-visible:outline-ph-for";
+    "inline-flex h-[40px] flex-none items-center gap-1.5 rounded-[12px] bg-primary px-4 text-[14px] font-semibold leading-[20px] text-primary-foreground lg:h-[46px] lg:px-5 lg:text-[15px] lg:leading-[21px] hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-ring";
 
 export function AgoraHeader({
     authenticated,
@@ -35,11 +35,11 @@ export function AgoraHeader({
                 aria-label="Principal"
                 className="ml-auto flex items-center gap-3 md:gap-8"
             >
-                <div className="hidden text-[15px] font-medium hover:text-ph-for md:block">
+                <div className="hidden text-[15px] font-medium hover:text-accent-foreground md:block">
                     {account}
                 </div>
                 {authenticated ? (
-                    <NewDebateDialog
+                    <CreateDebateDialog
                         trigger={
                             <button type="button" className={actionClass}>
                                 {label}

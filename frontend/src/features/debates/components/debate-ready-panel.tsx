@@ -6,12 +6,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { SetReadyActionResult } from "../actions/set-ready";
-import type { ParticipantDetailsDTO } from "../api/debate-details-dto";
 import { useDebateEvents } from "../hooks/use-debate-events";
+import type { ParticipantDetails } from "../model/debate-details";
 
 type DebateReadyPanelProps = {
-    participants: ParticipantDetailsDTO[];
-    currentParticipant?: ParticipantDetailsDTO;
+    participants: ParticipantDetails[];
+    currentParticipant?: ParticipantDetails;
     debateId: string;
     setReadyAction: (ready: boolean) => Promise<SetReadyActionResult>;
 };
@@ -65,7 +65,7 @@ export function DebateReadyPanel({
                         >
                             <span
                                 aria-hidden="true"
-                                className={`size-2 shrink-0 rounded-full ${participant.isReady ? "bg-green-500" : "bg-muted-foreground"}`}
+                                className={`size-2 shrink-0 rounded-full ${participant.isReady ? "bg-status-ready" : "bg-muted-foreground"}`}
                             />
                             <span className="font-medium">
                                 {participant.username}

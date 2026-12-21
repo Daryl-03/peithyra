@@ -1,31 +1,31 @@
-.ph-burger {
+.mobile-menu-burger {
     display: none;
 }
 @media (max-width: 767px) {
-    .ph-burger {
+    .mobile-menu-burger {
         display: grid;
         place-items: center;
         width: 44px;
         height: 44px;
         margin-right: -10px;
-        color: var(--ph-ink);
+        color: var(--foreground);
     }
 }
-.ph-drawer-shade {
+.mobile-menu-drawer-shade {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgb(27 27 32 / 37%);
+    background: color-mix(in srgb, var(--foreground) 37%, transparent);
 }
-.ph-drawer {
+.mobile-menu-drawer {
     position: fixed;
     z-index: 61;
     outline: none;
     --inset: clamp(20px, 6.1vw, 30px);
     inset: 0 0 0 auto;
-    background: var(--ph-bg);
-    color: var(--ph-ink);
-    font: 1rem / 1.45 var(--ph-font-body);
+    background: var(--background);
+    color: var(--foreground);
+    font: 1rem / 1.45 var(--font-sans);
     letter-spacing: -0.009em;
     width: min(84%, 360px);
     height: 100dvh;
@@ -39,12 +39,12 @@
     flex-direction: column;
     gap: 26px;
 }
-.ph-drawer h2 {
-    font: 800 2rem / 1.1 var(--ph-font-display);
+.mobile-menu-drawer h2 {
+    font: 800 2rem / 1.1 var(--font-heading);
     font-variation-settings: "opsz" 40;
     letter-spacing: -0.035em;
 }
-.ph-drawer .ph-close {
+.mobile-menu-drawer .mobile-menu-close {
     position: absolute;
     top: calc(16px + env(safe-area-inset-top));
     right: calc(var(--inset) - 10px);
@@ -53,16 +53,16 @@
     width: 44px;
     height: 44px;
 }
-.ph-drawer nav {
+.mobile-menu-drawer nav {
     display: flex;
     flex-direction: column;
-    border-bottom: 1px solid var(--ph-line);
+    border-bottom: 1px solid var(--border);
 }
-.ph-drawer nav :is(a, button) {
+.mobile-menu-drawer nav :is(a, button) {
     display: flex;
     align-items: center;
     text-align: left;
-    border-top: 1px solid var(--ph-line);
+    border-top: 1px solid var(--border);
     min-height: 60px;
     padding: 15px 0;
     font-size: 1.125rem;
@@ -70,13 +70,13 @@
     line-height: 1.35;
     letter-spacing: -0.015em;
 }
-.ph-drawer nav :is(a, button):hover {
-    color: var(--ph-for);
+.mobile-menu-drawer nav :is(a, button):hover {
+    color: var(--accent-foreground);
 }
-.ph-drawer .ph-account {
+.mobile-menu-drawer .mobile-menu-account {
     margin-top: auto;
 }
-.ph-drawer .ph-account a {
+.mobile-menu-drawer .mobile-menu-account a {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -86,14 +86,14 @@
     font-size: 1.04rem;
     letter-spacing: -0.015em;
     font-weight: 650;
-    background: var(--ph-ink);
-    color: var(--ph-surface);
+    background: var(--primary);
+    color: var(--primary-foreground);
 }
-.ph-drawer .ph-account a:hover {
-    background: var(--ph-for);
+.mobile-menu-drawer .mobile-menu-account a:hover {
+    background: var(--primary-hover);
 }
-.ph-drawer :focus-visible,
-.ph-burger:focus-visible {
-    outline: 3px solid var(--ph-for-strong);
+.mobile-menu-drawer :focus-visible,
+.mobile-menu-burger:focus-visible {
+    outline: 3px solid var(--ring);
     outline-offset: 3px;
 }

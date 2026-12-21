@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { consumeCreationIntent } from "@/features/agora/debate-creation-intent";
-import { readPublicFeed } from "@/features/debates/api/public-feed";
+import { getDebatesPage } from "@/features/debates/api/api";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { FeaturedDebate } from "./featured-debate";
 
-vi.mock("@/features/debates/api/public-feed", () => ({
-    readPublicFeed: vi.fn(),
+vi.mock("@/features/debates/api/api", () => ({
+    getDebatesPage: vi.fn(),
 }));
 
 const live: DebateSummary = {
@@ -32,7 +32,7 @@ const done: DebateSummary = {
 };
 
 async function show(...feed: DebateSummary[]) {
-    vi.mocked(readPublicFeed).mockResolvedValueOnce({
+    vi.mocked(getDebatesPage).mockResolvedValueOnce({
         feed,
         total: feed.length,
         nextPageIndex: null,
@@ -89,7 +89,7 @@ test("offers a suggested topic without inventing a live debate", async () => {
     );
 });
 test("distinguishes an unavailable service from an empty feed", async () => {
-    vi.mocked(readPublicFeed).mockRejectedValueOnce(new Error("offline"));
+    vi.mocked(getDebatesPage).mockRejectedValueOnce(new Error("offline"));
     render(await FeaturedDebate());
     expect(
         screen
@@ -97,4 +97,15 @@ test("distinguishes an unavailable service from an empty feed", async () => {
             .getAttribute("href"),
     ).toBe("/agora");
     expect(screen.queryByText("Une idée pour commencer")).toBeNull();
+});
+
+test("a preparing pair is linked without suggesting the debate has started", async () => {
+    await show({ ...live, status: "WAITING_FOR_READY" }, waiting, done);
+    expect(screen.getByText("En préparation")).toBeTruthy();
+    expect(screen.queryByText("En direct")).toBeNull();
+    expect(
+        screen
+            .getByRole("link", { name: "Voir le débat" })
+            .getAttribute("href"),
+    ).toBe(`/agora?debate=${live.id}`);
 });

@@ -1,9 +1,9 @@
-.ph.landing {
+.landing {
     --edge: clamp(32px, 6.45vw, 124px);
     width: 100%;
     min-height: 100dvh;
-    background: var(--ph-bg);
-    font: 100% / 1.45 var(--ph-font-body);
+    background: var(--background);
+    font: 100% / 1.45 var(--font-sans);
     font-synthesis: none;
     letter-spacing: -0.009em;
     overflow-x: clip;
@@ -28,13 +28,13 @@
         text-decoration: none;
     }
     a:focus-visible {
-        outline: 3px solid var(--ph-for-strong);
+        outline: 3px solid var(--ring);
         outline-offset: 4px;
     }
     h1,
     h2,
     h3 {
-        font-family: var(--ph-font-display);
+        font-family: var(--font-heading);
         font-variation-settings: "opsz" 40;
         font-weight: 750;
         line-height: 1.04;
@@ -85,7 +85,7 @@
         font-size: 0.97rem;
     }
     .text:hover {
-        color: var(--ph-for);
+        color: var(--accent-foreground);
     }
     .btn {
         padding: 0 25px;
@@ -97,18 +97,18 @@
         line-height: 1.25;
     }
     .primary {
-        color: white;
-        background: var(--ph-ink);
+        color: var(--primary-foreground);
+        background: var(--primary);
     }
     .primary:hover {
-        background: var(--ph-for);
+        background: var(--primary-hover);
     }
     .outlined {
-        box-shadow: inset 0 0 0 1.4px var(--ph-ink);
+        box-shadow: inset 0 0 0 1.4px var(--foreground);
     }
     .outlined:hover {
-        background: var(--ph-ink);
-        color: white;
+        background: var(--primary);
+        color: var(--primary-foreground);
     }
     .signin {
         min-height: 43px;
@@ -141,7 +141,7 @@
         white-space: nowrap;
     }
     .lead h1 em {
-        color: var(--ph-for-strong);
+        color: var(--camp-for-strong);
     }
     h1 em svg {
         width: 99%;
@@ -149,7 +149,7 @@
         left: 1%;
         bottom: -0.18em;
         height: 0.19em;
-        color: var(--ph-against-strong);
+        color: var(--camp-against-strong);
         overflow: visible;
     }
     .lead p {
@@ -189,18 +189,18 @@
         position: absolute;
         height: auto;
         overflow: visible;
-        fill: white;
-        stroke: var(--ph-ink);
+        fill: var(--card);
+        stroke: var(--foreground);
         stroke-width: 4.7;
         stroke-linecap: round;
         stroke-linejoin: round;
     }
     .bubble text {
-        font: 800 40px var(--ph-font-display);
+        font: 800 40px var(--font-heading);
         font-variation-settings: "opsz" 40;
         letter-spacing: -1px;
         stroke: none;
-        fill: var(--ph-ink);
+        fill: var(--foreground);
     }
     .yes {
         top: -1%;
@@ -215,7 +215,7 @@
         width: 28%;
     }
     .spot {
-        border-block: 1px solid var(--ph-line);
+        border-block: 1px solid var(--border);
         display: flex;
         align-items: center;
         gap: clamp(24px, 3.3vw, 56px);
@@ -227,7 +227,7 @@
         cursor: default;
     }
     .spot .peithyra-scene {
-        --largeur: clamp(125px, 11.9vw, 171px);
+        --scene-width: clamp(125px, 11.9vw, 171px);
     }
     .feature {
         min-width: 0;
@@ -247,10 +247,10 @@
         gap: 12px;
     }
     .metadata {
-        color: var(--ph-ink-soft);
+        color: var(--muted-foreground);
     }
     .status {
-        color: var(--ph-ink);
+        color: var(--foreground);
         font-weight: 700;
         display: inline-flex;
         align-items: center;
@@ -262,7 +262,7 @@
         display: inline-block;
         height: 10px;
         width: 10px;
-        background: var(--ph-live);
+        background: var(--status-ongoing);
         border-radius: 50%;
     }
     .sep {
@@ -270,7 +270,7 @@
         width: 3.5px;
         height: 3.5px;
         border-radius: 50%;
-        background: #939390;
+        background: var(--separator);
     }
     .spot .btn {
         min-height: 48px;
@@ -356,7 +356,7 @@
             gap: 20px;
         }
         .spot .peithyra-scene {
-            --largeur: 110px;
+            --scene-width: 110px;
         }
         .metadata {
             font-size: 0.94rem;
@@ -437,7 +437,7 @@
         }
         .spot .peithyra-scene {
             grid-area: image;
-            --largeur: clamp(86px, 23vw, 141px);
+            --scene-width: clamp(86px, 23vw, 141px);
             align-self: center;
         }
         .spot .btn {
@@ -446,7 +446,7 @@
             min-height: 42px;
             border-radius: 10px;
             font-size: 0.93rem;
-            box-shadow: inset 0 0 0 1.2px var(--ph-ink);
+            box-shadow: inset 0 0 0 1.2px var(--foreground);
             padding-inline: 16px;
         }
         .metadata {
@@ -486,7 +486,7 @@
             gap: 6px;
         }
         .spot .peithyra-scene {
-            --largeur: 73px;
+            --scene-width: 73px;
         }
     }
     @media (max-width: 350px) {
@@ -503,7 +503,7 @@
             grid-template-areas: "subject subject" "watch image";
         }
         .spot .peithyra-scene {
-            --largeur: 85px;
+            --scene-width: 85px;
         }
     }
     @media (max-width: 767px) {
@@ -543,7 +543,7 @@
         gap: 26px;
     }
     .scenes .peithyra-scene {
-        --largeur: clamp(157px, 16vw, 238px);
+        --scene-width: clamp(157px, 16vw, 238px);
     }
     .scenes [data-scene="chercher"] {
         transform: scaleX(-1);
@@ -559,24 +559,24 @@
         font-size: clamp(1rem, 1.22vw, 1.125rem);
         line-height: 1.5;
         text-wrap: pretty;
-        color: #48484e;
+        color: var(--secondary-foreground);
     }
     .invitation {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: clamp(40px, 7.25vw, 110px);
-        border-top: 1px solid var(--ph-line);
+        border-top: 1px solid var(--border);
         padding: clamp(60px, 6.4vw, 108px) 0;
     }
     .invitation .peithyra-scene {
-        --largeur: clamp(240px, 27vw, 400px);
+        --scene-width: clamp(240px, 27vw, 400px);
     }
     .invitation em {
         position: relative;
         display: inline-block;
         white-space: nowrap;
-        color: var(--ph-for-strong);
+        color: var(--camp-for-strong);
     }
     .invitation em svg {
         width: 100%;
@@ -584,7 +584,7 @@
         position: absolute;
         left: 0;
         bottom: -0.13em;
-        color: var(--ph-against-strong);
+        color: var(--camp-against-strong);
     }
     .invitation .btn {
         margin-top: clamp(28px, 2.5vw, 39px);
@@ -631,7 +631,7 @@
             order: 1;
         }
         .scenes .peithyra-scene {
-            --largeur: 100%;
+            --scene-width: 100%;
         }
         .scenes [data-scene="ecrire"] {
             transform: scaleX(-1);
@@ -654,7 +654,7 @@
             padding: 44px 0 54px;
         }
         .invitation .peithyra-scene {
-            --largeur: min(54vw, 228px);
+            --scene-width: min(54vw, 228px);
         }
         .invitation h2 {
             font-size: clamp(2rem, 9.3vw, 2.75rem);

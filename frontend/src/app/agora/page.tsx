@@ -1,10 +1,7 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import type { Metadata } from "next";
-import {
-    AgoraError,
-    AgoraExperience,
-} from "@/features/agora/components/agora-experience";
-import { readFeedWithSelection } from "@/features/debates/api/public-feed";
+import { Agora, AgoraError } from "@/features/agora/components/agora";
+import { loadAgora } from "@/features/agora/load-agora";
 import { requireOnboardedUser } from "@/features/identity/server/current-profile";
 
 export const metadata: Metadata = { title: "Agora | Peithyra" };
@@ -20,15 +17,13 @@ export default async function AgoraPage({
     ]);
     // Reading is public. Member rendering stays gated on the profile.
     const [view] = await Promise.all([
-        readFeedWithSelection(typeof debate === "string" ? debate : null).catch(
-            () => null,
-        ),
+        loadAgora(typeof debate === "string" ? debate : null).catch(() => null),
         authenticated ? requireOnboardedUser() : null,
     ]);
     return (
-        <div className="ph flex min-h-dvh w-full flex-col">
+        <div className="flex min-h-dvh w-full flex-col bg-card tracking-[-0.006em] md:bg-background">
             {view ? (
-                <AgoraExperience authenticated={!!authenticated} view={view} />
+                <Agora authenticated={!!authenticated} view={view} />
             ) : (
                 <AgoraError authenticated={!!authenticated} />
             )}

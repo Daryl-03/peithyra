@@ -29,21 +29,24 @@ export function MobileMenu({
     }, [open]);
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger aria-label="Ouvrir le menu" className="ph-burger">
+            <DialogTrigger
+                aria-label="Ouvrir le menu"
+                className="mobile-menu-burger"
+            >
                 <Menu aria-hidden="true" size={26} />
             </DialogTrigger>
             <DialogPortal>
-                <BaseDialog.Backdrop className="ph-drawer-shade" />
-                <BaseDialog.Popup className="ph-drawer">
+                <BaseDialog.Backdrop className="mobile-menu-drawer-shade" />
+                <BaseDialog.Popup className="mobile-menu-drawer">
                     <DialogTitle>Menu</DialogTitle>
                     <DialogClose
                         aria-label="Fermer le menu"
-                        className="ph-close"
+                        className="mobile-menu-close"
                     >
                         <X aria-hidden="true" size={24} />
                     </DialogClose>
                     <nav aria-label="Navigation mobile">{children}</nav>
-                    <div className="ph-account">{account}</div>
+                    <div className="mobile-menu-account">{account}</div>
                 </BaseDialog.Popup>
             </DialogPortal>
         </Dialog>

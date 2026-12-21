@@ -13,6 +13,7 @@ import {
     normalizeText,
     openSeat,
     selectDebate,
+    tabForDebate,
     visibleDebates,
 } from "./feed";
 
@@ -75,8 +76,11 @@ describe("filterByTab", () => {
         const join = makeDebate({ status: "WAITING_FOR_OPPONENT" });
         const done = makeDebate({ status: "DONE" });
         const canceled = makeDebate({ status: "CANCELED" });
-        const feed = [live, join, done, canceled];
-        expect(filterByTab(feed, "live")).toEqual([live]);
+        const ready = makeDebate({ status: "WAITING_FOR_READY" });
+        const feed = [ready, join, done, live, canceled];
+        expect(filterByTab(feed, "live")).toEqual([live, ready]);
+        expect(tabForDebate(ready)).toBe("live");
+        expect(hasFreeSeat(ready)).toBe(false);
         expect(filterByTab(feed, "join")).toEqual([join]);
         expect(filterByTab(feed, "done")).toEqual([done]);
     });
@@ -181,6 +185,22 @@ describe("openSeat", () => {
 });
 
 describe("selectDebate", () => {
+    test("prioritizes live debates, then preparing pairs, and respects direct links", () => {
+        const ready = makeDebate({
+            status: "WAITING_FOR_READY",
+            createdAt: "2026-03-01T10:00:00Z",
+        });
+        const live = makeDebate();
+        const open = makeDebate({
+            status: "WAITING_FOR_OPPONENT",
+            participants: [BOTH_SIDES[0]],
+        });
+        expect(selectDebate([ready, live], null)).toBe(live);
+        expect(selectDebate([ready, live], ready.id)).toBe(ready);
+        expect(selectDebate([open, ready], null)).toBe(ready);
+        expect(selectDebate([ready], null)).toBe(ready);
+    });
+
     test("keeps an explicit visible subject", () => {
         const older = makeDebate({
             status: "ONGOING",

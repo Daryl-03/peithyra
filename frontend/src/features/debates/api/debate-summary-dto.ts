@@ -1,4 +1,4 @@
-import type { DebateStatus } from "./../model/debate-summary";
+import type { DebateStatus } from "../model/debate-summary";
 
 export type DebateSummaryDTO = {
     id: string;
@@ -13,4 +13,12 @@ export type ParticipantSummaryDTO = {
     id: string;
     username: string;
     side: "FOR" | "AGAINST";
+};
+
+export type DebatePageDTO = {
+    content: DebateSummaryDTO[];
+    page: number;
+    size: number;
+    totalPages: number;
+    totalElements: number;
 };

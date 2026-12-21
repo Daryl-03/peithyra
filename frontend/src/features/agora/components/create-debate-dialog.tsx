@@ -1,8 +1,6 @@
 "use client";
 
-import { MoveRight } from "lucide-react";
 import { type ReactElement, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -11,17 +9,9 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import { consumeCreationIntent } from "../debate-creation-intent";
-import { NewDebateForm } from "./new-debate-form";
+import { CreateDebateForm } from "./create-debate-form";
 
-export function NewDebateDialog({
-    trigger,
-}: {
-    /**
-     * Optional trigger (Agora header: dark call to action).
-     * Without a value, the legacy trigger is kept as-is.
-     */
-    trigger?: ReactElement;
-}) {
+export function CreateDebateDialog({ trigger }: { trigger: ReactElement }) {
     const [open, setOpen] = useState(false);
     const [topic, setTopic] = useState("");
 
@@ -39,21 +29,12 @@ export function NewDebateDialog({
 
     return (
         <Dialog open={open} onOpenChange={changeOpen}>
-            <DialogTrigger
-                render={
-                    trigger ?? (
-                        <Button variant="default" size="lg">
-                            Lancer une proposition
-                            <MoveRight />
-                        </Button>
-                    )
-                }
-            />
+            <DialogTrigger render={trigger} />
             <DialogContent className="max-h-[92dvh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Lancer un débat</DialogTitle>
                 </DialogHeader>
-                <NewDebateForm
+                <CreateDebateForm
                     initialProposition={topic}
                     onSuccess={() => changeOpen(false)}
                 />

@@ -1,27 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { Toaster } from "@/components/ui/sonner";
-import { cn } from "@/lib/utils";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-
-const geistSans = Geist({
-    variable: "--font-geist-sans",
-    subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-    variable: "--font-geist-mono",
-    subsets: ["latin"],
-});
-
-const newsreader = Newsreader({
-    variable: "--font-newsreader",
-    subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
     title: "Peithyra",
@@ -33,19 +14,8 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html
-            lang="fr"
-            className={cn(
-                "h-full",
-                "antialiased",
-                geistSans.variable,
-                geistMono.variable,
-                newsreader.variable,
-                "font-sans",
-                inter.variable,
-            )}
-        >
-            <body className="min-h-screen flex flex-col flex-1 items-center  w-full justify-center">
+        <html lang="fr" className="h-full antialiased">
+            <body className="min-h-screen flex flex-col flex-1 items-center w-full justify-center">
                 <SiteChrome
                     legacyHeader={<Header />}
                     legacyFooter={

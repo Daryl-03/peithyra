@@ -4,8 +4,8 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { DebateSide } from "@/features/agora/models/debate-side";
 import { getDebateById } from "@/features/debates/api/api";
-import type { DebateDetailsDTO } from "@/features/debates/api/debate-details-dto";
 import { DebateParticipation } from "@/features/debates/components/debate-participation";
+import type { DebateDetails } from "@/features/debates/model/debate-details";
 import { getCurrentProfile } from "@/features/identity/server/current-profile";
 
 export default async function DebatePage({
@@ -13,7 +13,7 @@ export default async function DebatePage({
 }: {
     params: Promise<{ id: string }>;
 }) {
-    let debate: DebateDetailsDTO;
+    let debate: DebateDetails;
     const { id: debateId } = await params;
     const { isAuthenticated } = await getKindeServerSession();
     const authenticated = await isAuthenticated();
@@ -68,7 +68,7 @@ export default async function DebatePage({
                 <div className="flex flex-col gap-10">
                     <div className="flex  justify-between">
                         <div className="flex bg-camp-for p-6 w-[45%] flex-col gap-3 rounded-lg">
-                            <h2 className="text-md text-secondary-foreground font-semibold">
+                            <h2 className="text-md text-camp-for-foreground font-semibold">
                                 Pour
                             </h2>
                             <p className=" text-2xl">
@@ -79,7 +79,7 @@ export default async function DebatePage({
                             </p>
                         </div>
                         <div className="flex bg-camp-against p-6 flex-col  w-[45%] gap-3 rounded-lg">
-                            <h2 className="text-md text-secondary-foreground font-semibold">
+                            <h2 className="text-md text-camp-against-foreground font-semibold">
                                 Contre
                             </h2>
                             <p className="text-2xl">
