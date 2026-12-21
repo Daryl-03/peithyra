@@ -103,14 +103,14 @@ export function DebateViewer({
     return (
         <section
             data-ui="stage"
-            className="[overflow-wrap:anywhere] max-lg:flex-1 rounded-none border-0 bg-card px-[18px] pb-[18px] pt-[18px] md:rounded-[24px] md:border md:border-muted md:px-6 lg:px-9 lg:pb-[26px] lg:pt-6"
+            className="wrap-anywhere max-lg:flex-1 rounded-none border-0 bg-card px-4.5 pb-4.5 pt-4.5 md:rounded-[24px] md:border md:border-muted md:px-6 lg:px-9 lg:pb-6.5 lg:pt-6"
         >
             {!isSeat && (
-                <div className="flex h-6 items-center gap-2 text-[14px] leading-[20px] lg:text-[15px] lg:leading-[21px]">
+                <div className="flex h-6 items-center gap-2 text-[14px] leading-5 lg:text-[15px] lg:leading-5.25">
                     <span
                         aria-hidden="true"
                         className={cn(
-                            "h-[9px] w-[9px] flex-none rounded-full",
+                            "h-2.25 w-2.25 flex-none rounded-full",
                             statusDotClass(status),
                         )}
                     />
@@ -144,16 +144,16 @@ export function DebateViewer({
             )}
             <h1
                 data-ui="subject"
-                className="font-heading text-balance mt-[16px] text-center text-[23px] font-bold leading-[25px] tracking-[-0.039em] text-foreground lg:mt-[19px] lg:text-[34px] lg:leading-[37px]"
+                className="font-heading text-balance mt-4 text-center text-[23px] font-bold leading-6.25 tracking-[-0.039em] text-foreground lg:mt-4.75 lg:text-[34px] lg:leading-9.25"
             >
                 {debate.proposition}
             </h1>
 
-            <div className="mt-[16px] flex items-center justify-center gap-[8px] lg:gap-[23px]">
-                <div className="min-w-0 text-right [overflow-wrap:anywhere]">
+            <div className="mt-4 flex items-center justify-center gap-2 lg:gap-5.75">
+                <div className="min-w-0 text-right wrap-anywhere">
                     <p
                         className={cn(
-                            "font-heading text-balance text-[16px] font-bold leading-[18px] lg:text-[22px] lg:leading-[25px]",
+                            "font-heading text-balance text-[16px] font-bold leading-4.5 lg:text-[22px] lg:leading-6.25",
                             free === "FOR"
                                 ? "text-muted-foreground"
                                 : "text-foreground",
@@ -162,7 +162,7 @@ export function DebateViewer({
                         {forSide?.username ??
                             (free === "FOR" ? "Place libre" : "Participant")}
                     </p>
-                    <p className="mt-1 text-[14px] font-semibold leading-[20px] text-camp-for-foreground lg:text-[16px] lg:leading-[22px]">
+                    <p className="mt-1 text-[14px] font-semibold leading-5 text-camp-for-foreground lg:text-[16px] lg:leading-5.5">
                         {CAMP_LABEL.FOR}
                     </p>
                 </div>
@@ -174,12 +174,12 @@ export function DebateViewer({
                     alt=""
                     width={192}
                     height={108}
-                    className="h-[70px] w-[124px] flex-none lg:h-[108px] lg:w-[192px]"
+                    className="h-17.5 w-31 flex-none lg:h-27 lg:w-48"
                 />
-                <div className="min-w-0 text-left [overflow-wrap:anywhere]">
+                <div className="min-w-0 text-left wrap-anywhere">
                     <p
                         className={cn(
-                            "font-heading text-balance text-[16px] font-bold leading-[18px] lg:text-[22px] lg:leading-[25px]",
+                            "font-heading text-balance text-[16px] font-bold leading-4.5 lg:text-[22px] lg:leading-6.25",
                             free === "AGAINST"
                                 ? "text-muted-foreground"
                                 : "text-foreground",
@@ -190,7 +190,7 @@ export function DebateViewer({
                                 ? "Place libre"
                                 : "Participant")}
                     </p>
-                    <p className="mt-1 text-[14px] font-semibold leading-[20px] text-camp-against-foreground lg:text-[16px] lg:leading-[22px]">
+                    <p className="mt-1 text-[14px] font-semibold leading-5 text-camp-against-foreground lg:text-[16px] lg:leading-5.5">
                         {CAMP_LABEL.AGAINST}
                     </p>
                 </div>
@@ -199,7 +199,7 @@ export function DebateViewer({
             {isSeat ? (
                 <>
                     {details?.description ? (
-                        <p className="mx-auto mt-[16px] max-w-[560px] text-center text-[15px] leading-[22px] text-muted-foreground lg:mt-[23px] lg:text-[16px] lg:leading-[24px]">
+                        <p className="mx-auto mt-4 max-w-140 text-center text-[15px] leading-5.5 text-muted-foreground lg:mt-5.75 lg:text-[16px] lg:leading-6">
                             {details.description}
                         </p>
                     ) : null}
@@ -208,30 +208,30 @@ export function DebateViewer({
                         <>
                             <div
                                 aria-hidden="true"
-                                className="mt-[16px] border-t border-muted lg:mt-[23px]"
+                                className="mt-4 border-t border-muted lg:mt-5.75"
                             />
-                            <div className="mt-[16px] grid grid-cols-3 gap-4 lg:mt-[23px]">
+                            <div className="mt-4 grid grid-cols-3 gap-4 lg:mt-5.75">
                                 <div>
-                                    <p className="text-[14px] leading-[20px] text-muted-foreground">
+                                    <p className="text-[14px] leading-5 text-muted-foreground">
                                         Format
                                     </p>
-                                    <p className="mt-1 text-[16px] font-bold leading-[22px] text-foreground lg:text-[18px] lg:leading-[24px]">
+                                    <p className="mt-1 text-[16px] font-bold leading-5.5 text-foreground lg:text-[18px] lg:leading-6">
                                         Écrit, en alternance
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-[14px] leading-[20px] text-muted-foreground">
+                                    <p className="text-[14px] leading-5 text-muted-foreground">
                                         Nombre de tours
                                     </p>
-                                    <p className="mt-1 text-[16px] font-bold leading-[22px] text-foreground lg:text-[18px] lg:leading-[24px]">
+                                    <p className="mt-1 text-[16px] font-bold leading-5.5 text-foreground lg:text-[18px] lg:leading-6">
                                         {format.numberOfTurns}
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-[14px] leading-[20px] text-muted-foreground">
+                                    <p className="text-[14px] leading-5 text-muted-foreground">
                                         Temps par réponse
                                     </p>
-                                    <p className="mt-1 text-[16px] font-bold leading-[22px] text-foreground lg:text-[18px] lg:leading-[24px]">
+                                    <p className="mt-1 text-[16px] font-bold leading-5.5 text-foreground lg:text-[18px] lg:leading-6">
                                         {formatDuration(
                                             format.turnTimeLimitSeconds,
                                         )}
@@ -245,18 +245,18 @@ export function DebateViewer({
                         <>
                             <div
                                 aria-hidden="true"
-                                className="mt-[16px] border-t border-muted lg:mt-[23px]"
+                                className="mt-4 border-t border-muted lg:mt-5.75"
                             />
-                            <div className="mt-[23px] pb-2 text-center">
-                                <h2 className="text-[20px] font-bold leading-[26px] tracking-[-0.01em] text-foreground lg:text-[22px] lg:leading-[28px]">
+                            <div className="mt-5.75 pb-2 text-center">
+                                <h2 className="text-[20px] font-bold leading-6.5 tracking-[-0.01em] text-foreground lg:text-[22px] lg:leading-7">
                                     Tu vois les choses autrement ?
                                 </h2>
-                                <p className="mt-2 text-[15px] leading-[22px] text-muted-foreground">
+                                <p className="mt-2 text-[15px] leading-5.5 text-muted-foreground">
                                     {`Prends la position « ${CAMP_LABEL[free]} » pour débattre avec ${occupant.username}.`}
                                 </p>
                                 <Link
                                     href={`/debates/${debate.id}`}
-                                    className="mt-[16px] inline-flex min-h-[44px] items-center rounded-[10px] bg-primary px-5 text-[15px] font-semibold leading-[20px] text-primary-foreground hover:bg-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                                    className="mt-4 inline-flex min-h-11 items-center rounded-[10px] bg-primary px-5 text-[15px] font-semibold leading-5 text-primary-foreground hover:bg-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                                 >
                                     Voir la proposition
                                 </Link>
@@ -268,15 +268,15 @@ export function DebateViewer({
                 <>
                     <div
                         aria-hidden="true"
-                        className="mt-[12px] border-t border-muted lg:mt-[23px]"
+                        className="mt-3 border-t border-muted lg:mt-5.75"
                     />
 
                     {details?.description ? (
-                        <p className="mx-auto mt-5 max-w-[560px] text-center text-base leading-6 text-foreground">
+                        <p className="mx-auto mt-5 max-w-140 text-center text-base leading-6 text-foreground">
                             {details.description}
                         </p>
                     ) : null}
-                    <p className="mt-[15px] py-6 text-center text-[14px] leading-[20px] text-muted-foreground">
+                    <p className="mt-3.75 py-6 text-center text-[14px] leading-5 text-muted-foreground">
                         {done
                             ? "Les arguments de ce débat ne sont pas disponibles."
                             : status === "WAITING_FOR_READY"
@@ -284,10 +284,10 @@ export function DebateViewer({
                               : "Les messages de ce débat ne sont pas encore disponibles."}
                     </p>
                     {!done ? (
-                        <p className="mt-[12px] text-center">
+                        <p className="mt-3 text-center">
                             <Link
                                 href={`/debates/${debate.id}`}
-                                className="inline-flex min-h-[44px] items-center rounded-[10px] border-[1.5px] border-border px-4 text-[14px] font-semibold leading-[20px] text-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                                className="inline-flex min-h-11 items-center rounded-[10px] border-[1.5px] border-border px-4 text-[14px] font-semibold leading-5 text-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                             >
                                 Voir la fiche du débat
                             </Link>
@@ -297,14 +297,14 @@ export function DebateViewer({
                     {done ? (
                         <div
                             data-ui="status"
-                            className="mt-[16px] lg:mt-[19px]"
+                            className="mt-4 lg:mt-4.75"
                         >
                             {opinion.initial ? (
                                 <>
-                                    <h2 className="text-[20px] font-bold leading-[26px] tracking-[-0.01em] text-foreground lg:text-[22px] lg:leading-[28px]">
+                                    <h2 className="text-[20px] font-bold leading-6.5 tracking-[-0.01em] text-foreground lg:text-[22px] lg:leading-7">
                                         Et maintenant ?
                                     </h2>
-                                    <p className="mt-[6px] text-[15px] leading-[22px] text-muted-foreground">
+                                    <p className="mt-1.5 text-[15px] leading-5.5 text-muted-foreground">
                                         {recallLabel(opinion.initial)}
                                     </p>
                                     <OpinionChoices
@@ -317,9 +317,9 @@ export function DebateViewer({
                                         }
                                         label="Ton avis en fin de débat"
                                         variant="final"
-                                        className="mt-[12px]"
+                                        className="mt-3"
                                     />
-                                    <p className="mt-[10px] flex items-center gap-1.5 text-[13px] leading-[18px] text-muted-foreground">
+                                    <p className="mt-2.5 flex items-center gap-1.5 text-[13px] leading-4.5 text-muted-foreground">
                                         <Lock
                                             aria-hidden="true"
                                             className="h-3.5 w-3.5 flex-none"
@@ -328,18 +328,18 @@ export function DebateViewer({
                                     </p>
                                 </>
                             ) : (
-                                <p className="text-[15px] leading-[22px] text-muted-foreground">
+                                <p className="text-[15px] leading-5.5 text-muted-foreground">
                                     Le débat est terminé.
                                 </p>
                             )}
-                            <div className="mt-[14px] flex items-center justify-between gap-4">
-                                <p className="text-[16px] font-bold leading-[22px] text-foreground">
+                            <div className="mt-3.5 flex items-center justify-between gap-4">
+                                <p className="text-[16px] font-bold leading-5.5 text-foreground">
                                     Fin du débat
                                 </p>
                                 <button
                                     type="button"
                                     onClick={onReturn}
-                                    className="min-h-[44px] rounded-lg text-[16px] font-semibold leading-[22px] text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                                    className="min-h-11 rounded-lg text-[16px] font-semibold leading-5.5 text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                                 >
                                     Retour aux débats
                                 </button>
@@ -348,7 +348,7 @@ export function DebateViewer({
                     ) : (
                         <div
                             data-ui="status"
-                            className="mt-[16px] flex items-center justify-end gap-4 text-[14px] leading-[20px] text-muted-foreground lg:mt-[19px] lg:text-[15px] lg:leading-[21px]"
+                            className="mt-4 flex items-center justify-end gap-4 text-[14px] leading-5 text-muted-foreground lg:mt-4.75 lg:text-[15px] lg:leading-5.25"
                         >
                             {status === "ONGOING" ? (
                                 <button
@@ -401,28 +401,28 @@ export function DebateViewer({
                             </button>
                         }
                     />
-                    <DialogTitle className="pr-10 text-[20px] font-bold leading-[26px] tracking-[-0.01em]">
+                    <DialogTitle className="pr-10 text-[20px] font-bold leading-6.5 tracking-[-0.01em]">
                         {contextLabel}
                     </DialogTitle>
                     <div className="flex flex-col gap-1">
-                        <p className="text-[15px] font-semibold leading-[22px] text-foreground">
+                        <p className="text-[15px] font-semibold leading-5.5 text-foreground">
                             {statusLabel(status)}
                         </p>
                         {details?.description ? (
-                            <p className="text-[15px] leading-[22px] text-muted-foreground">
+                            <p className="text-[15px] leading-5.5 text-muted-foreground">
                                 {details.description}
                             </p>
                         ) : null}
                     </div>
                     <div>
-                        <h3 className="text-[14px] font-bold leading-[20px] text-foreground">
+                        <h3 className="text-[14px] font-bold leading-5 text-foreground">
                             Les camps
                         </h3>
                         <ul className="mt-1.5 flex flex-col gap-1">
                             {debate.participants.map((participant) => (
                                 <li
                                     key={participant.id}
-                                    className="flex items-center gap-2 text-[15px] leading-[22px] text-foreground"
+                                    className="flex items-center gap-2 text-[15px] leading-5.5 text-foreground"
                                 >
                                     <span
                                         aria-hidden="true"
@@ -435,7 +435,7 @@ export function DebateViewer({
                                 </li>
                             ))}
                             {free ? (
-                                <li className="flex items-center gap-2 text-[15px] leading-[22px] text-muted-foreground">
+                                <li className="flex items-center gap-2 text-[15px] leading-5.5 text-muted-foreground">
                                     <span
                                         aria-hidden="true"
                                         className={CAMP_DOT[free]}
@@ -448,10 +448,10 @@ export function DebateViewer({
                     </div>
                     {hasRules ? (
                         <div>
-                            <h3 className="text-[14px] font-bold leading-[20px] text-foreground">
+                            <h3 className="text-[14px] font-bold leading-5 text-foreground">
                                 Les règles
                             </h3>
-                            <ul className="mt-1.5 flex flex-col gap-1 text-[15px] leading-[22px] text-foreground">
+                            <ul className="mt-1.5 flex flex-col gap-1 text-[15px] leading-5.5 text-foreground">
                                 <li>Écrit, en alternance</li>
                                 <li>
                                     Nombre de tours : {format.numberOfTurns}

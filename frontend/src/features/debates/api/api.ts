@@ -32,8 +32,7 @@ export async function getDebatesPage(page = 0) {
     };
 }
 
-// Only the dedicated debate routes should render a Next.js 404.
-// The Agora can still display other debates if the selected one disappears.
+
 export async function getDebateById(debateId: string) {
     try {
         return await fetchDebate(debateId);
