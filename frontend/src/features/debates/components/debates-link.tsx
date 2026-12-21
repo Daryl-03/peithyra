@@ -1,0 +1,20 @@
+import { ChevronDown, List } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+export function DebatesLink({ className }: { className?: string }) {
+    return (
+        <Link
+            href="/agora"
+            prefetch={false}
+            className={cn(
+                "inline-flex min-h-[46px] items-center gap-2 rounded-md text-[15px] leading-[21px] font-semibold hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring lg:mb-3 lg:min-h-10",
+                className,
+            )}
+        >
+            <List aria-hidden="true" size={18} />
+            Tous les débats
+            <ChevronDown aria-hidden="true" size={16} className="ml-1" />
+        </Link>
+    );
+}

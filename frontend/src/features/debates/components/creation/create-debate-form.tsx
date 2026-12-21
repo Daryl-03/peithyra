@@ -1,362 +1,167 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import type z from "zod";
+import { useEffect } from "react";
+import { type Control, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import {
-    Field,
-    FieldError,
-    FieldGroup,
-    FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
+import { cn } from "@/lib/utils";
 import { createDebate } from "../../actions/create-debate";
 import {
+    type CreateDebateInput,
     createDebateFormSchema,
     defaultCreateDebateValues,
 } from "../../model/create-debate-schema";
-import { DebateSide } from "../../model/debate-side";
+import { DebateSide, sideLabels } from "../../model/debate-side";
+import { consumeCreationIntent } from "./debate-creation-intent";
+import { DebateFormatFields } from "./debate-format-fields";
+import { DebatePreview } from "./debate-preview";
+import { DebateSideField } from "./debate-side-field";
 
-export function CreateDebateForm({
-    onSuccess,
-    initialProposition = "",
-}: {
-    onSuccess?: () => void;
-    initialProposition?: string;
-}) {
-    const [customTurnTime, setCustomTurnTime] = useState(
-        ![60, 180, 600].includes(
-            defaultCreateDebateValues.turnTimeLimitSeconds,
-        ),
+function MobileSummary({ control }: { control: Control<CreateDebateInput> }) {
+    const selected = useWatch({ control, name: "side" });
+    const available =
+        selected === DebateSide.For ? DebateSide.Against : DebateSide.For;
+    return (
+        <p className="text-sm leading-5 text-muted-foreground lg:hidden">
+            La place « {sideLabels[available]} » sera ouverte. Le débat
+            commencera quand vous serez tous les deux prêts.
+        </p>
     );
-    const form = useForm<z.infer<typeof createDebateFormSchema>>({
+}
+
+const textFields = [
+    {
+        name: "proposition",
+        label: "Proposition",
+        placeholder: "L’idée que tu veux mettre en débat.",
+    },
+    {
+        name: "description",
+        label: "Contexte",
+        placeholder: "Explique en quelques phrases ce qui fait débat.",
+    },
+] as const;
+
+export function CreateDebateForm({ username }: { username: string }) {
+    const {
+        register,
+        control,
+        handleSubmit,
+        setValue,
+        setError,
+        clearErrors,
+        formState: { errors, isSubmitting },
+    } = useForm<CreateDebateInput>({
         resolver: zodResolver(createDebateFormSchema),
-        defaultValues: {
-            ...defaultCreateDebateValues,
-            proposition: initialProposition,
-        },
+        defaultValues: defaultCreateDebateValues,
         mode: "onBlur",
     });
 
+    useEffect(() => {
+        const intent = consumeCreationIntent();
+        if (intent?.proposition) setValue("proposition", intent.proposition);
+    }, [setValue]);
+
     const { executeAsync, isPending } = useAction(createDebate, {
-        onSuccess: () => {
-            onSuccess?.();
-        },
-        onError: ({ error }) => {
+        onError: ({ error }) =>
             applyServerErrors(
-                form.setError,
+                setError,
                 createDebateFormSchema.keyof().options,
                 error,
-            );
-        },
+            ),
     });
-    const pending = form.formState.isSubmitting || isPending;
-
-    function onSubmit(data: z.infer<typeof createDebateFormSchema>) {
-        form.clearErrors("root");
-        executeAsync(data);
+    const pending = isSubmitting || isPending;
+    async function publish(data: CreateDebateInput) {
+        clearErrors("root");
+        await executeAsync(data);
     }
 
     return (
-        <form
-            className="space-y-4"
-            onSubmit={form.handleSubmit(onSubmit)}
-            aria-busy={pending}
-        >
-            <FieldGroup className="space-y">
-                <Controller
-                    name="proposition"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor="proposition">
-                                Proposition
-                            </FieldLabel>
-                            <Input
-                                {...field}
-                                id="proposition"
-                                aria-invalid={fieldState.invalid}
-                                aria-describedby={
-                                    fieldState.invalid
-                                        ? "proposition-error"
-                                        : undefined
-                                }
-                                readOnly={pending}
-                                placeholder="ex. La France devrait interdire les voitures thermiques."
-                                autoComplete="off"
-                                required
-                            />
-                            {fieldState.invalid && (
-                                <FieldError
-                                    id="proposition-error"
-                                    errors={[fieldState.error]}
-                                />
-                            )}
-                        </Field>
-                    )}
-                />
-
-                <Controller
-                    name="description"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor="description">
-                                Description
-                            </FieldLabel>
-                            <Textarea
-                                {...field}
-                                id="description"
-                                aria-invalid={fieldState.invalid}
-                                aria-describedby={
-                                    fieldState.invalid
-                                        ? "description-error"
-                                        : undefined
-                                }
-                                readOnly={pending}
-                                placeholder="ex. Une description détaillée de la proposition."
-                                autoComplete="off"
-                                required
-                            />
-                            {fieldState.invalid && (
-                                <FieldError
-                                    id="description-error"
-                                    errors={[fieldState.error]}
-                                />
-                            )}
-                        </Field>
-                    )}
-                />
-                <Controller
-                    name="side"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor="side">Votre camp</FieldLabel>
-                            <Select
-                                name={field.name}
-                                value={field.value}
-                                onValueChange={(value) => {
-                                    if (value !== null) field.onChange(value);
-                                }}
-                                items={[
-                                    { value: DebateSide.For, label: "Pour" },
-                                    {
-                                        value: DebateSide.Against,
-                                        label: "Contre",
-                                    },
-                                ]}
-                                disabled={pending}
-                                required
-                            >
-                                <SelectTrigger
-                                    id="side"
-                                    ref={field.ref}
-                                    onBlur={field.onBlur}
-                                    className="w-full bg-card px-4 text-base data-[size=default]:h-12"
-                                    aria-invalid={fieldState.invalid}
-                                    aria-describedby={
-                                        fieldState.invalid
-                                            ? "side-error"
-                                            : undefined
-                                    }
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value={DebateSide.For}>
-                                        Pour
-                                    </SelectItem>
-                                    <SelectItem value={DebateSide.Against}>
-                                        Contre
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                            {fieldState.invalid && (
-                                <FieldError
-                                    id="side-error"
-                                    errors={[fieldState.error]}
-                                />
-                            )}
-                        </Field>
-                    )}
-                />
-                <Controller
-                    name="numberOfTurns"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor="numberOfTurns">
-                                Nombre de tours
-                            </FieldLabel>
-                            <Input
-                                {...field}
-                                id="numberOfTurns"
-                                type="number"
-                                min={1}
-                                max={10}
-                                step={1}
-                                value={
-                                    Number.isNaN(field.value) ? "" : field.value
-                                }
-                                onChange={(event) =>
-                                    field.onChange(event.target.valueAsNumber)
-                                }
-                                aria-invalid={fieldState.invalid}
-                                aria-describedby={
-                                    fieldState.invalid
-                                        ? "numberOfTurns-error"
-                                        : undefined
-                                }
-                                readOnly={pending}
-                                required
-                            />
-                            {fieldState.invalid && (
-                                <FieldError
-                                    id="numberOfTurns-error"
-                                    errors={[fieldState.error]}
-                                />
-                            )}
-                        </Field>
-                    )}
-                />
-                <Controller
-                    name="turnTimeLimitSeconds"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor="turnTimePreset">
-                                Temps par tour
-                            </FieldLabel>
-                            <Select
-                                value={
-                                    customTurnTime
-                                        ? "custom"
-                                        : String(field.value)
-                                }
-                                onValueChange={(value) => {
-                                    if (value === null) return;
-                                    const custom = value === "custom";
-                                    setCustomTurnTime(custom);
-                                    if (!custom) field.onChange(Number(value));
-                                }}
-                                items={[
-                                    { value: "60", label: "1 minute" },
-                                    { value: "180", label: "3 minutes" },
-                                    { value: "600", label: "10 minutes" },
-                                    { value: "custom", label: "Personnalisé" },
-                                ]}
-                                disabled={pending}
-                            >
-                                <SelectTrigger
-                                    id="turnTimePreset"
-                                    ref={customTurnTime ? undefined : field.ref}
-                                    onBlur={field.onBlur}
-                                    className="w-full bg-card px-4 text-base data-[size=default]:h-12"
-                                    aria-invalid={fieldState.invalid}
-                                    aria-describedby={
-                                        fieldState.invalid
-                                            ? "turnTimeLimitSeconds-error"
-                                            : undefined
-                                    }
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="60">1 minute</SelectItem>
-                                    <SelectItem value="180">
-                                        3 minutes
-                                    </SelectItem>
-                                    <SelectItem value="600">
-                                        10 minutes
-                                    </SelectItem>
-                                    <SelectItem value="custom">
-                                        Personnalisé
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                            {customTurnTime && (
-                                <>
-                                    <FieldLabel htmlFor="turnTimeLimitSeconds">
-                                        Durée personnalisée (secondes)
-                                    </FieldLabel>
-                                    <Input
-                                        {...field}
-                                        id="turnTimeLimitSeconds"
-                                        type="number"
-                                        min={60}
-                                        max={600}
-                                        step={1}
-                                        value={
-                                            Number.isNaN(field.value)
-                                                ? ""
-                                                : field.value
-                                        }
-                                        onChange={(event) =>
-                                            field.onChange(
-                                                event.target.valueAsNumber,
-                                            )
-                                        }
-                                        aria-invalid={fieldState.invalid}
-                                        aria-describedby={
-                                            fieldState.invalid
-                                                ? "turnTimeLimitSeconds-error"
-                                                : undefined
-                                        }
-                                        readOnly={pending}
-                                        required
-                                    />
-                                </>
-                            )}
-                            {fieldState.invalid && (
-                                <FieldError
-                                    id="turnTimeLimitSeconds-error"
-                                    errors={[fieldState.error]}
-                                />
-                            )}
-                        </Field>
-                    )}
-                />
-            </FieldGroup>
-
-            {form.formState.errors.root?.server && (
-                <FieldError errors={[form.formState.errors.root.server]} />
-            )}
-
-            <Button
-                type="submit"
-                size="lg"
-                disabled={pending}
-                className="h-12 w-full"
+        <div className="mx-auto grid max-w-[644px] items-start gap-[30px] lg:max-w-none lg:grid-cols-[minmax(0,644fr)_minmax(0,414fr)]">
+            <form
+                className="flex min-w-0 flex-col gap-5 bg-card md:rounded-[22px] md:border md:px-[37px] md:pt-[31px] md:pb-[35px] lg:gap-[25px]"
+                noValidate
+                onSubmit={handleSubmit(publish)}
+                aria-busy={pending}
             >
-                {pending ? (
-                    <>
-                        <LoaderCircle
-                            aria-hidden="true"
-                            className="animate-spin"
+                <h1 className="text-[29px] leading-[33px] font-bold tracking-[-0.039em] lg:text-[36px] lg:leading-[41px]">
+                    Lancer un débat
+                </h1>
+                {textFields.map(({ name, label, placeholder }) => (
+                    <Field
+                        key={name}
+                        data-invalid={!!errors[name]}
+                        className="gap-2"
+                    >
+                        <FieldLabel
+                            htmlFor={name}
+                            className="text-[15px] leading-[21px] font-semibold"
+                        >
+                            {label}
+                        </FieldLabel>
+                        <Textarea
+                            {...register(name)}
+                            id={name}
+                            placeholder={placeholder}
+                            rows={name === "proposition" ? 1 : 2}
+                            readOnly={pending}
+                            required
+                            maxLength={
+                                createDebateFormSchema.shape[name].maxLength ??
+                                undefined
+                            }
+                            aria-invalid={!!errors[name]}
+                            aria-describedby={
+                                errors[name] ? `${name}-error` : undefined
+                            }
+                            className={cn(
+                                "resize-y supports-[field-sizing:content]:resize-none rounded-xl px-4 py-[11px] text-[15px] leading-[21px] shadow-none md:text-base md:leading-[23px]",
+                                name === "proposition"
+                                    ? "min-h-[66px] md:min-h-[47px]"
+                                    : "min-h-[108px] md:min-h-[70px]",
+                            )}
                         />
-                        Création du débat…
-                    </>
-                ) : (
-                    <>
-                        Lancer le débat
-                        <ArrowRight aria-hidden="true" />
-                    </>
+                        {errors[name] && (
+                            <FieldError
+                                id={`${name}-error`}
+                                errors={[errors[name]]}
+                            />
+                        )}
+                    </Field>
+                ))}
+                <DebateSideField control={control} disabled={pending} />
+                <DebateFormatFields control={control} disabled={pending} />
+                <MobileSummary control={control} />
+                {errors.root?.server && (
+                    <FieldError errors={[errors.root.server]} />
                 )}
-            </Button>
-        </form>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-muted pt-5 lg:pt-[25px]">
+                    <Link
+                        href="/agora"
+                        prefetch={false}
+                        aria-disabled={pending}
+                        onClick={(event) => {
+                            if (pending) event.preventDefault();
+                        }}
+                        className="inline-flex min-h-[42px] items-center text-[15px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                        Annuler
+                    </Link>
+                    <Button
+                        type="submit"
+                        disabled={pending}
+                        className="h-[42px] min-w-[172px] rounded-xl px-3 text-sm leading-[21px] font-semibold lg:h-[46px] lg:min-w-[195px] lg:px-[18px] lg:text-[15px]"
+                    >
+                        {pending ? "Publication…" : "Publier la proposition"}
+                    </Button>
+                </div>
+            </form>
+            <DebatePreview control={control} username={username} />
+        </div>
     );
 }

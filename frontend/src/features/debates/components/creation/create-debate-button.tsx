@@ -1,5 +1,10 @@
+"use client";
+
 import { Plus } from "lucide-react";
-import { CreateDebateDialog } from "./create-debate-dialog";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { readCreationIntent } from "./debate-creation-intent";
 import { CreateDebateLink } from "./debate-login-link";
 
 const actionClass =
@@ -10,6 +15,12 @@ export function CreateDebateButton({
 }: {
     authenticated: boolean;
 }) {
+    const router = useRouter();
+    useEffect(() => {
+        // Keep the suggested topic in this tab until the editor is mounted.
+        if (authenticated && readCreationIntent())
+            router.replace("/debates/new");
+    }, [authenticated, router]);
     const label = (
         <>
             <Plus aria-hidden="true" size={17} />
@@ -18,13 +29,9 @@ export function CreateDebateButton({
         </>
     );
     return authenticated ? (
-        <CreateDebateDialog
-            trigger={
-                <button type="button" className={actionClass}>
-                    {label}
-                </button>
-            }
-        />
+        <Link href="/debates/new" prefetch={false} className={actionClass}>
+            {label}
+        </Link>
     ) : (
         <CreateDebateLink className={actionClass}>{label}</CreateDebateLink>
     );

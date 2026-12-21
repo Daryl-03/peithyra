@@ -15,7 +15,7 @@ export const actionClient = createSafeActionClient({
         if (apiError.status < 500) {
             switch (apiError.code) {
                 case "DEBATE_ALREADY_ONGOING":
-                    return "You already have an ongoing debate. Please finish it before starting a new one.";
+                    return "Tu participes déjà à un débat. Termine-le avant d’en lancer un autre.";
                 case "PROFILE_CONFLICT":
                     return "Ce pseudo ou ce compte est d\u00e9j\u00e0 enregistr\u00e9. Essayez un autre pseudo ou revenez aux d\u00e9bats.";
             }

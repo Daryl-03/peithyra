@@ -9,12 +9,12 @@ import {
 } from "@/features/debates/components/creation/debate-creation-intent";
 import { Header } from "./header";
 
-vi.mock("@/features/debates/actions/create-debate", () => ({
-    createDebate: vi.fn(),
-}));
+const replace = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
 afterEach(() => {
     cleanup();
+    replace.mockClear();
     vi.restoreAllMocks();
     clearCreationIntent();
 });
@@ -27,11 +27,14 @@ function CreationHeader({ authenticated }: { authenticated: boolean }) {
     );
 }
 
-test("la création membre est déclenchée par un bouton natif", () => {
+test("un membre dispose d’un lien vers la page de création", () => {
     render(<CreationHeader authenticated />);
     expect(
-        screen.getByText("Lancer un débat").closest("button"),
-    ).toBeInstanceOf(HTMLButtonElement);
+        screen
+            .getByRole("link", { name: /^Lancer un débat/ })
+            .getAttribute("href"),
+    ).toBe("/debates/new");
+    expect(replace).not.toHaveBeenCalled();
 });
 
 test("l’en-tête compact ne consomme pas la demande de création", () => {
@@ -51,31 +54,25 @@ function clickLink(name: string | RegExp, ctrlKey = false) {
     fireEvent.click(link, { ctrlKey });
 }
 
-test("un visiteur qui demande à créer retrouve le formulaire vide une seule fois après connexion", async () => {
+test("un visiteur retrouve la création après connexion dans le même onglet", () => {
     const guest = render(<CreationHeader authenticated={false} />);
     clickLink(/^Lancer un débat/);
-    expect(screen.queryByRole("dialog")).toBeNull();
     guest.unmount();
+    render(<CreationHeader authenticated />);
+    expect(replace).toHaveBeenCalledWith("/debates/new");
+    expect(consumeCreationIntent()).toEqual({ proposition: "" });
+});
 
-    const member = render(
+test("l’en-tête conserve la suggestion pour le formulaire sans l’inscrire dans l’URL", () => {
+    const proposition = "Les transports publics devraient être gratuits.";
+    saveCreationIntent({ proposition });
+    render(
         <StrictMode>
             <CreationHeader authenticated />
         </StrictMode>,
     );
-    const field = await screen.findByLabelText<HTMLInputElement>("Proposition");
-    expect(field.value).toBe("");
-    member.unmount();
-    render(<CreationHeader authenticated />);
-    expect(screen.queryByRole("dialog")).toBeNull();
-});
-
-test("seule la première ouverture reprend la proposition suggérée", async () => {
-    const proposition = "Les transports publics devraient être gratuits.";
-    saveCreationIntent({ proposition });
-    render(<CreationHeader authenticated />);
-    expect(
-        (await screen.findByLabelText<HTMLInputElement>("Proposition")).value,
-    ).toBe(proposition);
+    expect(replace).toHaveBeenCalledWith("/debates/new");
+    expect(consumeCreationIntent()).toEqual({ proposition });
     expect(consumeCreationIntent()).toBeNull();
 });
 

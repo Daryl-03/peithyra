@@ -25,23 +25,33 @@ export function clearCreationIntent() {
     }
 }
 
-export function consumeCreationIntent(): { proposition: string } | null {
+export function readCreationIntent(): { proposition: string } | null {
     try {
         const raw = sessionStorage.getItem(key);
         if (raw === null) return null;
-        // Remove before reading so an invalid entry is never replayed.
-        sessionStorage.removeItem(key);
+
         const intent = JSON.parse(raw);
         if (
             typeof intent?.createdAt !== "number" ||
             typeof intent.proposition !== "string"
         ) {
+            clearCreationIntent();
             return null;
         }
         const age = Date.now() - intent.createdAt;
-        if (age < 0 || age >= lifetimeMs) return null;
+        if (age < 0 || age >= lifetimeMs) {
+            clearCreationIntent();
+            return null;
+        }
         return { proposition: intent.proposition };
     } catch {
+        clearCreationIntent();
         return null;
     }
+}
+
+export function consumeCreationIntent() {
+    const intent = readCreationIntent();
+    if (intent) clearCreationIntent();
+    return intent;
 }
