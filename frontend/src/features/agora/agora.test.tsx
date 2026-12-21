@@ -13,7 +13,7 @@ import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { loadDebatesPage } from "./actions/load-debates-page";
 import { Agora } from "./components/agora";
 import { AgoraError } from "./components/agora-error";
-import { AgoraHeader } from "./components/agora-header";
+
 import type { AgoraData } from "./model/agora-data";
 
 vi.mock("@kinde-oss/kinde-auth-nextjs/components", () => ({
@@ -57,12 +57,6 @@ test("Chargement de l’Agora — le retour à l’accueil reste accessible et l
             .getByRole("region", { name: "Débat en cours de chargement" })
             .getAttribute("aria-busy"),
     ).toBe("true");
-});
-
-test("Création membre — le déclencheur du dialogue est un bouton natif", () => {
-    render(<AgoraHeader authenticated />);
-    const trigger = screen.getByText("Lancer un débat").closest("button");
-    expect(trigger).toBeInstanceOf(HTMLButtonElement);
 });
 
 const first: DebateSummary = {

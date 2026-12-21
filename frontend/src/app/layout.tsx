@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Header } from "@/components/layout/header";
-import { SiteChrome } from "@/components/layout/site-chrome";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
@@ -16,22 +14,7 @@ export default function RootLayout({
     return (
         <html lang="fr" className="h-full antialiased">
             <body className="min-h-screen flex flex-col flex-1 items-center w-full justify-center">
-                <SiteChrome
-                    legacyHeader={<Header />}
-                    legacyFooter={
-                        <footer className="w-full bg-card">
-                            <div className="flex items-center justify-between p-8 border-t border-t-primary/10 py-4">
-                                <p className="text-muted-foreground text-sm">
-                                    Peithyra &copy; {new Date().getFullYear()} -
-                                    Tous droits réservés
-                                </p>
-                            </div>
-                        </footer>
-                    }
-                >
-                    {children}
-                </SiteChrome>
-
+                {children}
                 <Toaster position="top-right" />
             </body>
         </html>

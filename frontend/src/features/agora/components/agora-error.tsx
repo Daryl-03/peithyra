@@ -2,13 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { startTransition } from "react";
-import { AgoraHeader } from "./agora-header";
+import { Header } from "@/components/layout/header";
+import { CreateDebateButton } from "@/features/debates/components/creation/create-debate-button";
 
 export function AgoraError({ authenticated }: { authenticated: boolean }) {
     const router = useRouter();
     return (
         <>
-            <AgoraHeader authenticated={authenticated} />
+            <Header authenticated={authenticated}>
+                <CreateDebateButton authenticated={authenticated} />
+            </Header>
             <main className="mx-auto flex w-full max-w-[1248px] flex-1 flex-col px-0 md:px-6 lg:mt-[22px] lg:px-8">
                 <section
                     data-ui="stage"

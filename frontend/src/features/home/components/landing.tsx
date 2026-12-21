@@ -2,12 +2,9 @@ import { Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { MobileMenu } from "@/components/layout/mobile-menu";
+import { Header } from "@/components/layout/header";
 import { Scene } from "@/components/scene";
-import {
-    CreateDebateLink,
-    SignInLink,
-} from "@/features/debates/components/creation/debate-login-link";
+import { CreateDebateLink } from "@/features/debates/components/creation/debate-login-link";
 import { FeaturedDebate } from "./featured-debate";
 import "./landing.css";
 
@@ -51,25 +48,17 @@ function AgoraLink() {
 export function Landing() {
     return (
         <div className="landing">
-            <header className="wrap">
-                <Link href="/" className="logo" aria-label="Peithyra, accueil">
-                    <Image
-                        src="/peithyra/peithyra-logo.svg"
-                        alt="Peithyra"
-                        width={367}
-                        height={82}
-                    />
-                </Link>
-                <nav aria-label="Navigation principale">
-                    <SignInLink className="btn outlined signin">
-                        Se connecter
-                    </SignInLink>
-                    <MobileMenu account={<SignInLink>Se connecter</SignInLink>}>
+            <Header
+                variant="landing"
+                authenticated={false}
+                menu={
+                    <>
                         <Link href="/agora">L’Agora</Link>
                         <CreateDebateLink>Lancer un débat</CreateDebateLink>
-                    </MobileMenu>
-                </nav>
-            </header>
+                    </>
+                }
+            />
+
             <main>
                 <section className="meeting wrap">
                     <div className="lead">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/features/identity/server/current-profile";
-import { OnboardingForm } from "../../features/onboarding/components/onboarding-form";
+import { OnboardingForm } from "@/features/onboarding/components/onboarding-form";
 
 export const metadata: Metadata = { title: "Votre profil | Peithyra" };
 export const dynamic = "force-dynamic";

@@ -2,6 +2,9 @@
 
 import { ChevronDown, List, X } from "lucide-react";
 import { useState } from "react";
+import { Header } from "@/components/layout/header";
+import { DialogClose } from "@/components/ui/dialog";
+import { CreateDebateButton } from "@/features/debates/components/creation/create-debate-button";
 import { DebateViewer } from "@/features/debates/components/viewer/debate-viewer";
 import {
     type DebateOpinion,
@@ -11,7 +14,6 @@ import { cn } from "@/lib/utils";
 import { useDebateList } from "../hooks/use-debate-list";
 import { useMobileDebateList } from "../hooks/use-mobile-debate-list";
 import type { AgoraData } from "../model/agora-data";
-import { AgoraHeader } from "./agora-header";
 import { DebateViewerSkeleton } from "./agora-skeleton";
 import { DebateList } from "./debate-list";
 
@@ -62,7 +64,16 @@ export function Agora({
 
     return (
         <>
-            <AgoraHeader authenticated={authenticated} onSearch={openSearch} />
+            <Header
+                authenticated={authenticated}
+                menu={
+                    <DialogClose onClick={openSearch}>
+                        Rechercher dans les débats
+                    </DialogClose>
+                }
+            >
+                <CreateDebateButton authenticated={authenticated} />
+            </Header>
             <main className="mx-auto flex w-full max-w-[1248px] flex-1 flex-col px-0 md:px-6 lg:mt-[22px] lg:px-8">
                 <button
                     ref={triggerRef}
