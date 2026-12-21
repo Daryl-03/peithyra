@@ -1,5 +1,5 @@
+import type { DebateSide } from "@/features/debates/model/debate-side";
 import type {
-    DebateSide,
     DebateStatus,
     DebateSummary,
 } from "@/features/debates/model/debate-summary";

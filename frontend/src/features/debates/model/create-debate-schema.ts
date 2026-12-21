@@ -21,7 +21,7 @@ export const createDebateFormSchema = z.object({
     turnTimeLimitSeconds: z
         .number()
         .int()
-        .min(60, "Le temps par tour doit être au moins 30 secondes.")
+        .min(60, "Le temps par tour doit être au moins 60 secondes.")
         .max(600, "Le temps par tour doit être au maximum 600 secondes."),
 });
 
@@ -32,3 +32,5 @@ export const defaultCreateDebateValues = {
     numberOfTurns: 3,
     turnTimeLimitSeconds: 180,
 };
+
+export type CreateDebateInput = z.infer<typeof createDebateFormSchema>;

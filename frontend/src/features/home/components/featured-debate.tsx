@@ -1,8 +1,8 @@
 import { Eye, Plus } from "lucide-react";
 import Link from "next/link";
 import { Scene } from "@/components/scene";
-import { CreateDebateLink } from "@/features/agora/components/agora-login-link";
 import { getDebatesPage } from "@/features/debates/api/api";
+import { CreateDebateLink } from "@/features/debates/components/creation/debate-login-link";
 import { hasFreeSeat, selectDebate } from "@/features/debates/model/feed";
 
 const SUGGESTED_TOPIC = "Les musées devraient être gratuits.";

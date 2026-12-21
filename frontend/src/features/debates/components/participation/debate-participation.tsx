@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import type { DebateSide } from "@/features/debates/model/debate-side";
 import type { DebateStatus } from "@/features/debates/model/debate-summary";
-import { joinDebate } from "../actions/join-debate";
-import { leaveDebate } from "../actions/leave-debate";
+import { joinDebate } from "../../actions/join-debate";
+import { leaveDebate } from "../../actions/leave-debate";
 
 type DebateParticipationProps = {
     debateId: string;
-    availableSide: "FOR" | "AGAINST" | null;
+    availableSide: DebateSide | null;
     status: DebateStatus;
     isParticipant: boolean;
     authenticated: boolean | null;

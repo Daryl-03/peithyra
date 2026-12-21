@@ -8,8 +8,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { consumeCreationIntent } from "../debate-creation-intent";
 import { CreateDebateForm } from "./create-debate-form";
+import { consumeCreationIntent } from "./debate-creation-intent";
 
 export function CreateDebateDialog({ trigger }: { trigger: ReactElement }) {
     const [open, setOpen] = useState(false);

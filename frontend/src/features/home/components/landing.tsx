@@ -7,7 +7,7 @@ import { Scene } from "@/components/scene";
 import {
     CreateDebateLink,
     SignInLink,
-} from "@/features/agora/components/agora-login-link";
+} from "@/features/debates/components/creation/debate-login-link";
 import { FeaturedDebate } from "./featured-debate";
 import "./landing.css";
 

@@ -2,7 +2,7 @@ import { unstable_rethrow } from "next/dist/client/components/unstable-rethrow.s
 import { redirect } from "next/navigation";
 import { setReadyAction } from "@/features/debates/actions/set-ready";
 import { getDebateById } from "@/features/debates/api/api";
-import { DebateReadyPanel } from "@/features/debates/components/debate-ready-panel";
+import { DebateReadyPanel } from "@/features/debates/components/participation/debate-ready-panel";
 import type { DebateDetails } from "@/features/debates/model/debate-details";
 import { getCurrentProfile } from "@/features/identity/server/current-profile";
 

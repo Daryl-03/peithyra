@@ -10,8 +10,11 @@ import {
     DialogContent,
     DialogTitle,
 } from "@/components/ui/dialog";
+import {
+    type DebateSide,
+    sideLabels,
+} from "@/features/debates/model/debate-side";
 import type {
-    DebateSide,
     DebateStatus,
     DebateSummary,
 } from "@/features/debates/model/debate-summary";
@@ -25,11 +28,6 @@ import {
 } from "../model/opinions";
 import styles from "./debate-dialog.module.css";
 import { OpinionChoices, OpinionDialog } from "./opinion-dialog";
-
-const CAMP_LABEL: Record<DebateSide, string> = {
-    FOR: "Pour",
-    AGAINST: "Contre",
-};
 
 const CAMP_DOT: Record<DebateSide, string> = {
     FOR: "h-2 w-2 rounded-full bg-camp-for-strong",
@@ -163,7 +161,7 @@ export function DebateViewer({
                             (free === "FOR" ? "Place libre" : "Participant")}
                     </p>
                     <p className="mt-1 text-[14px] font-semibold leading-5 text-camp-for-foreground lg:text-[16px] lg:leading-5.5">
-                        {CAMP_LABEL.FOR}
+                        {sideLabels.FOR}
                     </p>
                 </div>
                 <Image
@@ -191,7 +189,7 @@ export function DebateViewer({
                                 : "Participant")}
                     </p>
                     <p className="mt-1 text-[14px] font-semibold leading-5 text-camp-against-foreground lg:text-[16px] lg:leading-5.5">
-                        {CAMP_LABEL.AGAINST}
+                        {sideLabels.AGAINST}
                     </p>
                 </div>
             </div>
@@ -252,7 +250,7 @@ export function DebateViewer({
                                     Tu vois les choses autrement ?
                                 </h2>
                                 <p className="mt-2 text-[15px] leading-5.5 text-muted-foreground">
-                                    {`Prends la position « ${CAMP_LABEL[free]} » pour débattre avec ${occupant.username}.`}
+                                    {`Prends la position « ${sideLabels[free]} » pour débattre avec ${occupant.username}.`}
                                 </p>
                                 <Link
                                     href={`/debates/${debate.id}`}
@@ -427,7 +425,7 @@ export function DebateViewer({
                                     />
                                     {participant.username}
                                     <span className="text-muted-foreground">
-                                        — {CAMP_LABEL[participant.side]}
+                                        — {sideLabels[participant.side]}
                                     </span>
                                 </li>
                             ))}
@@ -438,7 +436,7 @@ export function DebateViewer({
                                         className={CAMP_DOT[free]}
                                     />
                                     Place libre
-                                    <span>— {CAMP_LABEL[free]}</span>
+                                    <span>— {sideLabels[free]}</span>
                                 </li>
                             ) : null}
                         </ul>

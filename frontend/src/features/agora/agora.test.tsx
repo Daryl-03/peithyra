@@ -25,7 +25,7 @@ vi.mock("next/navigation", () => ({
     useRouter: () => ({ refresh, push: navigate, replace: navigate }),
 }));
 vi.mock("./actions/load-debates-page", () => ({ loadDebatesPage: vi.fn() }));
-vi.mock("@/features/agora/components/create-debate-form", () => ({
+vi.mock("@/features/debates/components/creation/create-debate-form", () => ({
     CreateDebateForm: () => null,
 }));
 afterEach(() => {

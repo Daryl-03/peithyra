@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import type { SetReadyActionResult } from "../actions/set-ready";
-import { useDebateEvents } from "../hooks/use-debate-events";
-import type { ParticipantDetails } from "../model/debate-details";
+import type { SetReadyActionResult } from "../../actions/set-ready";
+import { useDebateEvents } from "../../hooks/use-debate-events";
+import type { ParticipantDetails } from "../../model/debate-details";
 
 type DebateReadyPanelProps = {
     participants: ParticipantDetails[];

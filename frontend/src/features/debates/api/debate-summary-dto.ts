@@ -1,3 +1,4 @@
+import type { DebateSide } from "@/features/debates/model/debate-side";
 import type { DebateStatus } from "../model/debate-summary";
 
 export type DebateSummaryDTO = {
@@ -12,7 +13,7 @@ export type DebateSummaryDTO = {
 export type ParticipantSummaryDTO = {
     id: string;
     username: string;
-    side: "FOR" | "AGAINST";
+    side: DebateSide;
 };
 
 export type DebatePageDTO = {

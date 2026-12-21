@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { consumeCreationIntent } from "@/features/agora/debate-creation-intent";
 import { getDebatesPage } from "@/features/debates/api/api";
+import { consumeCreationIntent } from "@/features/debates/components/creation/debate-creation-intent";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { FeaturedDebate } from "./featured-debate";
 

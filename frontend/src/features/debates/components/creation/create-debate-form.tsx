@@ -23,12 +23,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
-import { createDebate } from "../actions/create-debate";
+import { createDebate } from "../../actions/create-debate";
 import {
     createDebateFormSchema,
     defaultCreateDebateValues,
-} from "../models/create-debate-schema";
-import { DebateSide } from "../models/debate-side";
+} from "../../model/create-debate-schema";
+import { DebateSide } from "../../model/debate-side";
 
 export function CreateDebateForm({
     onSuccess,

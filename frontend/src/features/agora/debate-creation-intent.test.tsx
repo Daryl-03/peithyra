@@ -1,14 +1,16 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { AgoraHeader } from "./components/agora-header";
 import {
     clearCreationIntent,
     consumeCreationIntent,
     saveCreationIntent,
-} from "./debate-creation-intent";
+} from "@/features/debates/components/creation/debate-creation-intent";
+import { AgoraHeader } from "./components/agora-header";
 
-vi.mock("./actions/create-debate", () => ({ createDebate: vi.fn() }));
+vi.mock("@/features/debates/actions/create-debate", () => ({
+    createDebate: vi.fn(),
+}));
 
 afterEach(() => {
     cleanup();

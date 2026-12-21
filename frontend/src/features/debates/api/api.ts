@@ -1,8 +1,10 @@
+import type { DebateSide } from "@/features/debates/model/debate-side";
 import "server-only";
 
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch, getPublicJson } from "@/lib/apis/backend-fetch";
+import type { CreateDebateInput } from "../model/create-debate-schema";
 import type { DebateDetails } from "../model/debate-details";
 
 import type { DebateDetailsDTO } from "./debate-details-dto";
@@ -43,7 +45,7 @@ export async function getDebateById(debateId: string) {
 
 export async function joinDebate(
     debateId: string,
-    side: "FOR" | "AGAINST",
+    side: DebateSide,
 ): Promise<void> {
     const response = await backendFetch(`/api/debates/${debateId}/join`, {
         method: "POST",
@@ -64,5 +66,24 @@ export async function setReadyStatus(
         body: JSON.stringify({ ready }),
     });
 
+    if (!response.ok) throw await ApiError.fromResponse(response);
+}
+
+export async function createDebate(
+    input: CreateDebateInput,
+): Promise<{ id: string }> {
+    const response = await backendFetch("/api/debates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+    });
+    if (!response.ok) throw await ApiError.fromResponse(response);
+    return response.json();
+}
+
+export async function leaveDebate(debateId: string): Promise<void> {
+    const response = await backendFetch(`/api/debates/${debateId}/leave`, {
+        method: "POST",
+    });
     if (!response.ok) throw await ApiError.fromResponse(response);
 }

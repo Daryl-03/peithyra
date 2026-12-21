@@ -2,10 +2,10 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { DebateSide } from "@/features/agora/models/debate-side";
 import { getDebateById } from "@/features/debates/api/api";
-import { DebateParticipation } from "@/features/debates/components/debate-participation";
+import { DebateParticipation } from "@/features/debates/components/participation/debate-participation";
 import type { DebateDetails } from "@/features/debates/model/debate-details";
+import { DebateSide } from "@/features/debates/model/debate-side";
 import { getCurrentProfile } from "@/features/identity/server/current-profile";
 
 export default async function DebatePage({

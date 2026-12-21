@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { backendFetch } from "@/lib/apis/backend-fetch";
-import { DebateSide } from "../models/debate-side";
+import { DebateSide } from "../model/debate-side";
 import { createDebate } from "./create-debate";
 
 vi.mock("@/lib/apis/backend-fetch", () => ({ backendFetch: vi.fn() }));

@@ -3,6 +3,10 @@
 import { Search, X } from "lucide-react";
 import { type Ref, useRef } from "react";
 import { AvailableDebate } from "@/features/debates/components/available-debate";
+import {
+    type DebateSide,
+    sideLabels,
+} from "@/features/debates/model/debate-side";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { type DebateTab, freeSide } from "@/features/debates/model/feed";
 import { cn } from "@/lib/utils";
@@ -13,17 +17,12 @@ const TABS: { id: DebateTab; label: string }[] = [
     { id: "done", label: "Terminés" },
 ];
 
-const CAMP_MARK: Record<string, string> = {
+const CAMP_MARK: Record<DebateSide, string> = {
     FOR: "h-2 w-2 rounded-full bg-camp-for-strong",
     AGAINST: "h-2.5 w-2.5 rounded-[3px] bg-camp-against-strong",
 };
 
-const CAMP_LABEL: Record<string, string> = {
-    FOR: "Pour",
-    AGAINST: "Contre",
-};
-
-const SIDE_ORDER: Record<string, number> = { FOR: 0, AGAINST: 1 };
+const SIDE_ORDER: Record<DebateSide, number> = { FOR: 0, AGAINST: 1 };
 
 function DebateRow({
     debate,
@@ -81,7 +80,7 @@ function DebateRow({
                             className={cn("flex-none", CAMP_MARK[entry.side])}
                         />
                         <span className="sr-only">
-                            {CAMP_LABEL[entry.side]}
+                            {sideLabels[entry.side]}
                         </span>
                         <span className="[overflow-wrap:anywhere]">
                             {entry.username}
