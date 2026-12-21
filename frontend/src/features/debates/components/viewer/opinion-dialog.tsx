@@ -13,7 +13,7 @@ import {
     type DebateOpinion,
     OPINION_CHOICES,
     type OpinionChoice,
-} from "../model/opinions";
+} from "../../model/opinions";
 import styles from "./debate-dialog.module.css";
 
 const MARK: Record<OpinionChoice, string | null> = {

@@ -1,6 +1,7 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import type { Metadata } from "next";
-import { Agora, AgoraError } from "@/features/agora/components/agora";
+import { Agora } from "@/features/agora/components/agora";
+import { AgoraError } from "@/features/agora/components/agora-error";
 import { loadAgora } from "@/features/agora/server/load-agora";
 import { requireOnboardedUser } from "@/features/identity/server/current-profile";
 

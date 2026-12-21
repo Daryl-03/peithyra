@@ -11,7 +11,8 @@ import AgoraLoading from "@/app/agora/loading";
 import type { DebateDetails } from "@/features/debates/model/debate-details";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 import { loadDebatesPage } from "./actions/load-debates-page";
-import { Agora, AgoraError } from "./components/agora";
+import { Agora } from "./components/agora";
+import { AgoraError } from "./components/agora-error";
 import { AgoraHeader } from "./components/agora-header";
 import type { AgoraData } from "./model/agora-data";
 
@@ -238,9 +239,9 @@ test("un échec temporaire laisse le résumé et permet de relire ce seul débat
     await screen.findByText("Débat terminé");
     expect(fetchDetail).toHaveBeenCalledTimes(2);
     expect(screen.queryByText("Réessayer")).toBeNull();
-    expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
-        "Terminés",
-    );
+    expect(
+        await screen.findByRole("tab", { name: "Terminés", selected: true }),
+    ).toBeTruthy();
     expect(refresh).not.toHaveBeenCalled();
 });
 

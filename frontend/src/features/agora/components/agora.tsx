@@ -1,45 +1,19 @@
 "use client";
 
 import { ChevronDown, List, X } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useRef, useState } from "react";
-import { DebateViewer } from "@/features/debates/components/debate-viewer";
+import { useState } from "react";
+import { DebateViewer } from "@/features/debates/components/viewer/debate-viewer";
 import {
     type DebateOpinion,
     EMPTY_OPINION,
 } from "@/features/debates/model/opinions";
 import { cn } from "@/lib/utils";
 import { useDebateList } from "../hooks/use-debate-list";
+import { useMobileDebateList } from "../hooks/use-mobile-debate-list";
 import type { AgoraData } from "../model/agora-data";
 import { AgoraHeader } from "./agora-header";
 import { DebateViewerSkeleton } from "./agora-skeleton";
 import { DebateList } from "./debate-list";
-
-export function AgoraError({ authenticated }: { authenticated: boolean }) {
-    const router = useRouter();
-    return (
-        <>
-            <AgoraHeader authenticated={authenticated} />
-            <main className="mx-auto flex w-full max-w-[1248px] flex-1 flex-col px-0 md:px-6 lg:mt-[22px] lg:px-8">
-                <section
-                    data-ui="stage"
-                    className="flex flex-1 flex-col items-center justify-center gap-4 rounded-none border-0 bg-card px-[18px] py-20 md:rounded-[24px] md:border md:border-muted md:px-6 lg:px-9"
-                >
-                    <p className="text-center text-[15px] leading-[21px] text-muted-foreground">
-                        Impossible de charger les débats.
-                    </p>
-                    <button
-                        type="button"
-                        onClick={() => startTransition(() => router.refresh())}
-                        className="min-h-[44px] rounded-[10px] bg-primary px-5 text-[15px] font-semibold leading-[20px] text-primary-foreground hover:bg-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                        Réessayer
-                    </button>
-                </section>
-            </main>
-        </>
-    );
-}
 
 export function Agora({
     initialData,
@@ -50,65 +24,21 @@ export function Agora({
 }) {
     const { selected, selection, list, hasLiveOrPreparing } =
         useDebateList(initialData);
-    const searchOpen = list.query !== null;
-    const [listOpen, setListOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [opinions, setOpinions] = useState<Record<string, DebateOpinion>>({});
-    const focusSearchOnOpen = useRef(false);
-
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    const sheetCloseRef = useRef<HTMLButtonElement>(null);
-    const sheetWasOpenRef = useRef(false);
-    const searchRef = useRef<HTMLInputElement>(null);
-
-    // Suggest open seats on mobile only when there is no pair to watch.
-    const autoOpenedRef = useRef(false);
-    useEffect(() => {
-        if (autoOpenedRef.current) return;
-        autoOpenedRef.current = true;
-        if (
-            window.innerWidth < 1024 &&
-            !hasLiveOrPreparing &&
-            selected?.status === "WAITING_FOR_OPPONENT"
-        ) {
-            setListOpen(true);
-        }
-    }, [hasLiveOrPreparing, selected]);
-
-    // Return focus to the button that opened the list on mobile.
-    useEffect(() => {
-        if (listOpen && !sheetWasOpenRef.current) {
-            if (focusSearchOnOpen.current) {
-                requestAnimationFrame(() => {
-                    searchRef.current?.focus();
-                });
-            } else {
-                sheetCloseRef.current?.focus();
-            }
-            focusSearchOnOpen.current = false;
-        }
-        if (!listOpen && sheetWasOpenRef.current) {
-            triggerRef.current?.focus();
-        }
-        sheetWasOpenRef.current = listOpen;
-    }, [listOpen]);
-
-    useEffect(() => {
-        if (!listOpen) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "Escape") return;
-            if (searchOpen) return;
-            setListOpen(false);
-        };
-        document.addEventListener("keydown", onKeyDown);
-        return () => document.removeEventListener("keydown", onKeyDown);
-    }, [listOpen, searchOpen]);
-
-    const openSearch = () => {
-        focusSearchOnOpen.current = true;
-        list.onQueryChange(list.query ?? "");
-        setListOpen(true);
-    };
+    const {
+        listOpen,
+        setListOpen,
+        openSearch,
+        triggerRef,
+        sheetCloseRef,
+        searchRef,
+    } = useMobileDebateList({
+        suggestSeats:
+            !hasLiveOrPreparing && selected?.status === "WAITING_FOR_OPPONENT",
+        query: list.query,
+        onQueryChange: list.onQueryChange,
+    });
 
     const handleSelect = (id: string) => {
         selection.select(id);
