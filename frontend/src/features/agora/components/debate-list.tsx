@@ -82,9 +82,7 @@ function DebateRow({
                         <span className="sr-only">
                             {sideLabels[entry.side]}
                         </span>
-                        <span className="wrap-anywhere">
-                            {entry.username}
-                        </span>
+                        <span className="wrap-anywhere">{entry.username}</span>
                     </span>
                 ))}
             </span>

@@ -60,7 +60,7 @@ test("l’ordre des camps est stable et la durée vient du débat", () => {
     ).toBe(`/debates/${debate.id}`);
 });
 
-test("confirmer, recevoir une nouvelle disponibilité et revenir sur son choix", async () => {
+test("confirmer, recevoir une mise à jour et changer d’avis sans recharger la salle", async () => {
     ready.mockResolvedValue({ data: { success: true } });
     render(<DebateReadyPanel debate={debate} viewerId="bob" />);
     click("Je suis prêt");
@@ -82,7 +82,7 @@ test("confirmer, recevoir une nouvelle disponibilité et revenir sur son choix",
         debateId: debate.id,
         ready: false,
     });
-    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(refresh).not.toHaveBeenCalled();
 });
 
 test("un refus conserve l’état précédent et autorise une nouvelle tentative", async () => {

@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -52,7 +51,6 @@ export function DebateReadyPanel({
     debate: DebateDetails;
     viewerId: string;
 }) {
-    const router = useRouter();
     const [participants, setParticipants] = useState(debate.participants);
     useEffect(() => {
         setParticipants(debate.participants);
@@ -81,10 +79,7 @@ export function DebateReadyPanel({
     useDebateEvents(debate.id, updateReady);
     const { execute, isPending, result } = useAction(setReadyAction, {
         onSuccess: ({ input, data }) => {
-            if (data?.success) {
-                updateReady(viewerId, input.ready);
-                router.refresh();
-            }
+            if (data?.success) updateReady(viewerId, input.ready);
         },
     });
 
