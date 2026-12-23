@@ -8,7 +8,7 @@ export function DebatesLink({ className }: { className?: string }) {
             href="/agora"
             prefetch={false}
             className={cn(
-                "inline-flex min-h-[46px] items-center gap-2 rounded-md text-[15px] leading-[21px] font-semibold hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring lg:mb-3 lg:min-h-10",
+                "inline-flex min-h-11.5 items-center gap-2 rounded-md text-[15px] leading-5.25 font-semibold hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring lg:mb-3 lg:min-h-10",
                 className,
             )}
         >

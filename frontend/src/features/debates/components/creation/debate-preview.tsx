@@ -27,7 +27,7 @@ export function DebatePreview({
     return (
         <aside
             aria-label="Aperçu de la proposition"
-            className="hidden min-w-0 flex-col items-center gap-[26px] rounded-[22px] border bg-card px-8 py-[38px] text-center lg:flex"
+            className="hidden min-w-0 flex-col items-center gap-6.5 rounded-[22px] border bg-card px-8 py-9.5 text-center lg:flex"
         >
             <Image
                 unoptimized
@@ -35,23 +35,23 @@ export function DebatePreview({
                 src="/peithyra/replique.webp"
                 width={246}
                 height={138}
-                className="h-[138px] w-[246px] object-contain"
+                className="h-34.5 w-61.5 object-contain"
                 alt=""
             />
             <h2
                 className={cn(
-                    "max-w-[340px] font-heading text-[27px] leading-[31px] font-bold tracking-[-0.039em] text-balance wrap-anywhere",
+                    "max-w-85 font-heading text-[27px] leading-7.75 font-bold tracking-[-0.039em] text-balance wrap-anywhere",
                     !proposition.trim() && "text-muted-foreground",
                 )}
             >
                 {proposition.trim() || "Ta proposition apparaîtra ici."}
             </h2>
-            <div className="flex w-full flex-wrap justify-center gap-x-[25px] gap-y-2 text-[15px] leading-[21px] font-semibold">
+            <div className="flex w-full flex-wrap justify-center gap-x-6.25 gap-y-2 text-[15px] leading-5.25 font-semibold">
                 {[DebateSide.For, DebateSide.Against].map((camp) => (
                     <span
                         key={camp}
                         className={cn(
-                            "inline-flex min-w-0 items-center gap-[7px] wrap-anywhere",
+                            "inline-flex min-w-0 items-center gap-1.75 wrap-anywhere",
                             camp === DebateSide.For
                                 ? "text-camp-for-foreground"
                                 : "text-camp-against-foreground",
@@ -60,7 +60,7 @@ export function DebatePreview({
                         <span
                             aria-hidden="true"
                             className={cn(
-                                "size-[9px] shrink-0",
+                                "size-2.25 shrink-0",
                                 camp === DebateSide.For
                                     ? "rounded-full bg-camp-for-strong"
                                     : "rounded-[2px] bg-camp-against-strong",
@@ -72,8 +72,8 @@ export function DebatePreview({
                     </span>
                 ))}
             </div>
-            <hr className="w-full max-w-[340px] border-muted" />
-            <p className="max-w-[330px] text-base leading-6 text-balance text-muted-foreground">
+            <hr className="w-full max-w-85 border-muted" />
+            <p className="max-w-82.5 text-base leading-6 text-balance text-muted-foreground">
                 Le débat commencera quand vous serez tous les deux prêts.
                 {validTime &&
                     ` Chacun aura ${responseTimeLabel(seconds)} pour répondre à chaque tour.`}

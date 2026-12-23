@@ -28,13 +28,13 @@ export function LeaveDebateDialog({
         >
             <DialogTrigger
                 disabled={disabled || isPending}
-                className="my-[-11px] min-h-11 rounded-lg px-3 text-[15px] leading-[21px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+                className="-my-2.75 min-h-11 rounded-lg px-3 text-[15px] leading-5.25 font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
             >
                 Quitter le débat
             </DialogTrigger>
             <DialogContent
                 showCloseButton={false}
-                className="max-w-[calc(100%-36px)] gap-4 rounded-[22px] p-6 sm:max-w-[410px]"
+                className="max-w-[calc(100%-36px)] gap-4 rounded-[22px] p-6 sm:max-w-102.5"
             >
                 <DialogTitle className="font-heading text-2xl font-bold tracking-tight">
                     {creator ? "Annuler le débat ?" : "Quitter le débat ?"}

@@ -77,12 +77,12 @@ export function Agora({
             >
                 <CreateDebateButton authenticated={authenticated} />
             </Header>
-            <main className="mx-auto flex w-full max-w-[1248px] flex-1 flex-col px-0 md:px-6 lg:mt-[22px] lg:px-8">
+            <main className="mx-auto flex w-full max-w-312 flex-1 flex-col px-0 md:px-6 lg:mt-5.5 lg:px-8">
                 <button
                     ref={triggerRef}
                     type="button"
                     onClick={() => setListOpen(true)}
-                    className="flex h-[46px] w-full flex-none items-center justify-center gap-2 rounded-md text-[16px] font-medium leading-[22px] text-foreground hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
+                    className="flex h-11.5 w-full flex-none items-center justify-center gap-2 rounded-md text-[16px] font-medium leading-5.5 text-foreground hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
                 >
                     <List aria-hidden="true" className="h-4 w-4" />
                     Tous les débats
@@ -102,7 +102,7 @@ export function Agora({
                         {...listProps}
                         className={expanded ? "lg:hidden" : undefined}
                     />
-                    <div className="flex min-w-0 w-full flex-1 flex-col md:mx-auto md:max-w-[786px]">
+                    <div className="flex min-w-0 w-full flex-1 flex-col md:mx-auto md:max-w-196.5">
                         {selection.retry && (
                             <p
                                 role="alert"
@@ -146,9 +146,9 @@ export function Agora({
                         ) : (
                             <section
                                 data-ui="stage"
-                                className="rounded-none border-0 bg-card px-[18px] py-16 md:rounded-[24px] md:border md:border-muted md:px-6 lg:px-9"
+                                className="rounded-none border-0 bg-card px-4.5 py-16 md:rounded-[24px] md:border md:border-muted md:px-6 lg:px-9"
                             >
-                                <p className="text-center text-[15px] leading-[21px] text-muted-foreground">
+                                <p className="text-center text-[15px] leading-5.25 text-muted-foreground">
                                     Aucun débat à regarder pour le moment.
                                 </p>
                             </section>
@@ -163,10 +163,10 @@ export function Agora({
                     aria-modal="true"
                     aria-label="Les débats"
                     data-sheet="true"
-                    className="fixed inset-0 z-40 flex flex-col bg-card px-[18px] pt-[68px] pb-[18px] lg:hidden"
+                    className="fixed inset-0 z-40 flex flex-col bg-card px-4.5 pt-17 pb-4.5 lg:hidden"
                 >
-                    <div className="flex h-[68px] flex-none items-center justify-between">
-                        <h2 className="font-heading text-balance text-[30px] font-bold leading-[34px] tracking-[-0.039em]">
+                    <div className="flex h-17 flex-none items-center justify-between">
+                        <h2 className="font-heading text-balance text-[30px] font-bold leading-8.5 tracking-[-0.039em]">
                             Les débats
                         </h2>
                         <button

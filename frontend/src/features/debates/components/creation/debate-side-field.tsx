@@ -17,7 +17,7 @@ export function DebateSideField({
     } = useController({ control, name: "side" });
     return (
         <FieldSet className="min-w-0 gap-2" disabled={disabled}>
-            <FieldLegend className="mb-2 leading-[21px] font-semibold data-[variant=legend]:text-[15px]">
+            <FieldLegend className="mb-2 leading-5.25 font-semibold data-[variant=legend]:text-[15px]">
                 Ta position
             </FieldLegend>
             <div className="grid grid-cols-2 gap-3.5">
@@ -28,7 +28,7 @@ export function DebateSideField({
                         <label
                             key={side}
                             className={cn(
-                                "flex h-[50px] cursor-pointer items-center gap-[9px] rounded-xl border bg-card px-4 text-base leading-[22px] font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring max-[370px]:px-3",
+                                "flex h-12.5 cursor-pointer items-center gap-2.25 rounded-xl border bg-card px-4 text-base leading-5.5 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring max-[370px]:px-3",
                                 isFor
                                     ? "text-camp-for-foreground hover:border-camp-for-strong"
                                     : "text-camp-against-foreground hover:border-camp-against-strong",
@@ -41,7 +41,7 @@ export function DebateSideField({
                             <span
                                 aria-hidden="true"
                                 className={cn(
-                                    "size-[11px] shrink-0",
+                                    "size-2.75 shrink-0",
                                     isFor
                                         ? "rounded-full bg-camp-for-strong"
                                         : "rounded-[2px] bg-camp-against-strong",
@@ -60,7 +60,7 @@ export function DebateSideField({
                                     error ? "side-error" : undefined
                                 }
                                 className={cn(
-                                    "ml-auto size-[18px] shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-border bg-clip-content p-[3px] checked:border-current forced-colors:appearance-auto",
+                                    "ml-auto size-4.5 shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-border bg-clip-content p-0.75 checked:border-current forced-colors:appearance-auto",
                                     isFor
                                         ? "text-camp-for-strong checked:bg-camp-for-strong"
                                         : "text-camp-against-strong checked:bg-camp-against-strong",

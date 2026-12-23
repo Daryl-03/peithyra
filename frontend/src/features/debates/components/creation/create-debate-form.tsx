@@ -82,14 +82,14 @@ export function CreateDebateForm({ username }: { username: string }) {
     }
 
     return (
-        <div className="mx-auto grid max-w-[644px] items-start gap-[30px] lg:max-w-none lg:grid-cols-[minmax(0,644fr)_minmax(0,414fr)]">
+        <div className="mx-auto grid max-w-161 items-start gap-7.5 lg:max-w-none lg:grid-cols-[minmax(0,644fr)_minmax(0,414fr)]">
             <form
-                className="flex min-w-0 flex-col gap-5 bg-card md:rounded-[22px] md:border md:px-[37px] md:pt-[31px] md:pb-[35px] lg:gap-[25px]"
+                className="flex min-w-0 flex-col gap-5 bg-card md:rounded-[22px] md:border md:px-9.25 md:pt-7.75 md:pb-8.75 lg:gap-6.25"
                 noValidate
                 onSubmit={handleSubmit(publish)}
                 aria-busy={pending}
             >
-                <h1 className="text-[29px] leading-[33px] font-bold tracking-[-0.039em] lg:text-[36px] lg:leading-[41px]">
+                <h1 className="text-[29px] leading-8.25 font-bold tracking-[-0.039em] lg:text-[36px] lg:leading-10.25">
                     Lancer un débat
                 </h1>
                 {textFields.map(({ name, label, placeholder }) => (
@@ -100,7 +100,7 @@ export function CreateDebateForm({ username }: { username: string }) {
                     >
                         <FieldLabel
                             htmlFor={name}
-                            className="text-[15px] leading-[21px] font-semibold"
+                            className="text-[15px] leading-5.25 font-semibold"
                         >
                             {label}
                         </FieldLabel>
@@ -120,10 +120,10 @@ export function CreateDebateForm({ username }: { username: string }) {
                                 errors[name] ? `${name}-error` : undefined
                             }
                             className={cn(
-                                "resize-y supports-[field-sizing:content]:resize-none rounded-xl px-4 py-[11px] text-[15px] leading-[21px] shadow-none md:text-base md:leading-[23px]",
+                                "resize-y supports-[field-sizing:content]:resize-none rounded-xl px-4 py-2.75 text-[15px] leading-5.25 shadow-none md:text-base md:leading-5.75",
                                 name === "proposition"
-                                    ? "min-h-[66px] md:min-h-[47px]"
-                                    : "min-h-[108px] md:min-h-[70px]",
+                                    ? "min-h-16.5 md:min-h-11.75"
+                                    : "min-h-27 md:min-h-17.5",
                             )}
                         />
                         {errors[name] && (
@@ -140,7 +140,7 @@ export function CreateDebateForm({ username }: { username: string }) {
                 {errors.root?.server && (
                     <FieldError errors={[errors.root.server]} />
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-muted pt-5 lg:pt-[25px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-muted pt-5 lg:pt-6.25">
                     <Link
                         href="/agora"
                         prefetch={false}
@@ -148,14 +148,14 @@ export function CreateDebateForm({ username }: { username: string }) {
                         onClick={(event) => {
                             if (pending) event.preventDefault();
                         }}
-                        className="inline-flex min-h-[42px] items-center text-[15px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="inline-flex min-h-10.5 items-center text-[15px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     >
                         Annuler
                     </Link>
                     <Button
                         type="submit"
                         disabled={pending}
-                        className="h-[42px] min-w-[172px] rounded-xl border-0 px-3 text-sm leading-[21px] font-semibold lg:h-[46px] lg:min-w-[195px] lg:px-[18px] lg:text-[15px]"
+                        className="h-10.5 min-w-43 rounded-xl border-0 px-3 text-sm leading-5.25 font-semibold lg:h-11.5 lg:min-w-48.75 lg:px-4.5 lg:text-[15px]"
                     >
                         {pending ? "Publication…" : "Publier la proposition"}
                     </Button>

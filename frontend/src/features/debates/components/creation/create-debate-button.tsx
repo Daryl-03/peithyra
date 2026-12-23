@@ -8,7 +8,7 @@ import { readCreationIntent } from "./debate-creation-intent";
 import { CreateDebateLink } from "./debate-login-link";
 
 const actionClass =
-    "inline-flex h-[42px] min-w-[98px] flex-none items-center justify-center gap-[7px] rounded-xl bg-primary px-3 text-[14px] font-semibold leading-[20px] text-primary-foreground lg:h-[46px] lg:min-w-[183px] lg:px-[18px] lg:text-[15px] lg:leading-[21px] hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-ring";
+    "inline-flex h-10.5 min-w-24.5 flex-none items-center justify-center gap-1.75 rounded-xl bg-primary px-3 text-[14px] font-semibold leading-5 text-primary-foreground lg:h-11.5 lg:min-w-45.75 lg:px-4.5 lg:text-[15px] lg:leading-5.25 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-ring";
 
 export function CreateDebateButton({
     authenticated,

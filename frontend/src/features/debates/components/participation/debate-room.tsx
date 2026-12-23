@@ -24,7 +24,7 @@ export function DebateRoom({
             >
                 <CreateDebateButton authenticated={authenticated} />
             </Header>
-            <main className="mx-auto flex w-full max-w-[874px] flex-col items-center md:px-6 md:pb-8 lg:items-start">
+            <main className="mx-auto flex w-full max-w-218.5 flex-col items-center md:px-6 md:pb-8 lg:items-start">
                 <DebatesLink />
                 {children}
             </main>

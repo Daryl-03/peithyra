@@ -17,27 +17,27 @@ export function AvailableDebate({ seat }: { seat: DebateSummary }) {
     return (
         <div
             data-ui="invite"
-            className="mt-[30px] border-t border-muted pb-4 pt-[24px]"
+            className="mt-7.5 border-t border-muted pb-4 pt-6"
         >
             <div className="flex items-center gap-4">
-                <Scene name="chercher" className="w-[116px]" />
+                <Scene name="chercher" className="w-29" />
                 <div className="min-w-0">
-                    <h3 className="font-heading text-balance text-[23px] font-bold leading-[26px] tracking-[-0.039em]">
+                    <h3 className="font-heading text-balance text-[23px] font-bold leading-6.5 tracking-[-0.039em]">
                         Un avis contraire ?
                     </h3>
-                    <p className="mt-[8px] flex min-w-0 items-center gap-2 text-[15px] font-medium leading-[21px] text-muted-foreground [overflow-wrap:anywhere]">
+                    <p className="mt-2 flex min-w-0 items-center gap-2 text-[15px] font-medium leading-5.25 text-muted-foreground wrap-anywhere">
                         <span aria-hidden="true" className={markClass} />
                         {occupantName} {campWord}
                     </p>
                 </div>
             </div>
-            <p className="font-heading text-balance mt-[14px] text-[18px] font-bold leading-[24px] tracking-[-0.039em]">
+            <p className="font-heading text-balance mt-3.5 text-[18px] font-bold leading-6 tracking-[-0.039em]">
                 {seat.proposition}
             </p>
             <Link
                 prefetch={false}
                 href={`/debates/${seat.id}`}
-                className="mt-[16px] inline-flex items-center gap-1.5 text-[15px] font-semibold leading-[21px] text-accent-foreground"
+                className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold leading-5.25 text-accent-foreground"
             >
                 Voir la proposition
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />

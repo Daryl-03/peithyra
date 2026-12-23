@@ -10,7 +10,7 @@ export default function AgoraLoading() {
                     className="ml-auto flex items-center gap-8"
                 >
                     <span className="hidden h-4 w-24 rounded bg-muted md:block" />
-                    <span className="h-10 w-24 rounded-xl bg-muted md:w-44 lg:h-[46px]" />
+                    <span className="h-10 w-24 rounded-xl bg-muted md:w-44 lg:h-11.5" />
                 </div>
             </Header>
             <AgoraSkeleton />

@@ -57,7 +57,7 @@ function DebateRow({
             onClick={() => onSelect(debate.id)}
             aria-current={selected ? "true" : undefined}
             className={cn(
-                "w-full rounded-[15px] border-[1.5px] px-[18px] py-[17px] text-left",
+                "w-full rounded-[15px] border-[1.5px] px-4.5 py-4.25 text-left",
                 selected ? "border-foreground bg-card" : "border-transparent",
             )}
         >
@@ -66,10 +66,10 @@ function DebateRow({
                     En préparation
                 </span>
             )}
-            <span className="font-heading text-balance block text-[18px] font-bold leading-[24px] tracking-[-0.039em] [overflow-wrap:anywhere]">
+            <span className="font-heading text-balance block text-[18px] font-bold leading-6 tracking-[-0.039em] wrap-anywhere">
                 {debate.proposition}
             </span>
-            <span className="mt-[12px] flex items-center gap-3 text-[13px] font-medium leading-[18px] text-muted-foreground">
+            <span className="mt-3 flex items-center gap-3 text-[13px] font-medium leading-4.5 text-muted-foreground">
                 {entries.map((entry) => (
                     <span
                         key={entry.key}
@@ -82,7 +82,7 @@ function DebateRow({
                         <span className="sr-only">
                             {sideLabels[entry.side]}
                         </span>
-                        <span className="[overflow-wrap:anywhere]">
+                        <span className="wrap-anywhere">
                             {entry.username}
                         </span>
                     </span>
@@ -176,7 +176,7 @@ export function DebateList({
         >
             {variant === "rail" ? (
                 <div className="flex items-center justify-between gap-4">
-                    <h2 className="font-heading text-balance text-[30px] font-bold leading-[34px] tracking-[-0.039em]">
+                    <h2 className="font-heading text-balance text-[30px] font-bold leading-8.5 tracking-[-0.039em]">
                         Les débats
                     </h2>
                     <button
@@ -213,7 +213,7 @@ export function DebateList({
                         }}
                         placeholder="Rechercher une proposition ou un nom"
                         aria-label="Rechercher une proposition ou un nom"
-                        className="h-10 w-full rounded-xl border-[1.5px] border-border bg-card px-3 text-[14px] leading-[20px] placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-10 w-full rounded-xl border-[1.5px] border-border bg-card px-3 text-[14px] leading-5 placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     />
                     <button
                         type="button"
@@ -230,7 +230,7 @@ export function DebateList({
                 role="tablist"
                 aria-label="Filtrer la liste des débats"
                 onKeyDown={onTabKeyDown}
-                className="mt-[23px] flex gap-6 border-b border-muted"
+                className="mt-5.75 flex gap-6 border-b border-muted"
             >
                 {TABS.map((entry, index) => {
                     const active = entry.id === tab;
@@ -248,7 +248,7 @@ export function DebateList({
                             tabIndex={active ? 0 : -1}
                             onClick={() => onTabChange(entry.id)}
                             className={cn(
-                                "-mb-px border-b-2 pb-[12px] text-[16px] leading-[22px] focus-visible:outline-2 focus-visible:outline-ring",
+                                "-mb-px border-b-2 pb-3 text-[16px] leading-5.5 focus-visible:outline-2 focus-visible:outline-ring",
                                 active
                                     ? "border-foreground font-bold text-foreground"
                                     : "border-transparent font-medium text-muted-foreground",
@@ -261,7 +261,7 @@ export function DebateList({
             </div>
 
             {notice ? (
-                <p className="mt-[12px] text-[14px] leading-[20px] text-muted-foreground">
+                <p className="mt-3 text-[14px] leading-5 text-muted-foreground">
                     {notice}
                 </p>
             ) : null}
@@ -270,11 +270,11 @@ export function DebateList({
                 role="tabpanel"
                 id={listId}
                 aria-labelledby={`agora-tab-${variant}-${tab}`}
-                className="mt-3 flex min-h-0 flex-1 flex-col gap-[7px] overflow-y-auto"
+                className="mt-3 flex min-h-0 flex-1 flex-col gap-1.75 overflow-y-auto"
             >
                 {debates.length === 0 ? (
                     <>
-                        <p className="py-6 text-[14px] leading-[20px] text-muted-foreground">
+                        <p className="py-6 text-[14px] leading-5 text-muted-foreground">
                             {query?.trim()
                                 ? "Aucun résultat pour cette recherche."
                                 : "Aucun débat dans cet onglet."}
@@ -283,7 +283,7 @@ export function DebateList({
                             <button
                                 type="button"
                                 onClick={() => onTabChange(filledTab)}
-                                className="self-start rounded-lg text-[14px] font-semibold leading-[20px] text-accent-foreground underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
+                                className="self-start rounded-lg text-[14px] font-semibold leading-5 text-accent-foreground underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
                             >
                                 Revenir à un onglet rempli
                             </button>
@@ -305,7 +305,7 @@ export function DebateList({
                         onClick={onLoadMore}
                         disabled={loadingMore}
                         aria-busy={loadingMore}
-                        className="mt-1 self-start rounded-[10px] border-[1.5px] border-border px-4 py-2 text-[14px] font-semibold leading-[20px] text-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="mt-1 self-start rounded-[10px] border-[1.5px] border-border px-4 py-2 text-[14px] font-semibold leading-5 text-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     >
                         {loadingMore ? "Chargement…" : "Charger la suite"}
                     </button>

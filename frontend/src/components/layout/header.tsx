@@ -66,7 +66,7 @@ export function Header({
                 className={
                     landing
                         ? "logo"
-                        : "flex min-w-0 items-center gap-1.5 font-heading text-[clamp(20px,6.67vw,26px)] leading-[30px] font-extrabold tracking-[-0.055em] lg:gap-2 lg:text-[32px] lg:leading-9"
+                        : "flex min-w-0 items-center gap-1.5 font-heading text-[clamp(20px,6.67vw,26px)] leading-7.5 font-extrabold tracking-[-0.055em] lg:gap-2 lg:text-[32px] lg:leading-9"
                 }
             >
                 {landing ? (
@@ -130,7 +130,7 @@ export function Header({
         <header className="relative z-50 w-full">
             <div
                 data-ui="header"
-                className="mx-auto flex h-[68px] w-full items-center px-[18px] lg:h-[88px] lg:max-w-[1220px]"
+                className="mx-auto flex h-17 w-full items-center px-4.5 lg:h-22 lg:max-w-305"
             >
                 {content}
             </div>

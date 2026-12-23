@@ -47,11 +47,11 @@ export function DebateRules({
     ];
     if (variant === "proposal")
         return (
-            <dl className="flex w-full max-w-[326px] flex-col gap-3 text-[15px] leading-[21px] md:max-w-[690px] md:flex-row md:justify-between md:text-left">
+            <dl className="flex w-full max-w-81.5 flex-col gap-3 text-[15px] leading-5.25 md:max-w-172.5 md:flex-row md:justify-between md:text-left">
                 {rules.map(([name, value]) => (
                     <div
                         key={name}
-                        className="flex items-start justify-between gap-2 md:flex-col md:justify-start md:gap-[5px] md:first:w-[165px] md:nth-2:w-[124px] md:last:w-[141px]"
+                        className="flex items-start justify-between gap-2 md:flex-col md:justify-start md:gap-1.25 md:first:w-41.25 md:nth-2:w-31 md:last:w-35.25"
                     >
                         <dt className="text-left font-medium text-muted-foreground">
                             {name}

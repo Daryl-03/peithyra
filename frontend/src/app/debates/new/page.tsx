@@ -16,7 +16,7 @@ export default async function NewDebatePage() {
                 username={profile.username}
                 menu={<Link href="/agora">L’Agora</Link>}
             />
-            <main className="mx-auto w-full max-w-[1136px] px-[18px] pt-[18px] pb-6 md:px-6 md:pt-0 md:pb-12">
+            <main className="mx-auto w-full max-w-284 px-4.5 pt-4.5 pb-6 md:px-6 md:pt-0 md:pb-12">
                 <DebatesLink className="hidden md:inline-flex max-lg:mb-3" />
                 <CreateDebateForm username={profile.username} />
             </main>

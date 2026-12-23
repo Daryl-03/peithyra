@@ -89,12 +89,12 @@ export function DebateReadyPanel({
     });
 
     return (
-        <section className="flex w-full flex-col items-center gap-7 bg-card px-6 pt-[18px] pb-6 text-center md:rounded-[24px] md:border md:px-9 md:pt-[34px] md:pb-[37px] lg:gap-8">
+        <section className="flex w-full flex-col items-center gap-7 bg-card px-6 pt-4.5 pb-6 text-center md:rounded-[24px] md:border md:px-9 md:pt-8.5 md:pb-9.25 lg:gap-8">
             <Link
                 href={`/debates/${debate.id}`}
                 prefetch={false}
                 aria-label="Salle d’attente, retour à la proposition"
-                className="inline-flex items-center gap-2 rounded-md text-base leading-[22px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="inline-flex items-center gap-2 rounded-md text-base leading-5.5 font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
                 <Image
                     src="/peithyra/icons/info.svg"
@@ -104,20 +104,20 @@ export function DebateReadyPanel({
                 />{" "}
                 Salle d’attente
             </Link>
-            <h1 className="w-full max-w-[326px] text-2xl leading-[27px] font-bold tracking-[-0.039em] text-balance wrap-anywhere md:max-w-[720px] md:text-[36px] md:leading-10">
+            <h1 className="w-full max-w-81.5 text-2xl leading-6.75 font-bold tracking-[-0.039em] text-balance wrap-anywhere md:max-w-180 md:text-[36px] md:leading-10">
                 {debate.proposition}
             </h1>
             <DebateParticipants debate={debate} readiness={readyBySide} />
-            <hr className="w-full max-w-[326px] border-muted md:max-w-[712px]" />
+            <hr className="w-full max-w-81.5 border-muted md:max-w-178" />
             <div
                 aria-live="polite"
                 aria-atomic="true"
-                className="flex w-full max-w-[326px] flex-col items-center gap-3 md:max-w-[510px]"
+                className="flex w-full max-w-81.5 flex-col items-center gap-3 md:max-w-127.5"
             >
-                <h2 className="font-heading text-[23px] leading-[26px] font-bold tracking-[-0.039em] text-balance md:text-[27px] md:leading-[31px]">
+                <h2 className="font-heading text-[23px] leading-6.5 font-bold tracking-[-0.039em] text-balance md:text-[27px] md:leading-7.75">
                     {message.title}
                 </h2>
-                <p className="text-base leading-[23px] text-balance wrap-anywhere text-muted-foreground md:text-[17px] md:leading-[26px]">
+                <p className="text-base leading-5.75 text-balance wrap-anywhere text-muted-foreground md:text-[17px] md:leading-6.5">
                     {message.description}
                 </p>
             </div>
@@ -141,10 +141,10 @@ export function DebateReadyPanel({
                             })
                         }
                         className={cn(
-                            "h-[42px] w-full max-w-[326px] rounded-xl text-sm leading-[21px] font-semibold shadow-none md:h-[46px] md:text-[15px]",
+                            "h-10.5 w-full max-w-81.5 rounded-xl text-sm leading-5.25 font-semibold shadow-none md:h-11.5 md:text-[15px]",
                             current.isReady
-                                ? "bg-card md:w-[212px]"
-                                : "border-0 md:w-[196px]",
+                                ? "bg-card md:w-53"
+                                : "border-0 md:w-49",
                         )}
                     >
                         {isPending

@@ -47,7 +47,7 @@ function Participant({
             {ready !== undefined && (
                 <p
                     className={cn(
-                        "mt-1 flex items-center gap-1 text-[13px] leading-[18px] font-semibold lg:text-[15px] lg:leading-[21px]",
+                        "mt-1 flex items-center gap-1 text-[13px] leading-4.5 font-semibold lg:text-[15px] lg:leading-5.25",
                         side === "FOR" && "justify-end",
                         ready ? "text-status-ready" : "text-muted-foreground",
                     )}
@@ -82,7 +82,7 @@ export function DebateParticipants({
             className={cn(
                 "items-center justify-center gap-2 lg:gap-5.75",
                 large
-                    ? "grid w-full max-w-[332px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:max-w-[616px]"
+                    ? "grid w-full max-w-83 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:max-w-154"
                     : "mt-4 flex",
             )}
         >
@@ -98,7 +98,7 @@ export function DebateParticipants({
                 className={cn(
                     "h-17.5 w-31 flex-none",
                     large
-                        ? "object-contain max-[370px]:w-[29vw] lg:h-[135px] lg:w-[240px]"
+                        ? "object-contain max-[370px]:w-[29vw] lg:h-33.75 lg:w-60"
                         : "lg:h-27 lg:w-48",
                 )}
             />

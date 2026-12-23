@@ -11,7 +11,7 @@ import { freeSide } from "../../model/feed";
 import { LeaveDebateDialog } from "./leave-debate-dialog";
 
 const actionClass =
-    "h-[42px] w-full rounded-xl border-0 px-3 text-sm leading-[21px] font-semibold md:h-[46px] md:w-auto md:min-w-[172px] md:px-[18px] md:text-[15px]";
+    "h-10.5 w-full rounded-xl border-0 px-3 text-sm leading-5.25 font-semibold md:h-11.5 md:w-auto md:min-w-43 md:px-4.5 md:text-[15px]";
 
 function Invitation({
     title,
@@ -24,16 +24,16 @@ function Invitation({
 }) {
     return (
         <>
-            <div className="flex w-full max-w-[300px] flex-col gap-2 md:max-w-[712px]">
-                <h2 className="font-heading text-[21px] leading-6 font-bold tracking-[-0.039em] md:text-[25px] md:leading-[29px]">
+            <div className="flex w-full max-w-75 flex-col gap-2 md:max-w-178">
+                <h2 className="font-heading text-[21px] leading-6 font-bold tracking-[-0.039em] md:text-[25px] md:leading-7.25">
                     {title}
                 </h2>
-                <p className="text-[15px] leading-[22px] text-muted-foreground md:text-base md:leading-[22px]">
+                <p className="text-[15px] leading-5.5 text-muted-foreground md:text-base md:leading-5.5">
                     {description}
                 </p>
             </div>
             {children && (
-                <div className="flex w-full max-w-[326px] flex-col items-center justify-center gap-[18px] md:max-w-full md:flex-row md:gap-4">
+                <div className="flex w-full max-w-81.5 flex-col items-center justify-center gap-4.5 md:max-w-full md:flex-row md:gap-4">
                     {children}
                 </div>
             )}

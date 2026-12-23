@@ -50,7 +50,7 @@ function FormatField({
     return (
         <Field className="min-w-0 gap-2" data-invalid={!!error}>
             <FieldLabel
-                className="text-sm leading-5 font-semibold lg:text-[15px] lg:leading-[21px]"
+                className="text-sm leading-5 font-semibold lg:text-[15px] lg:leading-5.25"
                 htmlFor={name}
             >
                 {label}
@@ -71,7 +71,7 @@ function FormatField({
                     onBlur={field.onBlur}
                     aria-invalid={!custom && !!error}
                     aria-describedby={custom ? undefined : errorId}
-                    className="w-full rounded-xl bg-card px-4 text-base leading-[22px] font-medium shadow-none data-[size=default]:h-12 max-[370px]:px-2 [&_svg]:text-foreground"
+                    className="w-full rounded-xl bg-card px-4 text-base leading-5.5 font-medium shadow-none data-[size=default]:h-12 max-[370px]:px-2 [&_svg]:text-foreground"
                 >
                     <SelectValue className="truncate" />
                 </SelectTrigger>
