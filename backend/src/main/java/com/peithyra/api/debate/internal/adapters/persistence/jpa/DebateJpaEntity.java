@@ -30,6 +30,8 @@ public class DebateJpaEntity {
     private int numberOfTurns;
     private int turnTimeLimitSeconds;
     private int participantsPerSide;
+    @Embedded
+    private ActiveTurnEmbeddable activeTurn;
 
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(
@@ -66,6 +68,7 @@ public class DebateJpaEntity {
         entity.numberOfTurns = debate.getFormat().numberOfTurns();
         entity.turnTimeLimitSeconds = debate.getFormat().turnTimeLimitSeconds();
         entity.participantsPerSide = debate.getFormat().participantsPerSide();
+        entity.activeTurn = debate.getActiveTurn() != null ? ActiveTurnEmbeddable.fromDomain(debate.getActiveTurn()) : null;
         entity.participants = debate.getParticipants().stream()
                 .map(ParticipantJpaEmbeddable::fromDomain)
                 .toList();
@@ -104,6 +107,7 @@ public class DebateJpaEntity {
                                 entity.participantsPerSide
                         )
                 )
+                .withActiveTurn(entity.activeTurn != null ? ActiveTurnEmbeddable.toDomain(entity.activeTurn, entity.id) : null)
                 .build();
     }
 }

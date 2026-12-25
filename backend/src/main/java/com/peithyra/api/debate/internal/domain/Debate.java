@@ -28,6 +28,9 @@ public class Debate {
     private Instant endedAt;
     private DebateFormat format;
     private final List<Participant> participants;
+    private ActiveTurn activeTurn;
+
+    private static final int SECONDS_BEFORE_FIRST_TURN = 5;
 
     public Debate(UUID id, String proposition, String description, DebateFormat format, UUID creatorId) {
         this.id = id;
@@ -40,6 +43,7 @@ public class Debate {
         this.endedAt = null;
         this.status = DebateStatus.WAITING_FOR_OPPONENT;
         this.participants = new ArrayList<>();
+        this.activeTurn = null;
     }
 
     private Debate(UUID id, String proposition, String description, Instant createdAt, UUID creatorId) {
@@ -51,6 +55,7 @@ public class Debate {
         this.endedAt = null;
         this.status = DebateStatus.WAITING_FOR_OPPONENT;
         this.participants = new ArrayList<>();
+        this.activeTurn = null;
         this.creatorId = creatorId;
     }
 
@@ -130,54 +135,31 @@ public class Debate {
         }
         participants.set(participants.indexOf(participant), new Participant(
                 participant.userId(), participant.joinedAt(), participant.side(), ready));
+
+        if(participants.stream().allMatch(Participant::isReady)) {
+            startDebate();
+        }
+
         updatedAt = Instant.now();
     }
 
-    public void markParticipantReady(UUID userId) {
-        if (status != DebateStatus.WAITING_FOR_READY) {
-            throw new IllegalStateException(
-                    "Debate is not waiting for participants to be ready."
-            );
+    private void startDebate() {
+        if (this.status != DebateStatus.WAITING_FOR_READY) {
+            throw new IllegalStateException("Debate cannot be started unless it is waiting for ready.");
         }
 
-        for (int i = 0; i < participants.size(); i++) {
-            Participant participant = participants.get(i);
+        boolean allReady = this.participants.stream().allMatch(Participant::isReady);
 
-            if (participant.userId().equals(userId)) {
-                if (participant.isReady()) {
-                    return;
-                }
-
-                participants.set(i, new Participant(
-                        participant.userId(),
-                        participant.joinedAt(),
-                        participant.side(),
-                        true
-                ));
-                updatedAt = Instant.now();
-                return;
-            }
+        if (!allReady) {
+            throw new IllegalStateException("Cannot start debate until all participants are ready.");
         }
 
-        throw new IllegalArgumentException(
-                "User is not a participant in this debate."
-        );
+        this.status = DebateStatus.ONGOING;
+        var instantNow = Instant.now();
+        this.activeTurn = new ActiveTurn(this.id, 1, 1, instantNow.plusSeconds(SECONDS_BEFORE_FIRST_TURN));
+        this.startedAt = instantNow;
     }
 
-//    public void startDebate() {
-//        if (this.status != DebateStatus.WAITING_FOR_READY) {
-//            throw new IllegalStateException("Debate cannot be started unless it is waiting for ready.");
-//        }
-//
-//        boolean allReady = this.status == DebateStatus.WAITING_FOR_READY && this.participants.stream().allMatch(Participant::isReady);
-//
-//        if (!allReady) {
-//            throw new IllegalStateException("Cannot start debate until all participants are ready.");
-//        }
-//
-//        this.status = DebateStatus.ONGOING;
-//        this.startedAt = Instant.now();
-//    }
 
     private boolean isFull() {
         return this.participants.size() >= format.participantsPerSide() * 2;
@@ -235,6 +217,10 @@ public class Debate {
         return creatorId;
     }
 
+    public ActiveTurn getActiveTurn() {
+        return activeTurn;
+    }
+
     public static class ReconstructBuilder {
         private final UUID id;
         private final String proposition;
@@ -247,6 +233,7 @@ public class Debate {
         private Instant endedAt;
         private Instant updatedAt;
         private DebateFormat format;
+        private ActiveTurn activeTurn;
 
         public ReconstructBuilder(UUID id, String proposition, String description, Instant createdAt, UUID creatorId) {
             this.id = id;
@@ -286,6 +273,11 @@ public class Debate {
             return this;
         }
 
+        public ReconstructBuilder withActiveTurn(ActiveTurn activeTurn) {
+            this.activeTurn = activeTurn;
+            return this;
+        }
+
         public Debate build() {
             Objects.requireNonNull(id, "id is required for reconstruction");
             Objects.requireNonNull(proposition, "proposition is required for reconstruction");
@@ -302,6 +294,7 @@ public class Debate {
             debate.endedAt = this.endedAt;
             debate.updatedAt = this.updatedAt;
             debate.format = this.format;
+            debate.activeTurn = this.activeTurn;
             return debate;
         }
 

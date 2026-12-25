@@ -133,7 +133,7 @@ public class DebateTest {
         var original = debate.getParticipants().getLast();
         var other = debate.getParticipants().getFirst();
 
-        debate.markParticipantReady(original.userId());
+        debate.setParticipantReady(original.userId(), true);
 
         var ready = debate.getParticipants().getLast();
         assertAll(
@@ -152,11 +152,11 @@ public class DebateTest {
     void shouldLeaveStateUnchangedWhenParticipantConfirmsTwice() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
         UUID userId = debate.getParticipants().getFirst().userId();
-        debate.markParticipantReady(userId);
+        debate.setParticipantReady(userId, true);
         var participants = List.copyOf(debate.getParticipants());
         var updatedAt = debate.getUpdatedAt();
 
-        debate.markParticipantReady(userId);
+        debate.setParticipantReady(userId, true);
 
         assertEquals(participants, debate.getParticipants());
         assertEquals(updatedAt, debate.getUpdatedAt());
@@ -168,7 +168,7 @@ public class DebateTest {
         var participants = List.copyOf(debate.getParticipants());
 
         UUID nonParticipantId = UUID.randomUUID();
-        assertThrows(IllegalArgumentException.class, () -> debate.markParticipantReady(nonParticipantId));
+        assertThrows(IllegalArgumentException.class, () -> debate.setParticipantReady(nonParticipantId, true));
 
         assertEquals(participants, debate.getParticipants());
         assertEquals(Instant.EPOCH, debate.getUpdatedAt());
@@ -182,7 +182,7 @@ public class DebateTest {
 
         UUID userId = participants.getFirst().userId();
         assertThrows(IllegalStateException.class,
-                () -> debate.markParticipantReady(userId));
+                () -> debate.setParticipantReady(userId, true));
 
         assertEquals(participants, debate.getParticipants());
         assertEquals(status, debate.getStatus());
@@ -193,7 +193,7 @@ public class DebateTest {
     void shouldNotAutomaticallyStartWhenBothParticipantsAreReady() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
         for (var participant : List.copyOf(debate.getParticipants())) {
-            debate.markParticipantReady(participant.userId());
+            debate.setParticipantReady(participant.userId(), true);
         }
 
         assertTrue(debate.getParticipants().stream().allMatch(Participant::isReady));
@@ -235,7 +235,7 @@ public class DebateTest {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
         var creator = debate.getParticipants().getFirst();
         var opponent = debate.getParticipants().getLast();
-        debate.markParticipantReady(creator.userId());
+        debate.setParticipantReady(creator.userId(), true);
 
         debate.removeParticipant(opponent.userId());
 

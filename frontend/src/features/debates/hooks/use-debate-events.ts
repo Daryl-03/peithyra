@@ -7,6 +7,7 @@ import { z } from "zod";
 import { debateIdSchema } from "../model/debate-id";
 
 const readyChanged = z.object({
+	type: z.literal("participant_ready_changed"),
     debateId: debateIdSchema,
     participantId: z.uuid(),
     isReady: z.boolean(),
