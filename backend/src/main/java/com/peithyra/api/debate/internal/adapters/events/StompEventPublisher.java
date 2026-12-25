@@ -1,21 +1,57 @@
 package com.peithyra.api.debate.internal.adapters.events;
 
-import com.peithyra.api.debate.internal.application.dto.events.DebateEvent;
 import com.peithyra.api.debate.internal.application.port.out.DebateEventPublisher;
+import com.peithyra.api.debate.internal.domain.events.ActiveTurnChanged;
+import com.peithyra.api.debate.internal.domain.events.DebateEvent;
+import com.peithyra.api.debate.internal.domain.events.DebateStatusChanged;
+import com.peithyra.api.debate.internal.domain.events.MessageSent;
+import com.peithyra.api.debate.internal.domain.events.ParticipantReadyChanged;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+import java.util.Map;
 
 @Component
 public class StompEventPublisher implements DebateEventPublisher {
     private final SimpMessagingTemplate simpTemplate;
     private static final String DESTINATION_PREFIX = "/topic/debates/";
 
-    public StompEventPublisher(SimpMessagingTemplate simpTemplate) {
+    private final ApplicationEventPublisher events;
+
+    public StompEventPublisher(SimpMessagingTemplate simpTemplate, ApplicationEventPublisher events) {
         this.simpTemplate = simpTemplate;
+        this.events = events;
     }
 
     @Override
     public void publish(DebateEvent event) {
-        simpTemplate.convertAndSend(DESTINATION_PREFIX + event.debateId(), event);
+        events.publishEvent(event);
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void broadcast(DebateEvent event) {
+        Object body = payload(event);
+        simpTemplate.convertAndSend(DESTINATION_PREFIX + event.debateId(), body);
+    }
+
+    private static Map<String, Object> payload(DebateEvent event) {
+        return switch (event) {
+            case ParticipantReadyChanged(var debateId, var participantId, var isReady) -> Map.of(
+                    "type", "participant_ready_changed", "debateId", debateId,
+                    "participantId", participantId, "isReady", isReady);
+            case DebateStatusChanged(var debateId, var newStatus, var changedAt) -> Map.of(
+                    "type", "debate_status_changed", "debateId", debateId,
+                    "newStatus", newStatus, "changedAt", changedAt);
+            case ActiveTurnChanged(var debateId, var turnNumber, var interventionNumber, var startedAt) -> Map.of(
+                    "type", "active_turn_changed", "debateId", debateId,
+                    "turnNumber", turnNumber, "interventionNumber", interventionNumber,
+                    "startedAt", startedAt);
+            case MessageSent(var content, var userId, var debateId) -> Map.of(
+                    "type", "message_event", "debateId", debateId,
+                    "userId", userId, "content", content);
+        };
     }
 }

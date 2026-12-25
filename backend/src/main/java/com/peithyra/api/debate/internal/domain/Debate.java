@@ -1,12 +1,21 @@
 package com.peithyra.api.debate.internal.domain;
 
-import com.peithyra.api.debate.internal.domain.exceptions.DebateSideFullException;
+import com.peithyra.api.debate.internal.domain.events.ActiveTurnChanged;
+import com.peithyra.api.debate.internal.domain.events.DebateEvent;
+import com.peithyra.api.debate.internal.domain.events.DebateStatusChanged;
+import com.peithyra.api.debate.internal.domain.events.MessageSent;
+import com.peithyra.api.debate.internal.domain.events.ParticipantReadyChanged;
+import com.peithyra.api.debate.internal.domain.exceptions.DebateCreatorCannotLeaveException;
+import com.peithyra.api.debate.internal.domain.exceptions.DebateCreatorRequiredException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateNotJoinableException;
-import com.peithyra.api.debate.internal.domain.exceptions.ParticipantAlreadyJoinedException;
-
+import com.peithyra.api.debate.internal.domain.exceptions.DebateNotOngoingException;
+import com.peithyra.api.debate.internal.domain.exceptions.DebateNotWaitingException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateNotWaitingForReadyException;
-
+import com.peithyra.api.debate.internal.domain.exceptions.DebateSideFullException;
+import com.peithyra.api.debate.internal.domain.exceptions.NotParticipantTurnException;
+import com.peithyra.api.debate.internal.domain.exceptions.ParticipantAlreadyJoinedException;
 import com.peithyra.api.debate.internal.domain.exceptions.ParticipantNotFoundException;
+import com.peithyra.api.debate.internal.domain.exceptions.TurnNotActiveException;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -29,8 +38,10 @@ public class Debate {
     private DebateFormat format;
     private final List<Participant> participants;
     private ActiveTurn activeTurn;
+    private final List<DebateEvent> domainEvents = new ArrayList<>();
 
     private static final int SECONDS_BEFORE_FIRST_TURN = 5;
+    private static final int GRACE_PERIOD_MILLI_SECONDS = 500;
 
     public Debate(UUID id, String proposition, String description, DebateFormat format, UUID creatorId) {
         this.id = id;
@@ -86,7 +97,7 @@ public class Debate {
         requireWaitingDebate();
         requireParticipant(userId);
         if (!creatorId.equals(userId)) {
-            throw new IllegalArgumentException("Only the creator can cancel this debate.");
+            throw new DebateCreatorRequiredException("Only the creator can cancel this debate.");
         }
 
         status = DebateStatus.CANCELED;
@@ -97,7 +108,7 @@ public class Debate {
         requireWaitingDebate();
         requireParticipant(userId);
         if (creatorId.equals(userId)) {
-            throw new IllegalArgumentException("The creator must cancel the debate instead of leaving.");
+            throw new DebateCreatorCannotLeaveException("The creator must cancel the debate instead of leaving.");
         }
 
         participants.removeIf(participant -> participant.userId().equals(userId));
@@ -110,14 +121,21 @@ public class Debate {
 
     private void requireWaitingDebate() {
         if (status != DebateStatus.WAITING_FOR_OPPONENT && status != DebateStatus.WAITING_FOR_READY) {
-            throw new IllegalStateException("Participants can only leave or cancel a debate before it starts.");
+            throw new DebateNotWaitingException("Participants can only leave or cancel a debate before it starts.");
         }
     }
 
-    private void requireParticipant(UUID userId) {
-        if (participants.stream().noneMatch(participant -> participant.userId().equals(userId))) {
-            throw new IllegalArgumentException("User is not a participant in this debate.");
-        }
+    private Participant requireParticipant(UUID userId) {
+        return participants.stream()
+                .filter(p -> p.userId().equals(userId))
+                .findFirst()
+                .orElseThrow(() -> new ParticipantNotFoundException("User is not a participant in this debate."));
+    }
+
+    public List<DebateEvent> pullDomainEvents() {
+        var events = List.copyOf(domainEvents);
+        domainEvents.clear();
+        return events;
     }
 
     public void setParticipantReady(UUID userId, boolean ready) {
@@ -125,16 +143,13 @@ public class Debate {
             throw new DebateNotWaitingForReadyException(
                     "Debate is not waiting for participants to be ready.");
         }
-        Participant participant = participants.stream()
-                .filter(candidate -> candidate.userId().equals(userId))
-                .findFirst()
-                .orElseThrow(() -> new ParticipantNotFoundException(
-                        "User is not a participant in this debate."));
+        Participant participant = requireParticipant(userId);
         if (participant.isReady() == ready) {
             return;
         }
         participants.set(participants.indexOf(participant), new Participant(
                 participant.userId(), participant.joinedAt(), participant.side(), ready));
+        domainEvents.add(new ParticipantReadyChanged(id, userId, ready));
 
         if(participants.stream().allMatch(Participant::isReady)) {
             startDebate();
@@ -158,8 +173,73 @@ public class Debate {
         var instantNow = Instant.now();
         this.activeTurn = new ActiveTurn(this.id, 1, 1, instantNow.plusSeconds(SECONDS_BEFORE_FIRST_TURN));
         this.startedAt = instantNow;
+        domainEvents.add(new DebateStatusChanged(id, status, startedAt));
+        domainEvents.add(ActiveTurnChanged.from(activeTurn));
     }
 
+    private void requireOngoingDebate() {
+        if (status != DebateStatus.ONGOING) {
+            throw new DebateNotOngoingException("The debate is not ongoing.");
+        }
+    }
+
+    private void requireActiveSpeaker(Participant participant, Instant now, Instant cutoff) {
+        if (!activeTurn.isParticipantTurn(participant.side())) {
+            throw new NotParticipantTurnException("It is not this participant's turn.");
+        }
+        if (now.isBefore(activeTurn.startedAt()) || !now.isBefore(cutoff)) {
+            throw new TurnNotActiveException("The intervention has not started or has already expired.");
+        }
+    }
+
+    public Message sendMessage(UUID userId, String content, Instant now) {
+        requireOngoingDebate();
+        Participant participant = requireParticipant(userId);
+        Instant deadline = activeTurn.startedAt().plusSeconds(format.turnTimeLimitSeconds());
+        requireActiveSpeaker(participant, now, deadline.plusMillis(GRACE_PERIOD_MILLI_SECONDS));
+
+        Message message = new Message(content, userId, this.id, now);
+        domainEvents.add(new MessageSent(message.getContent(), userId, id));
+        if (!now.isBefore(deadline)) {
+            advanceTurn(now);
+        } else {
+            updatedAt = now;
+        }
+        return message;
+    }
+
+    private void advanceTurn(Instant now) {
+        activeTurn = activeTurn.nextTurn(2, format.numberOfTurns(), now);
+        if (activeTurn == null) {
+            status = DebateStatus.DONE;
+            endedAt = now;
+            domainEvents.add(new DebateStatusChanged(id, status, endedAt));
+        } else {
+            domainEvents.add(ActiveTurnChanged.from(activeTurn));
+        }
+        updatedAt = now;
+    }
+
+    public boolean endTurn(
+            UUID userId,
+            int expectedTurnNumber,
+            int expectedInterventionNumber,
+            Instant now
+    ) {
+        Participant participant = requireParticipant(userId);
+        if (status == DebateStatus.DONE) {
+            return false;
+        }
+        requireOngoingDebate();
+        if (activeTurn.turnNumber() != expectedTurnNumber
+                || activeTurn.interventionNumber() != expectedInterventionNumber) {
+            return false;
+        }
+        Instant deadline = activeTurn.startedAt().plusSeconds(format.turnTimeLimitSeconds());
+        requireActiveSpeaker(participant, now, deadline);
+        advanceTurn(now);
+        return true;
+    }
 
     private boolean isFull() {
         return this.participants.size() >= format.participantsPerSide() * 2;

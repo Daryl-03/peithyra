@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SetParticipantReadyUseCaseTest {
     private final InMemoryDebateRepository repository = new InMemoryDebateRepository();
-    private final SetParticipantReadyUseCase useCase = new SetParticipantReadyUseCase(repository);
+    private final SetParticipantReadyUseCase useCase = new SetParticipantReadyUseCase(repository, event -> {});
     private final UUID userId = UUID.randomUUID();
 
     @Test
@@ -78,7 +78,7 @@ class SetParticipantReadyUseCaseTest {
         Debate debate = new Debate.ReconstructBuilder(UUID.randomUUID(), "Proposition", "", Instant.EPOCH, userId)
                 .withStatus(status)
                 .withParticipants(List.of(new Participant(userId, Instant.EPOCH, DebateSide.FOR, false),
-                        new Participant(UUID.randomUUID(), Instant.EPOCH, DebateSide.AGAINST, true)))
+                        new Participant(UUID.randomUUID(), Instant.EPOCH, DebateSide.AGAINST, false)))
                 .withUpdatedAt(Instant.EPOCH)
                 .withFormat(new DebateFormat(3, 60))
                 .build();

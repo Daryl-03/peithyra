@@ -1,5 +1,7 @@
 package com.peithyra.api.debate.internal.domain;
 
+import com.peithyra.api.debate.internal.domain.exceptions.InvalidMessageContentException;
+
 import java.time.Instant;
 import java.util.UUID;
 
@@ -10,12 +12,20 @@ public class Message {
     private final UUID debateId;
     private final Instant createdAt;
 
-    public Message(String content, UUID userId, UUID debateId) {
+    private static final int MAX_CONTENT_LENGTH = 500;
+
+    public Message(String content, UUID userId, UUID debateId, Instant createdAt) {
         this.id = UUID.randomUUID();
+        if(content == null || content.isBlank() || content.trim().isBlank()) {
+            throw new InvalidMessageContentException("Message content cannot be null or blank");
+        }
+        if(content.length() > MAX_CONTENT_LENGTH) {
+            throw new InvalidMessageContentException("Message content cannot exceed " + MAX_CONTENT_LENGTH + " characters");
+        }
         this.content = content;
         this.userId = userId;
         this.debateId = debateId;
-        this.createdAt = Instant.now();
+        this.createdAt = createdAt;
     }
 
 

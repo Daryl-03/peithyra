@@ -6,6 +6,11 @@ import com.peithyra.api.debate.internal.domain.DebateFormat;
 import com.peithyra.api.debate.internal.domain.DebateSide;
 import com.peithyra.api.debate.internal.domain.DebateStatus;
 import com.peithyra.api.debate.internal.domain.Participant;
+import com.peithyra.api.debate.internal.domain.exceptions.DebateCreatorCannotLeaveException;
+import com.peithyra.api.debate.internal.domain.exceptions.DebateCreatorRequiredException;
+import com.peithyra.api.debate.internal.domain.exceptions.DebateNotWaitingException;
+import com.peithyra.api.debate.internal.domain.exceptions.DebateNotWaitingForReadyException;
+import com.peithyra.api.debate.internal.domain.exceptions.ParticipantNotFoundException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateSideFullException;
 import com.peithyra.api.debate.internal.domain.exceptions.ParticipantAlreadyJoinedException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateNotJoinableException;
@@ -168,7 +173,7 @@ public class DebateTest {
         var participants = List.copyOf(debate.getParticipants());
 
         UUID nonParticipantId = UUID.randomUUID();
-        assertThrows(IllegalArgumentException.class, () -> debate.setParticipantReady(nonParticipantId, true));
+        assertThrows(ParticipantNotFoundException.class, () -> debate.setParticipantReady(nonParticipantId, true));
 
         assertEquals(participants, debate.getParticipants());
         assertEquals(Instant.EPOCH, debate.getUpdatedAt());
@@ -181,7 +186,7 @@ public class DebateTest {
         var participants = List.copyOf(debate.getParticipants());
 
         UUID userId = participants.getFirst().userId();
-        assertThrows(IllegalStateException.class,
+        assertThrows(DebateNotWaitingForReadyException.class,
                 () -> debate.setParticipantReady(userId, true));
 
         assertEquals(participants, debate.getParticipants());
@@ -190,15 +195,15 @@ public class DebateTest {
     }
 
     @Test
-    void shouldNotAutomaticallyStartWhenBothParticipantsAreReady() {
+    void shouldAutomaticallyStartWhenBothParticipantsAreReady() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
         for (var participant : List.copyOf(debate.getParticipants())) {
             debate.setParticipantReady(participant.userId(), true);
         }
 
         assertTrue(debate.getParticipants().stream().allMatch(Participant::isReady));
-        assertEquals(DebateStatus.WAITING_FOR_READY, debate.getStatus());
-        assertNull(debate.getStartedAt());
+        assertEquals(DebateStatus.ONGOING, debate.getStatus());
+        assertNotNull(debate.getStartedAt());
     }
 
     @ParameterizedTest
@@ -222,8 +227,8 @@ public class DebateTest {
 
         UUID opponentId = participants.getLast().userId();
         UUID outsiderId = UUID.randomUUID();
-        assertThrows(IllegalArgumentException.class, () -> debate.cancel(opponentId));
-        assertThrows(IllegalArgumentException.class, () -> debate.cancel(outsiderId));
+        assertThrows(DebateCreatorRequiredException.class, () -> debate.cancel(opponentId));
+        assertThrows(ParticipantNotFoundException.class, () -> debate.cancel(outsiderId));
 
         assertEquals(DebateStatus.WAITING_FOR_READY, debate.getStatus());
         assertEquals(participants, debate.getParticipants());
@@ -256,8 +261,8 @@ public class DebateTest {
 
         UUID creatorId = debate.getCreatorId();
         UUID outsiderId = UUID.randomUUID();
-        assertThrows(IllegalArgumentException.class, () -> debate.removeParticipant(creatorId));
-        assertThrows(IllegalArgumentException.class, () -> debate.removeParticipant(outsiderId));
+        assertThrows(DebateCreatorCannotLeaveException.class, () -> debate.removeParticipant(creatorId));
+        assertThrows(ParticipantNotFoundException.class, () -> debate.removeParticipant(outsiderId));
 
         assertEquals(participants, debate.getParticipants());
         assertEquals(DebateStatus.WAITING_FOR_READY, debate.getStatus());
@@ -272,8 +277,8 @@ public class DebateTest {
 
         UUID creatorId = debate.getCreatorId();
         UUID opponentId = participants.getLast().userId();
-        assertThrows(IllegalStateException.class, () -> debate.cancel(creatorId));
-        assertThrows(IllegalStateException.class, () -> debate.removeParticipant(opponentId));
+        assertThrows(DebateNotWaitingException.class, () -> debate.cancel(creatorId));
+        assertThrows(DebateNotWaitingException.class, () -> debate.removeParticipant(opponentId));
 
         assertEquals(status, debate.getStatus());
         assertEquals(participants, debate.getParticipants());

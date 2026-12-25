@@ -3,6 +3,8 @@ package com.peithyra.api.debate.application;
 import com.peithyra.api.debate.internal.application.exception.DebateNotFoundException;
 import com.peithyra.api.debate.internal.application.port.in.LeaveDebateUseCase;
 import com.peithyra.api.debate.internal.domain.*;
+import com.peithyra.api.debate.internal.domain.exceptions.DebateNotWaitingException;
+import com.peithyra.api.debate.internal.domain.exceptions.ParticipantNotFoundException;
 import com.peithyra.api.debate.support.InMemoryDebateRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -60,7 +62,7 @@ class LeaveDebateUseCaseTest {
         Debate debate = saveDebate(DebateStatus.WAITING_FOR_READY);
         UUID debateId = debate.getId();
         UUID nonParticipantId = UUID.randomUUID();
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ParticipantNotFoundException.class,
                 () -> useCase.execute(debateId, nonParticipantId));
         assertUnchanged(debate);
     }
@@ -70,8 +72,8 @@ class LeaveDebateUseCaseTest {
     void shouldRejectBothParticipantsOutsideWaitingPhase(DebateStatus status) {
         Debate debate = saveDebate(status);
         UUID debateId = debate.getId();
-        assertThrows(IllegalStateException.class, () -> useCase.execute(debateId, creatorId));
-        assertThrows(IllegalStateException.class, () -> useCase.execute(debateId, opponentId));
+        assertThrows(DebateNotWaitingException.class, () -> useCase.execute(debateId, creatorId));
+        assertThrows(DebateNotWaitingException.class, () -> useCase.execute(debateId, opponentId));
         assertUnchanged(debate);
     }
 

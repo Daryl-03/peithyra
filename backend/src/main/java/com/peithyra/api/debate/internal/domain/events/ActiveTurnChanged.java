@@ -1,4 +1,4 @@
-package com.peithyra.api.debate.internal.application.dto.events;
+package com.peithyra.api.debate.internal.domain.events;
 
 import com.peithyra.api.debate.internal.domain.ActiveTurn;
 
@@ -11,10 +11,6 @@ public record ActiveTurnChanged(
         int interventionNumber,
         Instant startedAt
 ) implements DebateEvent {
-    @Override
-    public String type() {
-        return "active_turn_changed";
-    }
 
     public static ActiveTurnChanged from(ActiveTurn activeTurn) {
         return new ActiveTurnChanged(
