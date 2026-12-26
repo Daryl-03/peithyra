@@ -7,6 +7,7 @@ import com.peithyra.api.debate.internal.application.dto.ParticipantSummary;
 import com.peithyra.api.debate.internal.application.port.out.DebateRepository;
 import com.peithyra.api.debate.internal.application.port.out.UserPort;
 import com.peithyra.api.debate.internal.domain.Debate;
+import com.peithyra.api.debate.internal.domain.policy.DebateAccessPolicy;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,10 +26,12 @@ public class ListDebatesUseCase {
     }
 
     public PagedResult<DebateSummary> execute(ListDebateCommand command) {
-        PagedResult<Debate> debatesPage = debateRepository.findDebatesPage(command.page(), command.size());
+        PagedResult<Debate> debatesPage = debateRepository.findDebatesPage(
+                command.page(), command.size(), DebateAccessPolicy.getViewableStatuses());
 
-        if(debatesPage == null || debatesPage.content() == null || debatesPage.content().isEmpty()) {
-            return new PagedResult<>(List.of(), command.page(), command.size(), 0, 0);
+        if (debatesPage.content().isEmpty()) {
+            return new PagedResult<>(List.of(), debatesPage.page(), debatesPage.size(),
+                    debatesPage.totalElements(), debatesPage.totalPages());
         }
 
         var participantsIds = debatesPage.content().stream()

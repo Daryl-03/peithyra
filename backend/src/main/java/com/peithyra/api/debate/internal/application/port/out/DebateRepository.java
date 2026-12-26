@@ -11,7 +11,7 @@ import java.util.UUID;
 public interface DebateRepository {
     void save(Debate debate);
 
-    PagedResult<Debate> findDebatesPage(int page, int size);
+    PagedResult<Debate> findDebatesPage(int page, int size, Set<DebateStatus> statuses);
 
     boolean existsByParticipantIdAndStatusIn(UUID creatorId, Set<DebateStatus> statuses);
 
