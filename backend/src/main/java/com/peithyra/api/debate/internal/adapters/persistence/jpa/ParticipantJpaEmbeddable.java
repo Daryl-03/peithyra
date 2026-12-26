@@ -12,7 +12,6 @@ import java.util.UUID;
 @Embeddable
 public class ParticipantJpaEmbeddable {
 
-    private UUID userId;
     private Instant joinedAt;
     @Enumerated(EnumType.STRING)
     private DebateSide side;
@@ -20,8 +19,7 @@ public class ParticipantJpaEmbeddable {
 
     protected ParticipantJpaEmbeddable() {}
 
-    protected ParticipantJpaEmbeddable(UUID userId, Instant joinedAt, DebateSide side, boolean isReady) {
-        this.userId = userId;
+    protected ParticipantJpaEmbeddable( Instant joinedAt, DebateSide side, boolean isReady) {
         this.joinedAt = joinedAt;
         this.side = side;
         this.isReady = isReady;
@@ -29,16 +27,15 @@ public class ParticipantJpaEmbeddable {
 
     public static ParticipantJpaEmbeddable fromDomain(Participant participant) {
         return new ParticipantJpaEmbeddable(
-                participant.userId(),
                 participant.joinedAt(),
                 participant.side(),
                 participant.isReady()
         );
     }
 
-    public static Participant toDomain(ParticipantJpaEmbeddable participantJpaEmbeddable) {
+    public static Participant toDomain(ParticipantJpaEmbeddable participantJpaEmbeddable, UUID participantId) {
         return new Participant(
-                participantJpaEmbeddable.userId,
+                participantId,
                 participantJpaEmbeddable.joinedAt,
                 participantJpaEmbeddable.side,
                 participantJpaEmbeddable.isReady

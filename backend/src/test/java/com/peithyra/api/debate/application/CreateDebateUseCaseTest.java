@@ -48,7 +48,7 @@ public class CreateDebateUseCaseTest {
 
         assertAll(
                 () -> assertEquals(1, debate.getParticipants().size()),
-                () -> assertEquals(creatorId, debate.getParticipants().getFirst().userId()),
+                () -> assertEquals(creatorId, debate.getParticipants().get(debate.getCreatorId()).userId()),
                 () -> assertEquals(format, debate.getFormat())
         );
     }

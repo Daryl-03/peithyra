@@ -10,7 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,24 +19,25 @@ class SetParticipantReadyUseCaseTest {
     private final InMemoryDebateRepository repository = new InMemoryDebateRepository();
     private final SetParticipantReadyUseCase useCase = new SetParticipantReadyUseCase(repository, event -> {});
     private final UUID userId = UUID.randomUUID();
+    private final UUID opponentId = UUID.randomUUID();
 
     @Test
     void shouldSaveReadinessChangesInBothDirections() {
         Debate debate = givenDebate(DebateStatus.WAITING_FOR_READY);
-        Participant opponent = debate.getParticipants().getLast();
+        Participant opponent = debate.getParticipants().get(opponentId);
         useCase.execute(debate.getId(), userId, true);
 
         Debate ready = repository.findById(debate.getId()).orElseThrow();
-        assertTrue(ready.getParticipants().getFirst().isReady());
-        assertEquals(opponent, ready.getParticipants().getLast());
+        assertTrue(ready.getParticipants().get(userId).isReady());
+        assertEquals(opponent, ready.getParticipants().get(opponentId));
         assertTrue(ready.getUpdatedAt().isAfter(Instant.EPOCH));
         assertEquals(DebateStatus.WAITING_FOR_READY, ready.getStatus());
 
         useCase.execute(debate.getId(), userId, false);
 
         Debate notReady = repository.findById(debate.getId()).orElseThrow();
-        assertFalse(notReady.getParticipants().getFirst().isReady());
-        assertEquals(opponent, notReady.getParticipants().getLast());
+        assertFalse(notReady.getParticipants().get(userId).isReady());
+        assertEquals(opponent, notReady.getParticipants().get(opponentId));
         assertEquals(DebateStatus.WAITING_FOR_READY, notReady.getStatus());
     }
 
@@ -77,8 +78,9 @@ class SetParticipantReadyUseCaseTest {
     private Debate givenDebate(DebateStatus status) {
         Debate debate = new Debate.ReconstructBuilder(UUID.randomUUID(), "Proposition", "", Instant.EPOCH, userId)
                 .withStatus(status)
-                .withParticipants(List.of(new Participant(userId, Instant.EPOCH, DebateSide.FOR, false),
-                        new Participant(UUID.randomUUID(), Instant.EPOCH, DebateSide.AGAINST, false)))
+                .withParticipants(Map.of(
+                        userId, new Participant(userId, Instant.EPOCH, DebateSide.FOR, false),
+                        opponentId, new Participant(opponentId, Instant.EPOCH, DebateSide.AGAINST, false)))
                 .withUpdatedAt(Instant.EPOCH)
                 .withFormat(new DebateFormat(3, 60))
                 .build();

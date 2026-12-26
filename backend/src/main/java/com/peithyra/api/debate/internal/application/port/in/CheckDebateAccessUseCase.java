@@ -34,6 +34,6 @@ public class CheckDebateAccessUseCase implements DebateAccess {
             return true;
         }
 
-        return debateEntity.getParticipants().stream().anyMatch(participant -> participant.userId().equals(userId));
+        return debateEntity.getParticipants().containsKey(userId);
     }
 }

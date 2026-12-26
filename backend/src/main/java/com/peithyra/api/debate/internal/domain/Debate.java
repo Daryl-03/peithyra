@@ -20,7 +20,9 @@ import com.peithyra.api.debate.internal.domain.exceptions.TurnNotActiveException
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -36,7 +38,7 @@ public class Debate {
     private Instant startedAt;
     private Instant endedAt;
     private DebateFormat format;
-    private final List<Participant> participants;
+    private final Map<UUID, Participant> participants = new LinkedHashMap<>();
     private ActiveTurn activeTurn;
     private final List<DebateEvent> domainEvents = new ArrayList<>();
 
@@ -53,7 +55,6 @@ public class Debate {
         this.updatedAt = Instant.now();
         this.endedAt = null;
         this.status = DebateStatus.WAITING_FOR_OPPONENT;
-        this.participants = new ArrayList<>();
         this.activeTurn = null;
     }
 
@@ -65,7 +66,6 @@ public class Debate {
         this.updatedAt = Instant.now();
         this.endedAt = null;
         this.status = DebateStatus.WAITING_FOR_OPPONENT;
-        this.participants = new ArrayList<>();
         this.activeTurn = null;
         this.creatorId = creatorId;
     }
@@ -76,10 +76,7 @@ public class Debate {
             throw new DebateNotJoinableException("Debate is not available for joining");
         }
 
-        boolean alreadyIn = this.participants.stream()
-                .anyMatch(p -> p.userId().equals(userId));
-
-        if (alreadyIn) {
+        if (participants.containsKey(userId)) {
             throw new ParticipantAlreadyJoinedException("User is already a participant in this debate.");
         }
 
@@ -87,7 +84,7 @@ public class Debate {
             throw new DebateSideFullException("Debate side is full.");
         }
 
-        this.participants.add(new Participant(userId, Instant.now(), side));
+        participants.put(userId, new Participant(userId, Instant.now(), side));
 
         refreshWaitingStatus();
         this.updatedAt = Instant.now();
@@ -111,9 +108,9 @@ public class Debate {
             throw new DebateCreatorCannotLeaveException("The creator must cancel the debate instead of leaving.");
         }
 
-        participants.removeIf(participant -> participant.userId().equals(userId));
-        participants.replaceAll(participant -> new Participant(
-                participant.userId(), participant.joinedAt(), participant.side(), false
+        participants.remove(userId);
+        participants.replaceAll((participantId, participant) -> new Participant(
+                participantId, participant.joinedAt(), participant.side(), false
         ));
         refreshWaitingStatus();
         updatedAt = Instant.now();
@@ -126,10 +123,11 @@ public class Debate {
     }
 
     private Participant requireParticipant(UUID userId) {
-        return participants.stream()
-                .filter(p -> p.userId().equals(userId))
-                .findFirst()
-                .orElseThrow(() -> new ParticipantNotFoundException("User is not a participant in this debate."));
+        Participant participant = participants.get(userId);
+        if (participant == null) {
+            throw new ParticipantNotFoundException("User is not a participant in this debate.");
+        }
+        return participant;
     }
 
     public List<DebateEvent> pullDomainEvents() {
@@ -147,11 +145,10 @@ public class Debate {
         if (participant.isReady() == ready) {
             return;
         }
-        participants.set(participants.indexOf(participant), new Participant(
-                participant.userId(), participant.joinedAt(), participant.side(), ready));
+        participants.put(userId, new Participant(userId, participant.joinedAt(), participant.side(), ready));
         domainEvents.add(new ParticipantReadyChanged(id, userId, ready));
 
-        if(participants.stream().allMatch(Participant::isReady)) {
+        if (participants.values().stream().allMatch(Participant::isReady)) {
             startDebate();
         }
 
@@ -163,7 +160,7 @@ public class Debate {
             throw new IllegalStateException("Debate cannot be started unless it is waiting for ready.");
         }
 
-        boolean allReady = this.participants.stream().allMatch(Participant::isReady);
+        boolean allReady = participants.values().stream().allMatch(Participant::isReady);
 
         if (!allReady) {
             throw new IllegalStateException("Cannot start debate until all participants are ready.");
@@ -269,15 +266,15 @@ public class Debate {
     }
 
     private boolean isSideFull(DebateSide side) {
-        return participants.stream().filter(p -> p.side() == side).count() >= format.participantsPerSide();
+        return participants.values().stream().filter(p -> p.side() == side).count() >= format.participantsPerSide();
     }
 
     private void refreshWaitingStatus() {
         status = isFull() ? DebateStatus.WAITING_FOR_READY : DebateStatus.WAITING_FOR_OPPONENT;
     }
 
-    public List<Participant> getParticipants() {
-        return Collections.unmodifiableList(this.participants);
+    public Map<UUID, Participant> getParticipants() {
+        return Collections.unmodifiableMap(participants);
     }
 
     public UUID getId() {
@@ -331,7 +328,7 @@ public class Debate {
         private final Instant createdAt;
         private final UUID creatorId;
         private DebateStatus status;
-        private List<Participant> participants;
+        private Map<UUID, Participant> participants;
         private Instant startedAt;
         private Instant endedAt;
         private Instant updatedAt;
@@ -351,8 +348,8 @@ public class Debate {
             return this;
         }
 
-        public ReconstructBuilder withParticipants(List<Participant> participants) {
-            this.participants = List.copyOf(participants);
+        public ReconstructBuilder withParticipants(Map<UUID, Participant> participants) {
+            this.participants = Map.copyOf(participants);
             return this;
         }
 
@@ -392,7 +389,12 @@ public class Debate {
 
             Debate debate = new Debate(id, proposition, description, createdAt, creatorId);
             debate.status = this.status;
-            debate.participants.addAll(this.participants);
+            participants.forEach((userId, participant) -> {
+                if (!userId.equals(participant.userId())) {
+                    throw new IllegalArgumentException("Participant key does not match userId: " + userId);
+                }
+                debate.participants.put(userId, participant);
+            });
             debate.startedAt = this.startedAt;
             debate.endedAt = this.endedAt;
             debate.updatedAt = this.updatedAt;

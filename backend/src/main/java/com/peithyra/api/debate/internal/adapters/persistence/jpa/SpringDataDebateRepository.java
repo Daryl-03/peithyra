@@ -4,6 +4,7 @@ import com.peithyra.api.debate.internal.domain.DebateStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.Optional;
@@ -11,7 +12,13 @@ import java.util.UUID;
 
 public interface SpringDataDebateRepository extends JpaRepository<DebateJpaEntity, UUID> {
 
-    boolean existsByParticipants_UserIdAndStatusIn(
+    @Query("""
+    SELECT CASE WHEN COUNT(d) > 0 THEN true ELSE false END
+    FROM DebateJpaEntity d
+    JOIN d.participants p
+    WHERE key(p) = :userId AND d.status IN :statuses
+    """)
+    boolean existsByParticipantIdAndStatusIn(
             UUID userId,
             Collection<DebateStatus> statuses
     );

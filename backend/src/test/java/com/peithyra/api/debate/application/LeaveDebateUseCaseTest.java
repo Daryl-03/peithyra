@@ -11,7 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,7 +26,7 @@ class LeaveDebateUseCaseTest {
     @EnumSource(value = DebateStatus.class, names = {"WAITING_FOR_OPPONENT", "WAITING_FOR_READY"})
     void shouldSaveCancellationWhenCreatorLeaves(DebateStatus status) {
         Debate debate = saveDebate(status);
-        var participants = List.copyOf(debate.getParticipants());
+        var participants = Map.copyOf(debate.getParticipants());
 
         useCase.execute(debate.getId(), creatorId);
 
@@ -45,8 +45,8 @@ class LeaveDebateUseCaseTest {
         Debate saved = repository.findById(debate.getId()).orElseThrow();
         assertEquals(DebateStatus.WAITING_FOR_OPPONENT, saved.getStatus());
         assertEquals(1, saved.getParticipants().size());
-        assertEquals(creatorId, saved.getParticipants().getFirst().userId());
-        assertFalse(saved.getParticipants().getFirst().isReady());
+        assertEquals(creatorId, saved.getParticipants().get(creatorId).userId());
+        assertFalse(saved.getParticipants().get(creatorId).isReady());
         assertNull(saved.getStartedAt());
     }
 
@@ -90,7 +90,9 @@ class LeaveDebateUseCaseTest {
         var opponent = new Participant(opponentId, Instant.EPOCH, DebateSide.FOR, true);
         Debate debate = new Debate.ReconstructBuilder(UUID.randomUUID(), "A proposition", "", Instant.EPOCH, creatorId)
                 .withStatus(status)
-                .withParticipants(status == DebateStatus.WAITING_FOR_OPPONENT ? List.of(creator) : List.of(creator, opponent))
+                .withParticipants(status == DebateStatus.WAITING_FOR_OPPONENT
+                        ? Map.of(creatorId, creator)
+                        : Map.of(creatorId, creator, opponentId, opponent))
                 .withUpdatedAt(Instant.EPOCH)
                 .withFormat(new DebateFormat(3, 60))
                 .build();

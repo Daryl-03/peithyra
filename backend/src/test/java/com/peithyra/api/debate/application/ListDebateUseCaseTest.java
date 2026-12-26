@@ -5,6 +5,7 @@ import com.peithyra.api.debate.support.InMemoryUserAdapter;
 import com.peithyra.api.debate.internal.application.dto.DebateSummary;
 import com.peithyra.api.debate.internal.application.dto.ListDebateCommand;
 import com.peithyra.api.debate.internal.application.dto.PagedResult;
+import com.peithyra.api.debate.internal.application.dto.ParticipantSummary;
 import com.peithyra.api.debate.internal.application.port.in.ListDebatesUseCase;
 import com.peithyra.api.debate.internal.application.port.out.DebateRepository;
 import com.peithyra.api.debate.internal.domain.Debate;
@@ -12,6 +13,7 @@ import com.peithyra.api.debate.internal.domain.DebateFormat;
 import com.peithyra.api.debate.internal.domain.DebateSide;
 import org.junit.jupiter.api.Test;
 
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -70,14 +72,10 @@ public class ListDebateUseCaseTest {
                 () -> assertEquals(2, result.content().size()),
                 () -> assertEquals(debate.getId(), summary.id()),
                 () -> assertEquals(2, summary.participantViewList().size()),
-                () -> assertEquals(
-                        "alice",
-                        summary.participantViewList().getFirst().username()
-                ),
-                () -> assertEquals(
-                        "bob",
-                        summary.participantViewList().getLast().username()
-                )
+                () -> assertEquals(Set.of(
+                        new ParticipantSummary(firstUserId, "alice", DebateSide.FOR),
+                        new ParticipantSummary(secondUserId, "bob", DebateSide.AGAINST)
+                ), Set.copyOf(summary.participantViewList()))
         );
 
     }

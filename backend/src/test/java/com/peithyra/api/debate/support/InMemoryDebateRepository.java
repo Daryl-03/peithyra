@@ -41,8 +41,7 @@ public class InMemoryDebateRepository implements DebateRepository {
     @Override
     public boolean existsByParticipantIdAndStatusIn(UUID creatorId, Set<DebateStatus> statuses) {
         return debates.values().stream()
-                .anyMatch(debate -> debate.getParticipants().stream()
-                        .anyMatch(participant -> participant.userId().equals(creatorId)) &&
+                .anyMatch(debate -> debate.getParticipants().containsKey(creatorId) &&
                         statuses.contains(debate.getStatus()));
     }
 

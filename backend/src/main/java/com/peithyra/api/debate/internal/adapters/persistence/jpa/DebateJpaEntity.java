@@ -8,9 +8,10 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.BatchSize;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "debates")
@@ -39,7 +40,8 @@ public class DebateJpaEntity {
             joinColumns = @JoinColumn(name = "debate_id")
     )
     @BatchSize(size = 50)
-    private List<ParticipantJpaEmbeddable> participants;
+    @MapKeyColumn(name = "user_id")
+    private Map<UUID, ParticipantJpaEmbeddable> participants;
 
     @Override
     public boolean equals(Object o) {
@@ -69,9 +71,11 @@ public class DebateJpaEntity {
         entity.turnTimeLimitSeconds = debate.getFormat().turnTimeLimitSeconds();
         entity.participantsPerSide = debate.getFormat().participantsPerSide();
         entity.activeTurn = debate.getActiveTurn() != null ? ActiveTurnEmbeddable.fromDomain(debate.getActiveTurn()) : null;
-        entity.participants = debate.getParticipants().stream()
-                .map(ParticipantJpaEmbeddable::fromDomain)
-                .toList();
+        entity.participants = debate.getParticipants().entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> ParticipantJpaEmbeddable.fromDomain(entry.getValue())
+                ));
 
         return entity;
     }
@@ -80,7 +84,7 @@ public class DebateJpaEntity {
         return id;
     }
 
-    public List<ParticipantJpaEmbeddable> getParticipants() {
+    public Map<UUID, ParticipantJpaEmbeddable> getParticipants() {
         return participants;
     }
 
@@ -94,9 +98,12 @@ public class DebateJpaEntity {
                 entity.creatorId
         )
                 .withStatus(entity.status)
-                .withParticipants(entity.participants.stream()
-                        .map(ParticipantJpaEmbeddable::toDomain)
-                        .toList())
+                .withParticipants(entity.participants.entrySet().stream()
+                        .collect(Collectors.toMap(
+                                Map.Entry::getKey,
+                                entry -> ParticipantJpaEmbeddable.toDomain(entry.getValue(), entry.getKey())
+                        ))
+                )
                 .withStartedAt(entity.startedAt)
                 .withEndedAt(entity.endedAt)
                 .withUpdatedAt(entity.updatedAt)

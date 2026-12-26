@@ -7,7 +7,6 @@ import com.peithyra.api.debate.internal.application.dto.ParticipantSummary;
 import com.peithyra.api.debate.internal.application.port.out.DebateRepository;
 import com.peithyra.api.debate.internal.application.port.out.UserPort;
 import com.peithyra.api.debate.internal.domain.Debate;
-import com.peithyra.api.debate.internal.domain.Participant;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,10 +32,7 @@ public class ListDebatesUseCase {
         }
 
         var participantsIds = debatesPage.content().stream()
-                .flatMap(
-                        debate -> debate.getParticipants().stream()
-                                .map(Participant::userId)
-                )
+                .flatMap(debate -> debate.getParticipants().keySet().stream())
                 .collect(Collectors.toSet());
 
         Map<UUID, String> participantUsernames = userPort.findUsernamesByIds(participantsIds);
@@ -49,7 +45,7 @@ public class ListDebatesUseCase {
                                 debate.getStatus(),
                                 debate.getCreatorId(),
                                 debate.getCreatedAt(),
-                                debate.getParticipants().stream()
+                                debate.getParticipants().values().stream()
                                         .map(participant -> new ParticipantSummary(
                                                 participant.userId(),
                                                 participantUsernames.getOrDefault(participant.userId(), "unknown"),

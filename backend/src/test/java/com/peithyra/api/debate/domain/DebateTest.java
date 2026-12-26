@@ -19,7 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -63,7 +63,7 @@ public class DebateTest {
                 () -> assertEquals(DebateStatus.WAITING_FOR_READY, debate.getStatus()),
                 () -> assertEquals(2, debate.getParticipants().size()),
                 () -> assertNull(debate.getStartedAt()),
-                () -> assertTrue(debate.getParticipants().stream().noneMatch(p -> p.isReady()))
+                () -> assertTrue(debate.getParticipants().values().stream().noneMatch(p -> p.isReady()))
         );
     }
 
@@ -135,18 +135,18 @@ public class DebateTest {
     @Test
     void shouldMarkOnlyRequestedParticipantReadyAndPreserveTheirDetails() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
-        var original = debate.getParticipants().getLast();
-        var other = debate.getParticipants().getFirst();
+        var original = opponentOf(debate);
+        var other = debate.getParticipants().get(debate.getCreatorId());
 
         debate.setParticipantReady(original.userId(), true);
 
-        var ready = debate.getParticipants().getLast();
+        var ready = debate.getParticipants().get(original.userId());
         assertAll(
                 () -> assertTrue(ready.isReady()),
                 () -> assertEquals(original.userId(), ready.userId()),
                 () -> assertEquals(original.side(), ready.side()),
                 () -> assertEquals(original.joinedAt(), ready.joinedAt()),
-                () -> assertEquals(other, debate.getParticipants().getFirst()),
+                () -> assertEquals(other, debate.getParticipants().get(debate.getCreatorId())),
                 () -> assertTrue(debate.getUpdatedAt().isAfter(Instant.EPOCH)),
                 () -> assertEquals(DebateStatus.WAITING_FOR_READY, debate.getStatus()),
                 () -> assertNull(debate.getStartedAt())
@@ -156,9 +156,9 @@ public class DebateTest {
     @Test
     void shouldLeaveStateUnchangedWhenParticipantConfirmsTwice() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
-        UUID userId = debate.getParticipants().getFirst().userId();
+        UUID userId = debate.getCreatorId();
         debate.setParticipantReady(userId, true);
-        var participants = List.copyOf(debate.getParticipants());
+        var participants = Map.copyOf(debate.getParticipants());
         var updatedAt = debate.getUpdatedAt();
 
         debate.setParticipantReady(userId, true);
@@ -170,7 +170,7 @@ public class DebateTest {
     @Test
     void shouldRejectReadinessFromNonParticipantWithoutChangingState() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
-        var participants = List.copyOf(debate.getParticipants());
+        var participants = Map.copyOf(debate.getParticipants());
 
         UUID nonParticipantId = UUID.randomUUID();
         assertThrows(ParticipantNotFoundException.class, () -> debate.setParticipantReady(nonParticipantId, true));
@@ -183,9 +183,9 @@ public class DebateTest {
     @EnumSource(value = DebateStatus.class, names = "WAITING_FOR_READY", mode = EnumSource.Mode.EXCLUDE)
     void shouldRejectReadinessOutsideConfirmationPhase(DebateStatus status) {
         Debate debate = debateAwaitingConfirmation(status);
-        var participants = List.copyOf(debate.getParticipants());
+        var participants = Map.copyOf(debate.getParticipants());
 
-        UUID userId = participants.getFirst().userId();
+        UUID userId = debate.getCreatorId();
         assertThrows(DebateNotWaitingForReadyException.class,
                 () -> debate.setParticipantReady(userId, true));
 
@@ -197,11 +197,11 @@ public class DebateTest {
     @Test
     void shouldAutomaticallyStartWhenBothParticipantsAreReady() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
-        for (var participant : List.copyOf(debate.getParticipants())) {
+        for (var participant : debate.getParticipants().values()) {
             debate.setParticipantReady(participant.userId(), true);
         }
 
-        assertTrue(debate.getParticipants().stream().allMatch(Participant::isReady));
+        assertTrue(debate.getParticipants().values().stream().allMatch(Participant::isReady));
         assertEquals(DebateStatus.ONGOING, debate.getStatus());
         assertNotNull(debate.getStartedAt());
     }
@@ -210,7 +210,7 @@ public class DebateTest {
     @EnumSource(value = DebateStatus.class, names = {"WAITING_FOR_OPPONENT", "WAITING_FOR_READY"})
     void shouldCancelWithoutRemovingParticipants(DebateStatus status) {
         Debate debate = debateAwaitingConfirmation(status);
-        var participants = List.copyOf(debate.getParticipants());
+        var participants = Map.copyOf(debate.getParticipants());
 
         debate.cancel(debate.getCreatorId());
 
@@ -223,9 +223,9 @@ public class DebateTest {
     @Test
     void shouldRejectCancellationByOpponentOrOutsider() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
-        var participants = List.copyOf(debate.getParticipants());
+        var participants = Map.copyOf(debate.getParticipants());
 
-        UUID opponentId = participants.getLast().userId();
+        UUID opponentId = opponentOf(debate).userId();
         UUID outsiderId = UUID.randomUUID();
         assertThrows(DebateCreatorRequiredException.class, () -> debate.cancel(opponentId));
         assertThrows(ParticipantNotFoundException.class, () -> debate.cancel(outsiderId));
@@ -238,26 +238,26 @@ public class DebateTest {
     @Test
     void shouldRemoveOpponentResetReadinessAndAllowReplacement() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
-        var creator = debate.getParticipants().getFirst();
-        var opponent = debate.getParticipants().getLast();
+        var creator = debate.getParticipants().get(debate.getCreatorId());
+        var opponent = opponentOf(debate);
         debate.setParticipantReady(creator.userId(), true);
 
         debate.removeParticipant(opponent.userId());
 
-        assertEquals(List.of(creator), debate.getParticipants());
+        assertEquals(Map.of(creator.userId(), creator), debate.getParticipants());
         assertEquals(DebateStatus.WAITING_FOR_OPPONENT, debate.getStatus());
         assertTrue(debate.getUpdatedAt().isAfter(Instant.EPOCH));
         UUID replacementId = UUID.randomUUID();
         debate.addParticipant(opponent.side(), replacementId);
         assertEquals(DebateStatus.WAITING_FOR_READY, debate.getStatus());
-        assertEquals(replacementId, debate.getParticipants().getLast().userId());
-        assertTrue(debate.getParticipants().stream().noneMatch(Participant::isReady));
+        assertEquals(replacementId, debate.getParticipants().get(replacementId).userId());
+        assertTrue(debate.getParticipants().values().stream().noneMatch(Participant::isReady));
     }
 
     @Test
     void shouldRejectRemovingCreatorOrOutsider() {
         Debate debate = debateAwaitingConfirmation(DebateStatus.WAITING_FOR_READY);
-        var participants = List.copyOf(debate.getParticipants());
+        var participants = Map.copyOf(debate.getParticipants());
 
         UUID creatorId = debate.getCreatorId();
         UUID outsiderId = UUID.randomUUID();
@@ -273,10 +273,10 @@ public class DebateTest {
     @EnumSource(value = DebateStatus.class, names = {"ONGOING", "DONE", "CANCELED"})
     void shouldRejectCancellationAndRemovalOutsideWaitingPhase(DebateStatus status) {
         Debate debate = debateAwaitingConfirmation(status);
-        var participants = List.copyOf(debate.getParticipants());
+        var participants = Map.copyOf(debate.getParticipants());
 
         UUID creatorId = debate.getCreatorId();
-        UUID opponentId = participants.getLast().userId();
+        UUID opponentId = opponentOf(debate).userId();
         assertThrows(DebateNotWaitingException.class, () -> debate.cancel(creatorId));
         assertThrows(DebateNotWaitingException.class, () -> debate.removeParticipant(opponentId));
 
@@ -306,6 +306,12 @@ public class DebateTest {
         assertNull(debate.getStartedAt());
     }
 
+    private Participant opponentOf(Debate debate) {
+        return debate.getParticipants().values().stream()
+                .filter(p -> !p.userId().equals(debate.getCreatorId()))
+                .findFirst().orElseThrow();
+    }
+
     private Debate debateAwaitingConfirmation(DebateStatus status) {
         UUID creatorId = UUID.randomUUID();
         var creator = new Participant(creatorId, Instant.EPOCH, DebateSide.FOR);
@@ -313,7 +319,8 @@ public class DebateTest {
         return new Debate.ReconstructBuilder(UUID.randomUUID(), "A proposition", "", Instant.EPOCH, creatorId)
                 .withStatus(status)
                 .withParticipants(status == DebateStatus.WAITING_FOR_OPPONENT
-                        ? List.of(creator) : List.of(creator, opponent))
+                        ? Map.of(creatorId, creator)
+                        : Map.of(creatorId, creator, opponent.userId(), opponent))
                 .withUpdatedAt(Instant.EPOCH)
                 .withFormat(new DebateFormat(3, 60))
                 .build();

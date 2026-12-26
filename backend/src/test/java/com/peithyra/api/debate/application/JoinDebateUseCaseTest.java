@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import com.peithyra.api.debate.internal.application.dto.JoinDebateCommand;
 import java.time.Instant;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,8 +30,7 @@ class JoinDebateUseCaseTest {
         useCase.execute(new JoinDebateCommand(target.getId(), userId, creatorSide == DebateSide.FOR ? DebateSide.AGAINST : DebateSide.FOR));
 
         Debate saved = repository.findById(target.getId()).orElseThrow();
-        Participant joined = saved.getParticipants().stream()
-                .filter(p -> p.userId().equals(userId)).findFirst().orElseThrow();
+        Participant joined = saved.getParticipants().get(userId);
         assertAll(
                 () -> assertEquals(2, saved.getParticipants().size()),
                 () -> assertEquals(creatorSide == DebateSide.FOR ? DebateSide.AGAINST : DebateSide.FOR, joined.side()),
@@ -87,7 +86,7 @@ class JoinDebateUseCaseTest {
     void shouldRejectUnavailableDebateWithoutChangingParticipants(DebateStatus status) {
         Debate target = existingDebate(status, UUID.randomUUID());
         repository.save(target);
-        var participants = List.copyOf(target.getParticipants());
+        var participants = Map.copyOf(target.getParticipants());
 
         JoinDebateCommand command = new JoinDebateCommand(target.getId(), UUID.randomUUID(), DebateSide.AGAINST);
         assertThrows(DebateNotJoinableException.class,
@@ -112,7 +111,7 @@ class JoinDebateUseCaseTest {
         Debate saved = repository.findById(debate.getId()).orElseThrow();
         assertEquals(3, saved.getParticipants().size());
         assertEquals(DebateStatus.WAITING_FOR_OPPONENT, saved.getStatus());
-        assertTrue(saved.getParticipants().stream().anyMatch(p -> p.userId().equals(teammateId) && p.side() == DebateSide.FOR));
+        assertEquals(DebateSide.FOR, saved.getParticipants().get(teammateId).side());
 
         useCase.execute(new JoinDebateCommand(debate.getId(), UUID.randomUUID(), DebateSide.AGAINST));
         assertEquals(DebateStatus.WAITING_FOR_READY, repository.findById(debate.getId()).orElseThrow().getStatus());
@@ -144,10 +143,10 @@ class JoinDebateUseCaseTest {
     private Debate existingDebate(DebateStatus status, UUID userId) {
         UUID creatorId = status == DebateStatus.WAITING_FOR_OPPONENT ? userId : UUID.randomUUID();
         Instant now = Instant.now();
+        var creator = new Participant(creatorId, now, DebateSide.FOR);
         var participants = status == DebateStatus.WAITING_FOR_OPPONENT
-                ? List.of(new Participant(userId, now, DebateSide.FOR))
-                : List.of(new Participant(creatorId, now, DebateSide.FOR),
-                        new Participant(userId, now, DebateSide.AGAINST));
+                ? Map.of(creatorId, creator)
+                : Map.of(creatorId, creator, userId, new Participant(userId, now, DebateSide.AGAINST));
         return new Debate.ReconstructBuilder(UUID.randomUUID(), "Existing debate", "", now, creatorId)
                 .withStatus(status)
                 .withParticipants(participants)

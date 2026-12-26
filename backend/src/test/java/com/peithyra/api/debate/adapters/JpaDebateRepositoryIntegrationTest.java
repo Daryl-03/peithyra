@@ -80,7 +80,7 @@ public class JpaDebateRepositoryIntegrationTest {
                 () -> assertEquals(
                         creatorId,
                         retrievedDebate.getParticipants()
-                                .getFirst()
+                                .get(creatorId)
                                 .userId()
                 ),
                 () -> assertEquals(format, retrievedDebate.getFormat())
@@ -167,7 +167,7 @@ public class JpaDebateRepositoryIntegrationTest {
                 () -> assertEquals(
                         creatorId,
                         retrievedDebate.getParticipants()
-                                .getFirst()
+                                .get(creatorId)
                                 .userId()
                 ),
                 () -> assertEquals(format, retrievedDebate.getFormat())
