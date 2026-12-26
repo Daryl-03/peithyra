@@ -46,10 +46,12 @@ public class DebateMessageController {
             @PathVariable UUID debateId,
             @RequestParam(defaultValue = "30") @Min(1) @Max(GetMessageHistoryUseCase.MAX_PAGE_SIZE) int limit,
             @RequestParam(required = false) @Nullable Instant beforeCreatedAt,
-            @RequestParam(required = false) @Nullable UUID beforeId
+            @RequestParam(required = false) @Nullable UUID beforeId,
+            @CurrentUser(required = false) @Nullable UserView currentUser
     ) {
         var cursor = toMessageCursor(beforeCreatedAt, beforeId);
-        return ResponseEntity.ok(getMessageHistoryUseCase.execute(debateId, cursor, limit));
+        var viewerId = currentUser == null ? null : currentUser.id();
+        return ResponseEntity.ok(getMessageHistoryUseCase.execute(debateId, cursor, limit, viewerId));
     }
 
     private static @Nullable MessageCursor toMessageCursor(@Nullable Instant beforeCreatedAt, @Nullable UUID beforeId) {
