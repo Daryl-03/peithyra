@@ -9,15 +9,17 @@ public record ActiveTurnChanged(
         UUID debateId,
         int turnNumber,
         int interventionNumber,
-        Instant startedAt
+        Instant startedAt,
+        Instant expiresAt
 ) implements DebateEvent {
 
-    public static ActiveTurnChanged from(ActiveTurn activeTurn) {
+    public static ActiveTurnChanged from(ActiveTurn activeTurn, Instant expiresAt) {
         return new ActiveTurnChanged(
                 activeTurn.debateId(),
                 activeTurn.turnNumber(),
                 activeTurn.interventionNumber(),
-                activeTurn.startedAt()
+                activeTurn.startedAt(),
+                expiresAt
         );
     }
 }

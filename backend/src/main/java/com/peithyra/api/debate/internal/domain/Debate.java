@@ -174,7 +174,7 @@ public class Debate {
         this.activeTurn = new ActiveTurn(this.id, 1, 1, instantNow.plusSeconds(SECONDS_BEFORE_FIRST_TURN));
         this.startedAt = instantNow;
         domainEvents.add(new DebateStatusChanged(id, status, startedAt));
-        domainEvents.add(ActiveTurnChanged.from(activeTurn));
+        domainEvents.add(ActiveTurnChanged.from(activeTurn, turnExpiresAt()));
     }
 
     private void requireOngoingDebate() {
@@ -195,8 +195,8 @@ public class Debate {
     public Message sendMessage(UUID userId, String content, Instant now) {
         requireOngoingDebate();
         Participant participant = requireParticipant(userId);
-        Instant deadline = activeTurn.startedAt().plusSeconds(format.turnTimeLimitSeconds());
-        requireActiveSpeaker(participant, now, deadline.plusMillis(GRACE_PERIOD_MILLI_SECONDS));
+        Instant deadline = turnDeadline();
+        requireActiveSpeaker(participant, now, turnExpiresAt());
 
         Message message = new Message(content, userId, this.id, now);
         domainEvents.add(new MessageSent(message.getContent(), userId, id));
@@ -208,6 +208,14 @@ public class Debate {
         return message;
     }
 
+    private Instant turnDeadline() {
+        return activeTurn.startedAt().plusSeconds(format.turnTimeLimitSeconds());
+    }
+
+    private Instant turnExpiresAt() {
+        return turnDeadline().plusMillis(GRACE_PERIOD_MILLI_SECONDS);
+    }
+
     private void advanceTurn(Instant now) {
         activeTurn = activeTurn.nextTurn(2, format.numberOfTurns(), now);
         if (activeTurn == null) {
@@ -215,9 +223,25 @@ public class Debate {
             endedAt = now;
             domainEvents.add(new DebateStatusChanged(id, status, endedAt));
         } else {
-            domainEvents.add(ActiveTurnChanged.from(activeTurn));
+            domainEvents.add(ActiveTurnChanged.from(activeTurn, turnExpiresAt()));
         }
         updatedAt = now;
+    }
+
+    private boolean matchesActiveTurn(int expectedTurnNumber, int expectedInterventionNumber) {
+        return activeTurn != null
+                && activeTurn.turnNumber() == expectedTurnNumber
+                && activeTurn.interventionNumber() == expectedInterventionNumber;
+    }
+
+    public boolean expireTurn(int expectedTurnNumber, int expectedInterventionNumber, Instant now) {
+        if (status != DebateStatus.ONGOING
+                || !matchesActiveTurn(expectedTurnNumber, expectedInterventionNumber)
+                || now.isBefore(turnExpiresAt())) {
+            return false;
+        }
+        advanceTurn(now);
+        return true;
     }
 
     public boolean endTurn(
@@ -231,11 +255,10 @@ public class Debate {
             return false;
         }
         requireOngoingDebate();
-        if (activeTurn.turnNumber() != expectedTurnNumber
-                || activeTurn.interventionNumber() != expectedInterventionNumber) {
+        if (!matchesActiveTurn(expectedTurnNumber, expectedInterventionNumber)) {
             return false;
         }
-        Instant deadline = activeTurn.startedAt().plusSeconds(format.turnTimeLimitSeconds());
+        Instant deadline = turnDeadline();
         requireActiveSpeaker(participant, now, deadline);
         advanceTurn(now);
         return true;

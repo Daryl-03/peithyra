@@ -1,4 +1,6 @@
 spring:
+  main:
+    keep-alive: true
   application:
     name: backend
   jpa:
@@ -13,6 +15,9 @@ spring:
         jwt:
           issuer-uri: ${KINDE_ISSUER_URI}
           jwk-set-uri: ${KINDE_JWK_SET_URI}
+  threads:
+    virtual:
+      enabled: true
 
 logging:
   pattern:

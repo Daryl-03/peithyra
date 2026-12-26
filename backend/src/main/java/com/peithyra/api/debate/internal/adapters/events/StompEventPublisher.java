@@ -37,6 +37,7 @@ public class StompEventPublisher implements DebateEventPublisher {
         simpTemplate.convertAndSend(DESTINATION_PREFIX + event.debateId(), body);
     }
 
+    @SuppressWarnings("java:S1192")
     private static Map<String, Object> payload(DebateEvent event) {
         return switch (event) {
             case ParticipantReadyChanged(var debateId, var participantId, var isReady) -> Map.of(
@@ -45,7 +46,7 @@ public class StompEventPublisher implements DebateEventPublisher {
             case DebateStatusChanged(var debateId, var newStatus, var changedAt) -> Map.of(
                     "type", "debate_status_changed", "debateId", debateId,
                     "newStatus", newStatus, "changedAt", changedAt);
-            case ActiveTurnChanged(var debateId, var turnNumber, var interventionNumber, var startedAt) -> Map.of(
+            case ActiveTurnChanged(var debateId, var turnNumber, var interventionNumber, var startedAt, _) -> Map.of(
                     "type", "active_turn_changed", "debateId", debateId,
                     "turnNumber", turnNumber, "interventionNumber", interventionNumber,
                     "startedAt", startedAt);

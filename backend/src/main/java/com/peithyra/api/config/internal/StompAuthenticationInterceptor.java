@@ -6,7 +6,6 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
-import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
@@ -41,7 +40,7 @@ public class StompAuthenticationInterceptor implements ChannelInterceptor {
     public @Nullable Message<?> preSend(Message<?> message, MessageChannel channel) {
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
 
-        if (accessor == null) {
+        if (accessor == null || accessor.getCommand() == null) {
             throw new IllegalStateException("Missing STOMP accessor");
         }
 
@@ -49,7 +48,7 @@ public class StompAuthenticationInterceptor implements ChannelInterceptor {
             case CONNECT -> handleConnect(accessor);
             case SUBSCRIBE -> handleSubscribe(accessor);
             case SEND -> throw new AccessDeniedException("Client messages are not allowed");
-            case null -> {}
+
             default -> {
                 // No action needed for other commands
             }
@@ -93,7 +92,7 @@ public class StompAuthenticationInterceptor implements ChannelInterceptor {
     }
 
     private static @NonNull String getDebateIdStr(StompHeaderAccessor accessor) {
-        if (accessor.getUser() == null || !(accessor.getUser() instanceof JwtAuthenticationToken)) {
+        if (!(accessor.getUser() instanceof JwtAuthenticationToken)) {
             throw new BadCredentialsException("Missing or invalid authentication for subscription");
         }
 
@@ -103,7 +102,6 @@ public class StompAuthenticationInterceptor implements ChannelInterceptor {
             throw new AccessDeniedException("Invalid subscription destination: " + destination);
         }
 
-        String debateIdStr = destination.substring(DEBATE_TOPIC_PREFIX.length());
-        return debateIdStr;
+        return destination.substring(DEBATE_TOPIC_PREFIX.length());
     }
 }
