@@ -5,6 +5,7 @@ import com.peithyra.api.debate.internal.application.dto.ParticipantDetails;
 import com.peithyra.api.debate.internal.application.exception.DebateNotFoundException;
 import com.peithyra.api.debate.internal.application.port.out.DebateRepository;
 import com.peithyra.api.debate.internal.application.port.out.UserPort;
+import com.peithyra.api.debate.internal.domain.policy.DebateAccessPolicy;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -21,6 +22,7 @@ public class ReadDebateUseCase {
 
     public DebateDetails execute(UUID debateId) {
         var debate = debateRepository.findById(debateId)
+                .filter(DebateAccessPolicy::canView)
                 .orElseThrow(() -> new DebateNotFoundException("Debate not found"));
 
         var participants = debate.getParticipants();

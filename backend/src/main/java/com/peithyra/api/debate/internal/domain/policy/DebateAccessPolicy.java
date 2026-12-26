@@ -21,10 +21,6 @@ public final class DebateAccessPolicy {
             DebateStatus.WAITING_FOR_OPPONENT,
             DebateStatus.DONE
     ));
-    private static final Set<DebateStatus> MESSAGE_READABLE_STATUSES = Collections.unmodifiableSet(EnumSet.of(
-            DebateStatus.ONGOING,
-            DebateStatus.DONE
-    ));
 
     public static Set<DebateStatus> getViewableStatuses() {
         return VIEWABLE_STATUSES;
@@ -38,7 +34,7 @@ public final class DebateAccessPolicy {
     }
 
     public static boolean canReadMessages(Debate debate) {
-        return MESSAGE_READABLE_STATUSES.contains(debate.getStatus());
+        return canView(debate);
     }
 
     public static boolean canSubscribe(Debate debate) {

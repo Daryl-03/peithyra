@@ -32,7 +32,14 @@ public class DebateController {
     private final LeaveDebateUseCase leaveDebateUseCase;
     private final SetParticipantReadyUseCase setParticipantReadyUseCase;
 
-    public DebateController(CreateDebateUseCase createDebateUseCase, ListDebatesUseCase listDebatesUseCase, ReadDebateUseCase readDebateUseCase, JoinDebateUseCase joinDebateUseCase, LeaveDebateUseCase leaveDebateUseCase, SetParticipantReadyUseCase setParticipantReadyUseCase) {
+    public DebateController(
+            CreateDebateUseCase createDebateUseCase,
+            ListDebatesUseCase listDebatesUseCase,
+            ReadDebateUseCase readDebateUseCase,
+            JoinDebateUseCase joinDebateUseCase,
+            LeaveDebateUseCase leaveDebateUseCase,
+            SetParticipantReadyUseCase setParticipantReadyUseCase
+    ) {
         this.createDebateUseCase = createDebateUseCase;
         this.listDebatesUseCase = listDebatesUseCase;
         this.readDebateUseCase = readDebateUseCase;

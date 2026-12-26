@@ -21,6 +21,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET,"/api/debates").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/debates/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/debates/{id}/messages").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/ws").permitAll()
                         .anyRequest().authenticated()

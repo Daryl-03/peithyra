@@ -13,7 +13,7 @@ public class Message {
     private final UUID debateId;
     private final Instant createdAt;
 
-    private static final int MAX_CONTENT_LENGTH = 500;
+    public static final int MAX_CONTENT_LENGTH = 500;
 
     public Message(String content, UUID userId, UUID debateId, Instant createdAt) {
         this(UUID.randomUUID(), content, userId, debateId, createdAt);
