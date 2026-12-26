@@ -8,6 +8,7 @@ import com.peithyra.api.debate.internal.domain.exceptions.DebateNotJoinableExcep
 import com.peithyra.api.debate.internal.application.port.in.JoinDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.LeaveDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.CreateDebateUseCase;
+import com.peithyra.api.debate.internal.application.port.in.EndTurnUseCase;
 import com.peithyra.api.debate.internal.application.port.in.ListDebatesUseCase;
 import com.peithyra.api.config.internal.security.SecurityConfig;
 import com.peithyra.api.debate.internal.application.port.in.ReadDebateUseCase;
@@ -77,6 +78,9 @@ public class DebateControllerTest {
 
     @MockitoBean
     private SetParticipantReadyUseCase setParticipantReadyUseCase;
+
+    @MockitoBean
+    private EndTurnUseCase endTurnUseCase;
 
     @Test
     void shouldSetReadinessForAuthenticatedUser() throws Exception {

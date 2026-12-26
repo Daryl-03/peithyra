@@ -1,10 +1,12 @@
 package com.peithyra.api.debate.internal.adapters.web;
 
 import com.peithyra.api.debate.internal.adapters.web.dto.CreateDebateRequest;
+import com.peithyra.api.debate.internal.adapters.web.dto.EndTurnRequest;
 import com.peithyra.api.debate.internal.adapters.web.dto.JoinDebateRequest;
 import com.peithyra.api.debate.internal.adapters.web.dto.SetParticipantReadyRequest;
 import com.peithyra.api.debate.internal.application.dto.*;
 import com.peithyra.api.debate.internal.application.port.in.CreateDebateUseCase;
+import com.peithyra.api.debate.internal.application.port.in.EndTurnUseCase;
 import com.peithyra.api.debate.internal.application.port.in.JoinDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.LeaveDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.ListDebatesUseCase;
@@ -31,6 +33,7 @@ public class DebateController {
     private final JoinDebateUseCase joinDebateUseCase;
     private final LeaveDebateUseCase leaveDebateUseCase;
     private final SetParticipantReadyUseCase setParticipantReadyUseCase;
+    private final EndTurnUseCase endTurnUseCase;
 
     public DebateController(
             CreateDebateUseCase createDebateUseCase,
@@ -38,7 +41,8 @@ public class DebateController {
             ReadDebateUseCase readDebateUseCase,
             JoinDebateUseCase joinDebateUseCase,
             LeaveDebateUseCase leaveDebateUseCase,
-            SetParticipantReadyUseCase setParticipantReadyUseCase
+            SetParticipantReadyUseCase setParticipantReadyUseCase,
+            EndTurnUseCase endTurnUseCase
     ) {
         this.createDebateUseCase = createDebateUseCase;
         this.listDebatesUseCase = listDebatesUseCase;
@@ -46,6 +50,7 @@ public class DebateController {
         this.joinDebateUseCase = joinDebateUseCase;
         this.leaveDebateUseCase = leaveDebateUseCase;
         this.setParticipantReadyUseCase = setParticipantReadyUseCase;
+        this.endTurnUseCase = endTurnUseCase;
     }
 
     @PostMapping
@@ -85,5 +90,15 @@ public class DebateController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setParticipantReady(@PathVariable UUID debateId, @RequestBody @Valid SetParticipantReadyRequest request, @CurrentUser UserView currentUser) {
         setParticipantReadyUseCase.execute(debateId, currentUser.id(), request.ready());
+    }
+
+    @PostMapping("/{debateId}/end-turn")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void endTurn(
+            @PathVariable UUID debateId,
+            @RequestBody @Valid EndTurnRequest request,
+            @CurrentUser UserView currentUser
+    ) {
+        endTurnUseCase.execute(debateId, currentUser.id(), request.turnNumber(), request.interventionNumber());
     }
 }
