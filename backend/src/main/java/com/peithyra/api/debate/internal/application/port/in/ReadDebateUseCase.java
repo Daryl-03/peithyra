@@ -1,5 +1,6 @@
 package com.peithyra.api.debate.internal.application.port.in;
 
+import com.peithyra.api.debate.internal.application.dto.ActiveTurnDetails;
 import com.peithyra.api.debate.internal.application.dto.DebateDetails;
 import com.peithyra.api.debate.internal.application.dto.ParticipantDetails;
 import com.peithyra.api.debate.internal.application.exception.DebateNotFoundException;
@@ -27,6 +28,7 @@ public class ReadDebateUseCase {
 
         var participants = debate.getParticipants();
         var participantUsernames = userPort.findUsernamesByIds(participants.keySet());
+        var turn = debate.getActiveTurn();
 
         return new DebateDetails(
                 debate.getId(),
@@ -36,6 +38,9 @@ public class ReadDebateUseCase {
                 debate.getFormat(),
                 debate.getCreatorId(),
                 debate.getCreatedAt(),
+                turn == null ? null : new ActiveTurnDetails(
+                        turn.turnNumber(), turn.interventionNumber(), turn.startedAt()
+                ),
                 participants.values().stream()
                         .map(participant -> new ParticipantDetails(
                                 participant.userId(),

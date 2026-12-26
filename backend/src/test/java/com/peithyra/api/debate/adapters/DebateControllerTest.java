@@ -456,6 +456,7 @@ public class DebateControllerTest {
                         debateFormat,
                         creatorId,
                         Instant.now(),
+                        null,
                         List.of(new ParticipantDetails(
                                 creatorId,
                                 "John Doe",
