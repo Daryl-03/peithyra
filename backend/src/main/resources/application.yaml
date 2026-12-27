@@ -19,6 +19,13 @@ spring:
     virtual:
       enabled: true
 
+springdoc:
+  api-docs:
+    enabled: false
+
+scalar:
+  enabled: false
+
 logging:
   pattern:
     level: "%5p [requestId=%X{requestId}]"

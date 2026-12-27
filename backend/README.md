@@ -25,6 +25,7 @@ SPRING_DATASOURCE_USERNAME=peithyra
 SPRING_DATASOURCE_PASSWORD=peithyra
 KINDE_ISSUER_URI=https://your-tenant.kinde.com
 KINDE_JWK_SET_URI=https://your-tenant.kinde.com/.well-known/jwks.json
+PEITHYRA_WEBSOCKET_ALLOWED_ORIGINS=http://localhost:3000
 ```
 
 Match the database credentials to the root Compose `.env` and use your Kinde tenant. Spring Boot does not automatically load that `.env` when launched with Gradle.
@@ -37,9 +38,24 @@ $env:SPRING_DATASOURCE_USERNAME = "peithyra"
 $env:SPRING_DATASOURCE_PASSWORD = "peithyra"
 $env:KINDE_ISSUER_URI = "https://your-tenant.kinde.com"
 $env:KINDE_JWK_SET_URI = "https://your-tenant.kinde.com/.well-known/jwks.json"
+$env:PEITHYRA_WEBSOCKET_ALLOWED_ORIGINS = "http://localhost:3000"
 ```
 
 On Linux/macOS, set each variable with `export NAME=value` instead. Flyway applies migrations from `src/main/resources/db/migration` at startup.
+
+## Local API reference
+
+Enable the `dev` Spring profile in your IDE or start the backend from this directory with the environment above.
+
+```powershell
+.\gradlew.bat bootRun --args="--spring.profiles.active=dev"
+```
+
+Open [Scalar](http://localhost:8080/scalar) to try the HTTP endpoints. The OpenAPI document is available as [JSON](http://localhost:8080/v3/api-docs) and [YAML](http://localhost:8080/v3/api-docs.yaml). These routes are disabled by default. Keep the `dev` profile local.
+
+Enter a Kinde access token in the Bearer authentication field for protected calls. Omit the token for anonymous reads. Message history accepts either mode and includes the viewer's own reaction when authenticated. Test requests use the running backend and can change its data.
+
+See the [STOMP contracts](../docs/realtime/websocket.md) for live events.
 
 ## Gradle commands
 

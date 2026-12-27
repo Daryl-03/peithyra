@@ -3,6 +3,7 @@ package com.peithyra.api.config.internal.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
@@ -14,7 +15,11 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment environment) {
+        if (environment.matchesProfiles("dev")) {
+            http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET,
+                    "/scalar", "/scalar/scalar.js", "/v3/api-docs", "/v3/api-docs.yaml").permitAll());
+        }
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

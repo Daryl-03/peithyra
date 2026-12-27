@@ -1,0 +1,13 @@
+springdoc:
+  api-docs:
+    enabled: true
+  paths-to-match: /api/**,/identity/**
+  override-with-generic-response: false
+  default-produces-media-type: application/json
+
+scalar:
+  enabled: true
+  page-title: Peithyra API
+  telemetry: false
+  persist-auth: false
+  with-default-fonts: false

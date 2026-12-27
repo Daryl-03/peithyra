@@ -1,5 +1,6 @@
 package com.peithyra.api.debate.internal.adapters.web;
 
+import com.peithyra.api.debate.internal.adapters.web.dto.ApiErrorResponse;
 import com.peithyra.api.debate.internal.adapters.web.dto.CreateDebateRequest;
 import com.peithyra.api.debate.internal.adapters.web.dto.EndTurnRequest;
 import com.peithyra.api.debate.internal.adapters.web.dto.JoinDebateRequest;
@@ -14,6 +15,9 @@ import com.peithyra.api.debate.internal.application.port.in.ReadDebateUseCase;
 import com.peithyra.api.debate.internal.application.port.in.SetParticipantReadyUseCase;
 import com.peithyra.api.identity.UserView;
 import com.peithyra.api.identity.web.CurrentUser;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
@@ -54,6 +58,9 @@ public class DebateController {
     }
 
     @PostMapping
+    @ApiResponse(responseCode = "201", description = "Debate created", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "Already participating in an active debate",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     public ResponseEntity<CreateDebateResponse> createDebate(@RequestBody @Valid CreateDebateRequest request, @CurrentUser UserView currentUser) {
         CreateDebateResponse response = createDebateUseCase.execute(request.toCommand(currentUser.id()));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -76,23 +83,27 @@ public class DebateController {
     }
 
     @PostMapping("/{debateId}/join")
+    @ApiResponse(responseCode = "409", description = "Debate or requested side unavailable, or already participating")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void joinDebate(@PathVariable UUID debateId, @RequestBody @Valid JoinDebateRequest request, @CurrentUser UserView currentUser) {
         joinDebateUseCase.execute(request.toCommand(debateId, currentUser.id()));
     }
 
     @PostMapping("/{debateId}/leave")
+    @ApiResponse(responseCode = "409", description = "Debate is no longer waiting")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void leaveDebate(@PathVariable UUID debateId, @CurrentUser UserView currentUser) {
         leaveDebateUseCase.execute(debateId, currentUser.id());
     }
     @PutMapping("/{debateId}/ready")
+    @ApiResponse(responseCode = "409", description = "Debate is not waiting for readiness")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setParticipantReady(@PathVariable UUID debateId, @RequestBody @Valid SetParticipantReadyRequest request, @CurrentUser UserView currentUser) {
         setParticipantReadyUseCase.execute(debateId, currentUser.id(), request.ready());
     }
 
     @PostMapping("/{debateId}/end-turn")
+    @ApiResponse(responseCode = "409", description = "Debate or intervention is not active")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void endTurn(
             @PathVariable UUID debateId,

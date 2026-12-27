@@ -7,6 +7,8 @@ import com.peithyra.api.debate.internal.application.port.in.GetMessageHistoryUse
 import com.peithyra.api.debate.internal.application.port.in.SendMessageUseCase;
 import com.peithyra.api.identity.UserView;
 import com.peithyra.api.identity.web.CurrentUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -32,6 +34,7 @@ public class DebateMessageController {
     }
 
     @PostMapping
+    @ApiResponse(responseCode = "409", description = "Debate or intervention is not active")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void sendMessage(
             @PathVariable UUID debateId,
@@ -42,6 +45,7 @@ public class DebateMessageController {
     }
 
     @GetMapping
+    @Operation(description = "Newest messages first. Pass both beforeCreatedAt and beforeId from nextCursor for older messages. A token enables personalized reactions.")
     public ResponseEntity<MessagePage> getMessageHistory(
             @PathVariable UUID debateId,
             @RequestParam(defaultValue = "30") @Min(1) @Max(GetMessageHistoryUseCase.MAX_PAGE_SIZE) int limit,
