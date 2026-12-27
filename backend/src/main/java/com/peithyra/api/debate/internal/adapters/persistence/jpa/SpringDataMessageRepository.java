@@ -10,6 +10,8 @@ import java.util.UUID;
 
 public interface SpringDataMessageRepository extends JpaRepository<MessageJpaEntity, UUID> {
 
+    boolean existsByIdAndDebateId(UUID messageId, UUID debateId);
+
     @Query("""
     SELECT m
     FROM MessageJpaEntity m

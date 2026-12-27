@@ -26,6 +26,12 @@ public class JpaMessageRepository implements MessageRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean existsByIdAndDebateId(UUID messageId, UUID debateId) {
+        return repository.existsByIdAndDebateId(messageId, debateId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Message> findMessages(UUID debateId, @Nullable MessageCursor cursor, int limit) {
         if (limit < 1) {
             throw new IllegalArgumentException("Message limit must be positive");

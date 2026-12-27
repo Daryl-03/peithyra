@@ -10,6 +10,8 @@ import java.util.UUID;
 public interface MessageRepository {
     void save(Message message);
 
+    boolean existsByIdAndDebateId(UUID messageId, UUID debateId);
+
     /**
      * Returns messages in descending (createdAt, id) order, strictly before the cursor.
      * A null cursor starts at the newest message.

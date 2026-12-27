@@ -4,6 +4,7 @@ import com.peithyra.api.TestcontainersConfiguration;
 import com.peithyra.api.debate.internal.application.dto.ReactionSummary;
 import com.peithyra.api.debate.internal.application.port.out.ReactionRepository;
 import com.peithyra.api.debate.internal.domain.Reaction;
+import com.peithyra.api.debate.internal.domain.ReactionChange;
 import com.peithyra.api.debate.internal.domain.ReactionType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Import(TestcontainersConfiguration.class)
@@ -69,8 +69,8 @@ class JpaReactionRepositoryIntegrationTest {
     void shouldStoreEachReactionTypeOnlyOnce(ReactionType type) {
         var reaction = new Reaction(messageId, spectatorId, type);
         assertTrue(storedTypes(messageId, spectatorId).isEmpty());
-        assertTrue(reactions.save(reaction));
-        assertFalse(reactions.save(reaction));
+        assertEquals(new ReactionChange(null, type), reactions.save(reaction).orElseThrow());
+        assertTrue(reactions.save(reaction).isEmpty());
         assertStored(reaction);
         assertEquals(new ReactionSummary(Map.of(type, 1L), type),
                 reactions.findSummariesByMessageIds(Set.of(messageId), spectatorId).get(messageId));
@@ -115,9 +115,9 @@ class JpaReactionRepositoryIntegrationTest {
         var replacement = new Reaction(messageId, spectatorId, ReactionType.GOOD_POINT);
         reactions.save(original);
         assertStored(original);
-        assertTrue(reactions.save(replacement));
+        assertEquals(new ReactionChange(original.type(), replacement.type()), reactions.save(replacement).orElseThrow());
         assertStored(replacement);
-        assertFalse(reactions.save(replacement));
+        assertTrue(reactions.save(replacement).isEmpty());
     }
 
     @Test
@@ -128,8 +128,9 @@ class JpaReactionRepositoryIntegrationTest {
         reactions.save(otherMessage);
         reactions.save(new Reaction(messageId, spectatorId, ReactionType.DISAGREE));
 
-        assertTrue(reactions.delete(messageId, spectatorId));
-        assertFalse(reactions.delete(messageId, spectatorId));
+        assertEquals(new ReactionChange(ReactionType.DISAGREE, null),
+                reactions.delete(messageId, spectatorId).orElseThrow());
+        assertTrue(reactions.delete(messageId, spectatorId).isEmpty());
         assertTrue(storedTypes(messageId, spectatorId).isEmpty());
         assertStored(otherUser);
         assertStored(otherMessage);

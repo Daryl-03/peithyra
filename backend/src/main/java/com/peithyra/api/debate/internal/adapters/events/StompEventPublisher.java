@@ -6,6 +6,7 @@ import com.peithyra.api.debate.internal.domain.events.DebateEvent;
 import com.peithyra.api.debate.internal.domain.events.DebateStatusChanged;
 import com.peithyra.api.debate.internal.domain.events.MessageSent;
 import com.peithyra.api.debate.internal.domain.events.ParticipantReadyChanged;
+import com.peithyra.api.debate.internal.domain.events.ReactionChanged;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
@@ -50,6 +51,9 @@ public class StompEventPublisher implements DebateEventPublisher {
                     "type", "active_turn_changed", "debateId", debateId,
                     "turnNumber", turnNumber, "interventionNumber", interventionNumber,
                     "startedAt", startedAt);
+            case ReactionChanged(var debateId, var messageId, var change) -> Map.of(
+                    "type", "reaction_changed", "debateId", debateId,
+                    "messageId", messageId, "changes", change.deltas());
             case MessageSent(var content, var userId, var debateId) -> Map.of(
                     "type", "message_event", "debateId", debateId,
                     "userId", userId, "content", content);
