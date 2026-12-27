@@ -17,23 +17,23 @@ export default async function DebatePage({
     const id = debateIdSchema.safeParse((await params).id);
     if (!id.success) notFound();
 
-    const [authenticated, state, debate] = await Promise.all([
-        getKindeServerSession().isAuthenticated(),
-        getCurrentProfile(),
+    const authenticated = await getKindeServerSession().isAuthenticated();
+    const [state, debate] = await Promise.all([
+        authenticated ? getCurrentProfile() : null,
         getDebateById(id.data).catch((error) => {
             unstable_rethrow(error);
             return null;
         }),
     ]);
     if (debate?.status === "CANCELED") redirect("/agora");
-    const profile = state.status === "ready" ? state.profile : null;
+    const profile = state?.status === "ready" ? state.profile : null;
 
     return (
         <DebateRoom
             authenticated={!!authenticated}
             username={profile?.username}
         >
-            {debate && state.status !== "error" ? (
+            {debate && state?.status !== "error" ? (
                 <DebateProposal debate={debate} viewerId={profile?.id} />
             ) : (
                 <p
