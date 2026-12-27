@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { DebateSession } from "../../hooks/use-debate-session";
 import type { Message } from "../../model/conversation";
@@ -15,10 +15,12 @@ export function MessageThread({
     session,
     viewerId,
     composing,
+    children,
 }: {
     session: DebateSession;
     viewerId?: string;
     composing: boolean;
+    children?: ReactNode;
 }) {
     const { debate, history } = session;
     const { messages, loading, error, loadOlder } = history;
@@ -28,16 +30,17 @@ export function MessageThread({
     const first = messages[0]?.id;
     const last = messages.at(-1)?.id;
     const done = debate.status === "DONE";
+    const archive = done && !children;
     const anchor = useRef<{ id: string; top: number } | null>(null);
     useLayoutEffect(() => {
         const el = list.current;
-        if (!el || done || typeof ResizeObserver === "undefined") return;
+        if (!el || archive || typeof ResizeObserver === "undefined") return;
         const observer = new ResizeObserver(() => {
             if (atBottom.current) el.scrollTop = el.scrollHeight;
         });
         observer.observe(el);
         return () => observer.disconnect();
-    }, [done]);
+    }, [archive]);
 
     useLayoutEffect(() => {
         const el = list.current;
@@ -46,18 +49,18 @@ export function MessageThread({
         const item = el.querySelector(`[data-message="${anchor.current.id}"]`);
         if (item) {
             const delta = item.getBoundingClientRect().top - anchor.current.top;
-            if (done) window.scrollBy(0, delta);
+            if (archive) window.scrollBy(0, delta);
             else el.scrollTop += delta;
         }
         anchor.current = null;
-    }, [first, done]);
+    }, [first, archive]);
 
     useLayoutEffect(() => {
         const el = list.current;
-        if (!el || done || !last) return;
+        if (!el || archive || (!done && !last)) return;
         if (atBottom.current) el.scrollTop = el.scrollHeight;
         else setUnread(true);
-    }, [last, done]);
+    }, [last, done, archive]);
 
     function previous() {
         const element = list.current?.querySelector("[data-message]");
@@ -72,7 +75,12 @@ export function MessageThread({
         (person) => person.id === viewerId,
     );
     return (
-        <div className="relative mt-4 w-full lg:mt-4.75">
+        <div
+            className={cn(
+                "relative w-full lg:mt-4.75",
+                (!done || archive) && "mt-4",
+            )}
+        >
             <div
                 ref={list}
                 role="log"
@@ -82,8 +90,11 @@ export function MessageThread({
                 tabIndex={0}
                 className={cn(
                     "flex w-full flex-col gap-3 focus-visible:outline-ring lg:gap-3.25",
-                    !done &&
+                    !archive &&
                         "overflow-y-auto [overflow-anchor:none] [scrollbar-width:thin]",
+                    done &&
+                        !archive &&
+                        "max-h-[clamp(20rem,calc(100dvh-20.5rem),44rem)] max-[360px]:max-h-[clamp(20rem,calc(100dvh-26rem),44rem)] lg:max-h-[clamp(20rem,calc(100dvh-25.625rem),44rem)]",
                     !done &&
                         (composing
                             ? "max-h-[clamp(10rem,calc(100dvh-37.25rem),32rem)] lg:max-h-[clamp(12rem,calc(100dvh-40.5rem),34rem)]"
@@ -138,14 +149,15 @@ export function MessageThread({
                         user={debate.participants.find(
                             (p) => p.id === message.userId,
                         )}
-                        participant={participant && !done}
+                        participant={participant || (done && !archive)}
                         authenticated={!!viewerId}
                         connected={session.connected}
                         onSelect={history.select}
                     />
                 ))}
+                {children}
             </div>
-            {unread && !done && (
+            {unread && !archive && (
                 <button
                     type="button"
                     className="absolute bottom-1 left-1/2 -translate-x-1/2 rounded-xl bg-primary px-3 py-1.5 text-sm text-primary-foreground"
@@ -155,7 +167,7 @@ export function MessageThread({
                         setUnread(false);
                     }}
                 >
-                    Nouveaux messages ↓
+                    {done ? "Fin du débat ↓" : "Nouveaux messages ↓"}
                 </button>
             )}
         </div>
@@ -200,7 +212,7 @@ const MessageRow = memo(function MessageRow({
                     {user?.username ?? "Participant"}
                 </strong>
                 {user && (
-                    <span className="text-[13px] lg:text-sm">
+                    <span className="shrink-0 text-[13px] lg:text-sm">
                         {sideLabels[user.side]}
                     </span>
                 )}

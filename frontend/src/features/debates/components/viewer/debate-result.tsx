@@ -9,8 +9,9 @@ export function DebateResult({
 }: {
     opinion: DebateOpinion;
     onOpinionChange: (opinion: DebateOpinion) => void;
-    onReturn: () => void;
+    onReturn?: () => void;
 }) {
+    if (!onReturn && !opinion.initial) return null;
     return (
         <div data-ui="status" className="mt-4 lg:mt-4.75">
             {opinion.initial ? (
@@ -42,18 +43,20 @@ export function DebateResult({
                     </p>
                 </>
             ) : null}
-            <div className="flex items-center justify-between gap-4">
-                <p className="text-[16px] font-bold leading-5.5 text-foreground">
-                    Fin du débat
-                </p>
-                <button
-                    type="button"
-                    onClick={onReturn}
-                    className="-my-2.5 min-h-11 rounded-lg text-[16px] font-semibold leading-5.5 text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                    Retour aux débats
-                </button>
-            </div>
+            {onReturn && (
+                <div className="flex items-center justify-between gap-4">
+                    <p className="text-[16px] font-bold leading-5.5 text-foreground">
+                        Fin du débat
+                    </p>
+                    <button
+                        type="button"
+                        onClick={onReturn}
+                        className="-my-2.5 min-h-11 rounded-lg text-[16px] font-semibold leading-5.5 text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                        Retour aux débats
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

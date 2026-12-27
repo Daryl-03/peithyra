@@ -201,11 +201,46 @@ test("le compte à rebours verrouille la salle, puis le même fil suit la parole
         );
         expect(screen.queryByRole("timer")).toBeNull();
         expect(screen.queryByRole("textbox")).toBeNull();
-        expect(screen.getByText("Fin du débat")).toBeTruthy();
+        expect(
+            screen.getByRole("heading", { name: /Le débat est terminé/ }),
+        ).toBeTruthy();
+        expect(
+            screen.getByText("Merci d’avoir débattu avec Alice."),
+        ).toBeTruthy();
+        expect(
+            screen.getByRole("button", { name: "Retour à l’agora" }),
+        ).toBeTruthy();
         expect(screen.getByText(message.content)).toBeTruthy();
         expect(listen.mock.lastCall?.[0]).toBeNull();
     } finally {
         vi.useRealTimers();
         vi.unstubAllGlobals();
     }
+});
+
+test("une fin suivie en spectateur remercie les deux participants, une archive ne rejoue pas la scène", () => {
+    const live: DebateDetails = { ...debate, status: "ONGOING" };
+    const screenLive = render(<DebateViewer details={live} />);
+    const [, update] = listen.mock.lastCall ?? [];
+    act(() =>
+        update({
+            type: "debate_status_changed",
+            debateId: debate.id,
+            newStatus: "DONE",
+            changedAt: new Date().toISOString(),
+        }),
+    );
+    expect(
+        screen.getByText("Merci d’avoir suivi l’échange entre Alice et Bob."),
+    ).toBeTruthy();
+    expect(screen.getByText("4 tours")).toBeTruthy();
+    expect(
+        screen.getByRole("button", { name: "Voir les autres débats" }),
+    ).toBeTruthy();
+    screenLive.unmount();
+    render(<DebateViewer details={{ ...debate, status: "DONE" }} />);
+    expect(
+        screen.queryByRole("heading", { name: /Le débat est terminé/ }),
+    ).toBeNull();
+    expect(screen.getByText("Fin du débat")).toBeTruthy();
 });

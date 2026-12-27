@@ -17,12 +17,14 @@ export function DebateToolbar({
     debate,
     details,
     seconds,
+    finale,
     expanded,
     onToggleExpand,
 }: {
     debate: DebateSummary;
     details: DebateDetails | null;
     seconds?: number | null;
+    finale?: boolean;
     expanded?: boolean;
     onToggleExpand?: () => void;
 }) {
@@ -46,10 +48,12 @@ export function DebateToolbar({
                         )}
                     />
                 )}
-                <span className="font-bold">{statusLabels[status]}</span>
+                {!finale && (
+                    <span className="font-bold">{statusLabels[status]}</span>
+                )}
                 {turns && (done || current) ? (
                     <span className="flex gap-2 text-muted-foreground md:gap-3">
-                        <span aria-hidden>·</span>
+                        {!finale && <span aria-hidden>·</span>}
                         {done
                             ? `${turns} tour${turns > 1 ? "s" : ""}`
                             : `Tour ${current} sur ${turns}`}
@@ -76,7 +80,7 @@ export function DebateToolbar({
                         details={details}
                         statusLabel={statusLabels[status]}
                     />
-                    {onToggleExpand && (
+                    {onToggleExpand && !finale && (
                         <button
                             type="button"
                             aria-pressed={expanded}

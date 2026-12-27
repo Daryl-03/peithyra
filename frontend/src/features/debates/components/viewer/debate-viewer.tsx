@@ -16,6 +16,7 @@ import { MessageComposer } from "../chat/message-composer";
 import { MessageThread } from "../chat/message-thread";
 import { DebateParticipants } from "../debate-participants";
 import { DebateReadyPanel } from "../participation/debate-ready-panel";
+import { DebateFinale, FinalParticipants } from "./debate-finale";
 import { DebateInvitation } from "./debate-invitation";
 import { DebateResult } from "./debate-result";
 import { DebateToolbar } from "./debate-toolbar";
@@ -109,6 +110,15 @@ function Session({
     const user = speaker(debate);
     const done = status === "DONE";
     const ongoing = status === "ONGOING";
+    const [wasLive, setWasLive] = useState(ongoing);
+    useEffect(() => {
+        if (ongoing) setWasLive(true);
+    }, [ongoing]);
+    const finale = wasLive && done;
+    function returnToDebates() {
+        if (agora) agora.onReturn();
+        else router.push("/agora");
+    }
     const composing = ongoing && !!viewerId && user?.id === viewerId;
     const seat = hasFreeSeat(debate);
 
@@ -137,6 +147,7 @@ function Session({
                 <DebateToolbar
                     debate={debate}
                     details={debate}
+                    finale={finale}
                     seconds={seconds}
                     expanded={agora?.expanded}
                     onToggleExpand={agora?.onToggleExpand}
@@ -145,7 +156,11 @@ function Session({
             <h1 data-ui="subject" className={title}>
                 {debate.proposition}
             </h1>
-            <DebateParticipants debate={debate} compact={member || done} />
+            {finale ? (
+                <FinalParticipants participants={participants} />
+            ) : (
+                <DebateParticipants debate={debate} compact={member || done} />
+            )}
             {session.failed && (
                 <p
                     role="alert"
@@ -192,7 +207,15 @@ function Session({
                             session={session}
                             viewerId={viewerId}
                             composing={composing}
-                        />
+                        >
+                            {finale && (
+                                <DebateFinale
+                                    participants={participants}
+                                    viewerId={viewerId}
+                                    onReturn={returnToDebates}
+                                />
+                            )}
+                        </MessageThread>
                     )}
                     {done && (
                         <DebateResult
@@ -200,9 +223,7 @@ function Session({
                             onOpinionChange={(value) =>
                                 agora?.onOpinionChange(value)
                             }
-                            onReturn={() =>
-                                agora ? agora.onReturn() : router.push("/agora")
-                            }
+                            onReturn={finale ? undefined : returnToDebates}
                         />
                     )}
                     {composing &&
