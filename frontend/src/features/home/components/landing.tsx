@@ -47,7 +47,7 @@ function AgoraLink() {
 
 export function Landing() {
     return (
-        <div className="landing">
+        <div className="min-h-dvh w-full">
             <Header
                 variant="landing"
                 authenticated={false}
@@ -59,7 +59,7 @@ export function Landing() {
                 }
             />
 
-            <main>
+            <main className="landing">
                 <section className="meeting wrap">
                     <div className="lead">
                         <h1>
