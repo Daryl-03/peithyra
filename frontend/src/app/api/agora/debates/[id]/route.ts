@@ -10,11 +10,16 @@ export async function GET(
     if (!id.success) return new Response(null, { status: 400 });
 
     try {
+        const receivedAt = Date.now();
         const debate = await fetchDebate(id.data, request.signal);
         if (debate.status === "CANCELED")
             return new Response(null, { status: 410 });
         return Response.json(debate, {
-            headers: { "Cache-Control": "no-store" },
+            headers: {
+                "Cache-Control": "no-store",
+                "X-Server-Received-At": String(receivedAt),
+                "X-Server-Time": String(Date.now()),
+            },
         });
     } catch (error) {
         const missing = error instanceof ApiError && error.status === 404;

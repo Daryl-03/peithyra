@@ -3,6 +3,7 @@ export type DebateSummary = {
     id: string;
     proposition: string;
     creatorId?: string;
+    rounds?: { current?: number; total: number };
     status: DebateStatus;
     createdAt: string;
     participants: ParticipantSummary[];

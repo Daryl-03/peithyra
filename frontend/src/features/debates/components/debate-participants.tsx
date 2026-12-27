@@ -71,19 +71,19 @@ function Participant({
 export function DebateParticipants({
     debate,
     readiness,
+    compact,
     large = !!readiness,
 }: {
     debate: DebateSummary;
     large?: boolean;
+    compact?: boolean;
     readiness?: Partial<Record<DebateSide, boolean>>;
 }) {
     return (
         <div
             className={cn(
-                "items-center justify-center gap-2 lg:gap-5.75",
-                large
-                    ? "grid w-full max-w-83 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:max-w-154"
-                    : "mt-4 flex",
+                "grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:gap-5.75",
+                large ? "max-w-83 lg:max-w-154" : "mt-4",
             )}
         >
             <Participant side="FOR" debate={debate} ready={readiness?.FOR} />
@@ -99,7 +99,9 @@ export function DebateParticipants({
                     "h-17.5 w-31 flex-none",
                     large
                         ? "object-contain max-[370px]:w-[29vw] lg:h-33.75 lg:w-60"
-                        : "lg:h-27 lg:w-48",
+                        : compact
+                          ? "lg:h-22.5 lg:w-40"
+                          : "lg:h-27 lg:w-48",
                 )}
             />
             <Participant

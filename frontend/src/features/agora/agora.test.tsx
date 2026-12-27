@@ -20,6 +20,12 @@ vi.mock("@kinde-oss/kinde-auth-nextjs/components", () => ({
     LoginLink: () => null,
     LogoutLink: () => null,
 }));
+vi.mock("@/features/debates/hooks/use-debate-events", () => ({
+    useDebateEvents: () => false,
+}));
+vi.mock("@/features/debates/hooks/use-message-history", () => ({
+    useMessageHistory: () => ({ messages: [], loading: false }),
+}));
 const navigate = vi.hoisted(() => vi.fn());
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({

@@ -1,4 +1,5 @@
-import { Info, X } from "lucide-react";
+import { X } from "lucide-react";
+import Image from "next/image";
 import {
     Dialog,
     DialogClose,
@@ -40,7 +41,12 @@ export function DebateInfoDialog({
                 aria-label={contextLabel}
                 className="grid h-6 w-6 place-items-center rounded-lg text-foreground hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
-                <Info aria-hidden="true" className="h-4 w-4" />
+                <Image
+                    src="/peithyra/icons/context.svg"
+                    width={19}
+                    height={19}
+                    alt=""
+                />
             </DialogTrigger>
             <DialogContent
                 className={cn(styles.dialog, "gap-4")}

@@ -6,7 +6,7 @@ export default withAuth(async function proxy(_req: NextRequest) {}, {
         "/",
         "/agora",
         "/auth/error",
-        /^\/api\/agora\/debates\/[^/]+$/,
+        /^\/api\/agora\/debates\/[^/]+(?:\/messages)?$/,
     ],
     isReturnToCurrentPage: true,
 });

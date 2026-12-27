@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { DebateDetails } from "../../model/debate-details";
-import { DebateReadyPanel } from "./debate-ready-panel";
+import { DebateViewer } from "../viewer/debate-viewer";
 
 const { ready, leave, refresh, listen } = vi.hoisted(() => ({
     ready: vi.fn(),
@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 test("l’ordre des camps est stable et la durée vient du débat", () => {
-    render(<DebateReadyPanel debate={debate} viewerId="bob" />);
+    render(<DebateViewer details={debate} viewerId="bob" />);
     expect(
         screen
             .getByText("Alice")
@@ -61,8 +61,9 @@ test("l’ordre des camps est stable et la durée vient du débat", () => {
 });
 
 test("confirmer, recevoir une mise à jour et changer d’avis sans recharger la salle", async () => {
+    listen.mockReturnValue(true);
     ready.mockResolvedValue({ data: { success: true } });
-    render(<DebateReadyPanel debate={debate} viewerId="bob" />);
+    render(<DebateViewer details={debate} viewerId="bob" />);
     click("Je suis prêt");
     expect(
         await screen.findByText("Vous êtes prêts tous les deux"),
@@ -74,7 +75,14 @@ test("confirmer, recevoir une mise à jour et changer d’avis sans recharger la
     });
     const [id, update] = listen.mock.lastCall ?? [];
     expect(id).toBe(debate.id);
-    act(() => update("alice", false));
+    act(() =>
+        update({
+            type: "participant_ready_changed",
+            debateId: id,
+            participantId: "alice",
+            isReady: false,
+        }),
+    );
     expect(screen.getByText("Ta présence est confirmée")).toBeTruthy();
     click("Je ne suis plus prêt");
     await screen.findByRole("button", { name: "Je suis prêt" });
@@ -87,7 +95,7 @@ test("confirmer, recevoir une mise à jour et changer d’avis sans recharger la
 
 test("un refus conserve l’état précédent et autorise une nouvelle tentative", async () => {
     ready.mockResolvedValueOnce({ serverError: "Échec de la confirmation." });
-    render(<DebateReadyPanel debate={debate} viewerId="bob" />);
+    render(<DebateViewer details={debate} viewerId="bob" />);
     click("Je suis prêt");
     expect(await screen.findByText("Échec de la confirmation.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Je suis prêt" })).toHaveProperty(
@@ -98,14 +106,14 @@ test("un refus conserve l’état précédent et autorise une nouvelle tentative
 });
 
 test("un spectateur ne peut ni confirmer ni quitter le débat", () => {
-    render(<DebateReadyPanel debate={debate} viewerId="eve" />);
+    render(<DebateViewer details={debate} viewerId="eve" />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText("Le débat se prépare")).toBeTruthy();
 });
 
 test("le créateur doit confirmer l’annulation du débat", async () => {
     leave.mockResolvedValue({ serverError: "Impossible de quitter." });
-    render(<DebateReadyPanel debate={debate} viewerId="alice" />);
+    render(<DebateViewer details={debate} viewerId="alice" />);
     click("Quitter le débat");
     expect(screen.getByText(/annulé pour vous deux/)).toBeTruthy();
     click("Rester");
@@ -119,11 +127,11 @@ test("le créateur doit confirmer l’annulation du débat", async () => {
 
 test("une nouvelle fiche serveur actualise les confirmations", () => {
     const { rerender } = render(
-        <DebateReadyPanel debate={debate} viewerId="bob" />,
+        <DebateViewer details={debate} viewerId="bob" />,
     );
     rerender(
-        <DebateReadyPanel
-            debate={{
+        <DebateViewer
+            details={{
                 ...debate,
                 participants: debate.participants.map((person) => ({
                     ...person,
@@ -134,4 +142,70 @@ test("une nouvelle fiche serveur actualise les confirmations", () => {
         />,
     );
     expect(screen.getByText("Vous êtes prêts tous les deux")).toBeTruthy();
+});
+
+test("le compte à rebours verrouille la salle, puis le même fil suit la parole jusqu’à la fin", async () => {
+    vi.useFakeTimers();
+    const fetch = vi
+        .fn()
+        .mockImplementation(async () =>
+            Response.json({ messages: [], nextCursor: null }),
+        );
+    vi.stubGlobal("fetch", fetch);
+    try {
+        render(<DebateViewer details={debate} viewerId="bob" />);
+        const [debateId, update] = listen.mock.lastCall ?? [];
+        const first = {
+            type: "active_turn_changed",
+            debateId,
+            turnNumber: 1,
+            interventionNumber: 1,
+            startedAt: new Date(Date.now() + 5000).toISOString(),
+        };
+        act(() => update(first));
+        expect(screen.getByText("Début dans 5 secondes")).toBeTruthy();
+        expect(
+            screen.queryByRole("button", { name: /prêt|Quitter le débat/ }),
+        ).toBeNull();
+        await act(() => vi.advanceTimersByTimeAsync(5010));
+        expect(screen.getByText("Alice a la parole")).toBeTruthy();
+        expect(screen.queryByRole("textbox")).toBeNull();
+        expect(screen.getByRole("timer").textContent).toBe("01:30");
+        const message = {
+            type: "message_sent",
+            debateId,
+            messageId: "msg",
+            userId: "alice",
+            createdAt: new Date().toISOString(),
+            content: "Premier argument",
+        };
+        act(() => {
+            update(message);
+            update({
+                ...first,
+                interventionNumber: 2,
+                startedAt: new Date().toISOString(),
+            });
+            update(first);
+            update(message);
+        });
+        expect(screen.getByRole("textbox")).toBeTruthy();
+        expect(screen.getByText(message.content)).toBeTruthy();
+        act(() =>
+            update({
+                type: "debate_status_changed",
+                debateId,
+                newStatus: "DONE",
+                changedAt: new Date().toISOString(),
+            }),
+        );
+        expect(screen.queryByRole("timer")).toBeNull();
+        expect(screen.queryByRole("textbox")).toBeNull();
+        expect(screen.getByText("Fin du débat")).toBeTruthy();
+        expect(screen.getByText(message.content)).toBeTruthy();
+        expect(listen.mock.lastCall?.[0]).toBeNull();
+    } finally {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    }
 });

@@ -16,6 +16,14 @@ export function toDebateSummary(
         createdAt,
         proposition,
         status,
+        ...("format" in item && (item.activeTurn || status === "DONE")
+            ? {
+                  rounds: {
+                      current: item.activeTurn?.turnNumber,
+                      total: item.format.numberOfTurns,
+                  },
+              }
+            : {}),
         ...(creatorId ? { creatorId } : {}),
         participants: participants.map(({ id, username, side }) => ({
             id,

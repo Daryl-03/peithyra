@@ -28,6 +28,7 @@ export default async function AgoraPage({
                     authenticated={!!authenticated}
                     initialData={initialData}
                     username={profile?.username}
+                    viewerId={profile?.id}
                 />
             ) : (
                 <AgoraError authenticated={!!authenticated} />

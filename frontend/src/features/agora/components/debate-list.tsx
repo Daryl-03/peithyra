@@ -85,6 +85,13 @@ function DebateRow({
                         <span className="wrap-anywhere">{entry.username}</span>
                     </span>
                 ))}
+                {debate.rounds && (
+                    <span className="ml-auto shrink-0">
+                        {debate.rounds.current
+                            ? `Tour ${debate.rounds.current}/${debate.rounds.total}`
+                            : `${debate.rounds.total} tour${debate.rounds.total > 1 ? "s" : ""}`}
+                    </span>
+                )}
             </span>
         </button>
     );

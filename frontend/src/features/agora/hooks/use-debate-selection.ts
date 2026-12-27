@@ -85,6 +85,12 @@ export function useDebateSelection(
     return {
         selectedId,
         select,
+        update: (next: DebateDetails) => {
+            if (next.id !== selectedId) return;
+            const missing = next.status === "CANCELED";
+            onResult(next.id, missing ? null : next);
+            if (missing) setSelection({ status: "missing", id: next.id });
+        },
         details: selection ? (selection.details ?? null) : initialDetails,
         loading: selection?.status === "loading",
         missing: selection?.status === "missing",

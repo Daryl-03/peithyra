@@ -21,10 +21,12 @@ export function Agora({
     initialData,
     authenticated,
     username,
+    viewerId,
 }: {
     initialData: AgoraData;
     authenticated: boolean;
     username?: string;
+    viewerId?: string;
 }) {
     const { selected, selection, list, hasLiveOrPreparing } =
         useDebateList(initialData);
@@ -131,17 +133,22 @@ export function Agora({
                             <DebateViewer
                                 debate={selected}
                                 details={selection.details}
-                                expanded={expanded}
-                                onToggleExpand={() => setExpanded((v) => !v)}
+                                viewerId={viewerId}
                                 key={selected.id}
-                                opinion={opinions[selected.id] ?? EMPTY_OPINION}
-                                onOpinionChange={(opinion) =>
-                                    setOpinions((previous) => ({
-                                        ...previous,
-                                        [selected.id]: opinion,
-                                    }))
-                                }
-                                onReturn={handleReturn}
+                                agora={{
+                                    expanded,
+                                    onToggleExpand: () =>
+                                        setExpanded((v) => !v),
+                                    opinion:
+                                        opinions[selected.id] ?? EMPTY_OPINION,
+                                    onOpinionChange: (opinion) =>
+                                        setOpinions((previous) => ({
+                                            ...previous,
+                                            [selected.id]: opinion,
+                                        })),
+                                    onReturn: handleReturn,
+                                    onChange: selection.update,
+                                }}
                             />
                         ) : (
                             <section

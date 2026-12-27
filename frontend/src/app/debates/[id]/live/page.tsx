@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect, unstable_rethrow } from "next/navigation";
 import { getDebateById } from "@/features/debates/api/api";
-import { DebateReadyPanel } from "@/features/debates/components/participation/debate-ready-panel";
 import { DebateRoom } from "@/features/debates/components/participation/debate-room";
+import { DebateViewer } from "@/features/debates/components/viewer/debate-viewer";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
 import { requireOnboardedUser } from "@/features/identity/server/current-profile";
 
-export const metadata: Metadata = { title: "Salle d’attente | Peithyra" };
+export const metadata: Metadata = { title: "Débat | Peithyra" };
 
 export default async function DebateRoomPage({
     params,
@@ -26,8 +26,6 @@ export default async function DebateRoomPage({
     if (debate?.status === "WAITING_FOR_OPPONENT")
         redirect(`/debates/${id.data}`);
     if (debate?.status === "CANCELED") redirect("/agora");
-    if (debate?.status === "ONGOING" || debate?.status === "DONE")
-        redirect(`/agora?debate=${id.data}`);
 
     return (
         <DebateRoom
@@ -36,9 +34,9 @@ export default async function DebateRoomPage({
             menu={<Link href={`/debates/${id.data}`}>Voir la proposition</Link>}
         >
             {debate ? (
-                <DebateReadyPanel
+                <DebateViewer
                     key={debate.id}
-                    debate={debate}
+                    details={debate}
                     viewerId={profile.id}
                 />
             ) : (

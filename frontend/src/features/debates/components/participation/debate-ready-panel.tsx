@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
-import { useEffect, useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { setReadyAction } from "../../actions/set-ready";
-import { useDebateEvents } from "../../hooks/use-debate-events";
+import { speaker } from "../../model/conversation";
 import type { DebateDetails } from "../../model/debate-details";
 import { responseTimeLabel } from "../../model/response-time";
 import { DebateParticipants } from "../debate-participants";
@@ -47,39 +47,39 @@ function readinessMessage(
 export function DebateReadyPanel({
     debate,
     viewerId,
+    countdown,
+    onReady,
 }: {
     debate: DebateDetails;
-    viewerId: string;
+    viewerId?: string;
+    countdown: number;
+    onReady: (id: string, ready: boolean) => void;
 }) {
-    const [participants, setParticipants] = useState(debate.participants);
-    useEffect(() => {
-        setParticipants(debate.participants);
-    }, [debate.participants]);
-
+    const { participants } = debate;
     const current = participants.find((person) => person.id === viewerId);
     const other = participants.find((person) => person.id !== viewerId);
     const readyBySide = Object.fromEntries(
-        participants.map((person) => [person.side, person.isReady]),
+        participants.map((person) => [
+            person.side,
+            countdown > 0 || person.isReady,
+        ]),
     );
-    const message = readinessMessage(
-        current?.isReady,
-        other?.isReady ?? false,
-        other?.username ?? "l’autre personne",
-        debate.format.turnTimeLimitSeconds,
-    );
+    const message =
+        countdown > 0
+            ? {
+                  title: `Début dans ${countdown} seconde${countdown > 1 ? "s" : ""}`,
+                  description: `${current ? "Vous êtes prêts tous les deux. " : ""}${speaker(debate)?.username ?? "Le camp Pour"} prend la parole en premier.`,
+              }
+            : readinessMessage(
+                  current?.isReady,
+                  other?.isReady ?? false,
+                  other?.username ?? "l’autre personne",
+                  debate.format.turnTimeLimitSeconds,
+              );
 
-    function updateReady(id: string, ready: boolean) {
-        setParticipants((rows) =>
-            rows.map((person) =>
-                person.id === id ? { ...person, isReady: ready } : person,
-            ),
-        );
-    }
-
-    useDebateEvents(debate.id, updateReady);
     const { execute, isPending, result } = useAction(setReadyAction, {
         onSuccess: ({ input, data }) => {
-            if (data?.success) updateReady(viewerId, input.ready);
+            if (data?.success && viewerId) onReady(viewerId, input.ready);
         },
     });
 
@@ -116,7 +116,7 @@ export function DebateReadyPanel({
                     {message.description}
                 </p>
             </div>
-            {current && (
+            {current && countdown === 0 && (
                 <>
                     {(result.serverError || result.validationErrors) && (
                         <p role="alert" className="text-sm text-destructive">

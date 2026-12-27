@@ -1,56 +1,71 @@
 "use client";
 
-import { useKindeBrowserClient } from "@kinde-oss/kinde-auth-nextjs";
 import { Client } from "@stomp/stompjs";
-import { useEffect, useEffectEvent } from "react";
-import { z } from "zod";
-import { debateIdSchema } from "../model/debate-id";
+import { useEffect, useEffectEvent, useState } from "react";
+import { type DebateEvent, eventSchema } from "../model/conversation";
 
-const readyChanged = z.object({
-	type: z.literal("participant_ready_changed"),
-    debateId: debateIdSchema,
-    participantId: z.uuid(),
-    isReady: z.boolean(),
-});
+function brokerURL() {
+    const { hostname, host, protocol } = window.location;
+    if (process.env.NEXT_PUBLIC_DEBATE_WS_URL)
+        return process.env.NEXT_PUBLIC_DEBATE_WS_URL;
+    if (hostname === "localhost" || hostname === "127.0.0.1")
+        return "ws://localhost:8080/ws";
+    return `${protocol === "https:" ? "wss" : "ws"}://${host}/ws`;
+}
 
+// Every debate topic is public. Personal reactions and all writes use authenticated HTTP.
 export function useDebateEvents(
-    debateId: string,
-    onReadyChange: (participantId: string, ready: boolean) => void,
+    debateId: string | null,
+    onEvent: (event: DebateEvent) => void,
+    onSync: () => void,
 ) {
-    const { accessTokenRaw } = useKindeBrowserClient();
-    const update = useEffectEvent(onReadyChange);
-
+    const receive = useEffectEvent(onEvent);
+    const sync = useEffectEvent(onSync);
+    const [connected, setConnected] = useState(false);
     useEffect(() => {
-        if (!accessTokenRaw) return;
-        const local =
-            window.location.hostname === "localhost" ||
-            window.location.hostname === "127.0.0.1";
-        const brokerURL =
-            process.env.NEXT_PUBLIC_DEBATE_WS_URL ||
-            (local ? "ws://localhost:8080/ws" : null);
-        if (!brokerURL) return;
-
+        if (!debateId) return;
+        let closed = false;
         const client = new Client({
-            brokerURL,
-            connectHeaders: { Authorization: `Bearer ${accessTokenRaw}` },
+            brokerURL: brokerURL(),
+            connectionTimeout: 8000,
         });
         client.onConnect = () => {
+            if (closed) return;
             client.subscribe(`/topic/debates/${debateId}`, (message) => {
-                let payload: unknown;
+                if (closed) return;
+                let data: unknown;
                 try {
-                    payload = JSON.parse(message.body);
+                    data = JSON.parse(message.body);
                 } catch {
                     return;
                 }
-                const event = readyChanged.safeParse(payload);
-                if (event.success && event.data.debateId === debateId) {
-                    update(event.data.participantId, event.data.isReady);
-                }
+                const parsed = eventSchema.safeParse(data);
+                if (parsed.success && parsed.data.debateId === debateId)
+                    receive(parsed.data);
             });
+            setConnected(true);
+            sync();
+        };
+        client.onWebSocketClose = () => {
+            if (!closed) setConnected(false);
         };
         client.activate();
         return () => {
+            closed = true;
             void client.deactivate();
         };
-    }, [debateId, accessTokenRaw]);
+    }, [debateId]);
+    useEffect(() => {
+        if (!debateId) return;
+        const visible = () => {
+            if (document.visibilityState === "visible") sync();
+        };
+        document.addEventListener("visibilitychange", visible);
+        const timer = connected ? undefined : window.setInterval(visible, 5000);
+        return () => {
+            document.removeEventListener("visibilitychange", visible);
+            window.clearInterval(timer);
+        };
+    }, [connected, debateId]);
+    return connected && !!debateId;
 }

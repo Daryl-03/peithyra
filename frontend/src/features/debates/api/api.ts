@@ -3,6 +3,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch, getPublicJson } from "@/lib/apis/backend-fetch";
+import type { ActiveTurn, Reaction } from "../model/conversation";
 import type { CreateDebateInput } from "../model/create-debate-schema";
 import type { DebateDetails } from "../model/debate-details";
 import type { DebateSide } from "../model/debate-side";
@@ -89,4 +90,41 @@ export async function leaveDebate(debateId: string): Promise<void> {
         method: "POST",
     });
     if (!response.ok) throw await ApiError.fromResponse(response);
+}
+
+async function sendCommand(
+    path: string,
+    method: "POST" | "PUT" | "DELETE",
+    body?: unknown,
+): Promise<void> {
+    const response = await backendFetch(`/api/debates/${path}`, {
+        method,
+        ...(body !== undefined && {
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        }),
+    });
+    if (!response.ok) throw await ApiError.fromResponse(response);
+}
+
+export function postMessage(debateId: string, content: string) {
+    return sendCommand(`${debateId}/messages`, "POST", { content });
+}
+
+export function endTurn(
+    debateId: string,
+    turn: Pick<ActiveTurn, "turnNumber" | "interventionNumber">,
+) {
+    return sendCommand(`${debateId}/end-turn`, "POST", turn);
+}
+
+export function setReaction(
+    debateId: string,
+    messageId: string,
+    type: Reaction | null,
+) {
+    const path = `${debateId}/messages/${messageId}/reaction`;
+    return type
+        ? sendCommand(path, "PUT", { type })
+        : sendCommand(path, "DELETE");
 }

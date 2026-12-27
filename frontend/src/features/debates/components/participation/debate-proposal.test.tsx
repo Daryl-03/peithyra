@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { DebateDetails } from "../../model/debate-details";
 import { DebateProposal } from "./debate-proposal";
@@ -7,6 +13,9 @@ const { join, leave, refresh } = vi.hoisted(() => ({
     join: vi.fn(),
     leave: vi.fn(),
     refresh: vi.fn(),
+}));
+vi.mock("../../hooks/use-debate-events", () => ({
+    useDebateEvents: () => false,
 }));
 vi.mock("../../actions/join-debate", () => ({ joinDebate: join }));
 vi.mock("../../actions/leave-debate", () => ({ leaveDebate: leave }));
@@ -37,6 +46,7 @@ const pair: DebateDetails = {
 afterEach(() => {
     cleanup();
     vi.resetAllMocks();
+    vi.unstubAllGlobals();
 });
 
 test.each([
@@ -58,22 +68,28 @@ test.each([
     expect(button).toHaveProperty("disabled", false);
 });
 
-test("le créateur attend puis entre dans la salle sans confirmer sa présence", () => {
-    const { rerender } = render(
-        <DebateProposal debate={open} viewerId="alice" />,
-    );
+test("le créateur attend puis entre dans la salle sans confirmer sa présence", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json(pair));
+    vi.stubGlobal("fetch", fetch);
+    render(<DebateProposal debate={open} viewerId="alice" />);
     expect(screen.queryByText("Rejoindre le débat")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Actualiser" }));
-    expect(refresh).toHaveBeenCalledTimes(1);
-    rerender(<DebateProposal debate={pair} viewerId="alice" />);
+    await screen.findByRole("link", { name: "Entrer dans la salle" });
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+        `/api/agora/debates/${open.id}`,
+        expect.anything(),
+    );
+    expect(refresh).not.toHaveBeenCalled();
     expect(
         screen
             .getByRole("link", { name: "Entrer dans la salle" })
             .getAttribute("href"),
     ).toBe(`/debates/${pair.id}/live`);
     expect(screen.queryByText("Je suis prêt")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Quitter le débat" }));
+    const quit = screen.getByRole("button", { name: "Quitter le débat" });
+    await waitFor(() => expect(quit).toHaveProperty("disabled", false));
+    fireEvent.click(quit);
     expect(
         screen.getByRole("button", { name: "Annuler le débat" }),
     ).toBeTruthy();
@@ -91,10 +107,12 @@ test("un spectateur ne peut ni entrer dans la salle ni quitter le débat", () =>
 test.each([
     "ONGOING",
     "DONE",
-] as const)("la fiche %s renvoie au bon débat dans l’Agora", (status) => {
+] as const)("la fiche %s renvoie le participant vers son débat", (status) => {
     render(<DebateProposal debate={{ ...pair, status }} viewerId="bob" />);
     expect(screen.getByRole("link").getAttribute("href")).toBe(
-        `/agora?debate=${pair.id}`,
+        status === "ONGOING"
+            ? `/debates/${pair.id}/live`
+            : `/agora?debate=${pair.id}`,
     );
     expect(screen.queryByRole("button")).toBeNull();
 });

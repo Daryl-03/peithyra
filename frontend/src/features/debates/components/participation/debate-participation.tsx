@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { type ReactNode, useTransition } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -44,14 +43,15 @@ function Invitation({
 export function DebateParticipation({
     debate,
     viewerId,
+    onRefresh,
 }: {
     debate: DebateDetails;
     viewerId?: string;
+    onRefresh: () => Promise<void>;
 }) {
     const { id, status, participants, creatorId } = debate;
     const participant = participants.some((person) => person.id === viewerId);
     const side = freeSide(debate);
-    const router = useRouter();
     const [refreshing, startTransition] = useTransition();
     const { execute, isPending, result } = useAction(joinDebate);
     const leave = (
@@ -66,12 +66,12 @@ export function DebateParticipation({
         return (
             <Invitation
                 title="En attente d’un adversaire"
-                description="Actualise la fiche pour voir si quelqu’un a rejoint l’autre camp."
+                description="La fiche se mettra à jour dès qu’une personne rejoindra l’autre camp."
             >
                 <Button
                     className={actionClass}
                     disabled={refreshing}
-                    onClick={() => startTransition(() => router.refresh())}
+                    onClick={() => startTransition(onRefresh)}
                 >
                     {refreshing ? "Actualisation…" : "Actualiser"}
                 </Button>
@@ -133,11 +133,17 @@ export function DebateParticipation({
         return (
             <Link
                 prefetch={false}
-                href={`/agora?debate=${id}`}
+                href={
+                    participant && status === "ONGOING"
+                        ? `/debates/${id}/live`
+                        : `/agora?debate=${id}`
+                }
                 className={buttonVariants({ className: actionClass })}
             >
                 {status === "ONGOING"
-                    ? "Voir le direct"
+                    ? participant
+                        ? "Entrer dans la salle"
+                        : "Voir le direct"
                     : "Voir le débat terminé"}
             </Link>
         );
