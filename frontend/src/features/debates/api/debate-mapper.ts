@@ -11,18 +11,17 @@ export function toDebateSummary(
         "participantViewList" in item
             ? item.participantViewList
             : item.participants;
+    const total =
+        "format" in item ? item.format.numberOfTurns : item.numberOfTurns;
+    const current =
+        "format" in item ? item.activeTurn?.turnNumber : item.currentTurnNumber;
     return {
         id,
         createdAt,
         proposition,
         status,
-        ...("format" in item && (item.activeTurn || status === "DONE")
-            ? {
-                  rounds: {
-                      current: item.activeTurn?.turnNumber,
-                      total: item.format.numberOfTurns,
-                  },
-              }
+        ...(total && (status === "DONE" || (status === "ONGOING" && current))
+            ? { rounds: { total, current: current ?? undefined } }
             : {}),
         ...(creatorId ? { creatorId } : {}),
         participants: participants.map(({ id, username, side }) => ({

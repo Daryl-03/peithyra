@@ -17,6 +17,18 @@ const TABS: { id: DebateTab; label: string }[] = [
     { id: "done", label: "Terminés" },
 ];
 
+const emptyMessage = {
+    live: "Aucun débat en direct pour le moment.",
+    join: "Aucun débat à rejoindre pour le moment.",
+    done: "Aucun débat terminé pour le moment.",
+};
+
+const showTab = {
+    live: "Voir les débats en direct",
+    join: "Voir les débats à rejoindre",
+    done: "Voir les débats terminés",
+};
+
 const CAMP_MARK: Record<DebateSide, string> = {
     FOR: "h-2 w-2 rounded-full bg-camp-for-strong",
     AGAINST: "h-2.5 w-2.5 rounded-[3px] bg-camp-against-strong",
@@ -57,8 +69,10 @@ function DebateRow({
             onClick={() => onSelect(debate.id)}
             aria-current={selected ? "true" : undefined}
             className={cn(
-                "w-full rounded-[15px] border-[1.5px] px-4.5 py-4.25 text-left",
-                selected ? "border-foreground bg-card" : "border-transparent",
+                "w-full shrink-0 rounded-[15px] border-[1.5px] bg-card px-4.5 py-4.25 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                selected
+                    ? "border-foreground"
+                    : "border-border hover:border-muted-foreground",
             )}
         >
             {debate.status === "WAITING_FOR_READY" && (
@@ -140,6 +154,12 @@ export function DebateList({
     const searchOpen = query !== null;
     const listId = `agora-list-${variant}`;
 
+    function activateTab(id: DebateTab) {
+        onTabChange(id);
+        const index = TABS.findIndex((entry) => entry.id === id);
+        tabRefs.current[index]?.focus();
+    }
+
     const onTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         const index = TABS.findIndex((entry) => entry.id === tab);
         let next = index;
@@ -160,15 +180,8 @@ export function DebateList({
                 return;
         }
         event.preventDefault();
-        onTabChange(TABS[next].id);
-        tabRefs.current[next]?.focus();
+        activateTab(TABS[next].id);
     };
-
-    const emptyTab =
-        debates.length === 0 &&
-        !query?.trim() &&
-        filledTab &&
-        filledTab !== tab;
 
     return (
         <div
@@ -275,25 +288,27 @@ export function DebateList({
                 role="tabpanel"
                 id={listId}
                 aria-labelledby={`agora-tab-${variant}-${tab}`}
-                className="mt-3 flex min-h-0 flex-1 flex-col gap-1.75 overflow-y-auto"
+                className="mt-3 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto"
             >
                 {debates.length === 0 ? (
-                    <>
-                        <p className="py-6 text-[14px] leading-5 text-muted-foreground">
+                    <div className="space-y-2 text-sm leading-5">
+                        <p className="text-muted-foreground">
                             {query?.trim()
                                 ? "Aucun résultat pour cette recherche."
-                                : "Aucun débat dans cet onglet."}
+                                : onLoadMore
+                                  ? "Aucun résultat dans les débats chargés."
+                                  : emptyMessage[tab]}
                         </p>
-                        {emptyTab && filledTab ? (
+                        {filledTab && (
                             <button
                                 type="button"
-                                onClick={() => onTabChange(filledTab)}
-                                className="self-start rounded-lg text-[14px] font-semibold leading-5 text-accent-foreground underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
+                                onClick={() => activateTab(filledTab)}
+                                className="rounded-lg py-1 font-semibold text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                             >
-                                Revenir à un onglet rempli
+                                {showTab[filledTab]}
                             </button>
-                        ) : null}
-                    </>
+                        )}
+                    </div>
                 ) : (
                     debates.map((debate) => (
                         <DebateRow

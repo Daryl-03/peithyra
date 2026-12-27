@@ -222,17 +222,19 @@ const MessageRow = memo(function MessageRow({
     return (
         <div
             data-message={message.id}
-            className={cn("flex shrink-0", against && "justify-end")}
+            className={cn(
+                "group flex shrink-0 items-end gap-1.75",
+                against && "justify-end",
+            )}
         >
+            {bubble}
             <MessageReactions
                 discreet={participant}
                 message={message}
                 against={against}
                 authenticated={authenticated}
                 onSelected={(type) => onSelect(message.id, type, !connected)}
-            >
-                {bubble}
-            </MessageReactions>
+            />
         </div>
     );
 });

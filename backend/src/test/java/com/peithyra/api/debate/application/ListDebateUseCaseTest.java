@@ -18,6 +18,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class ListDebateUseCaseTest {
 
@@ -71,6 +72,8 @@ public class ListDebateUseCaseTest {
                 () -> assertEquals(2, result.totalPages()),
                 () -> assertEquals(2, result.content().size()),
                 () -> assertEquals(debate.getId(), summary.id()),
+                () -> assertEquals(3, summary.numberOfTurns()),
+                () -> assertNull(summary.currentTurnNumber()),
                 () -> assertEquals(2, summary.participantViewList().size()),
                 () -> assertEquals(Set.of(
                         new ParticipantSummary(firstUserId, "alice", DebateSide.FOR),
@@ -78,6 +81,34 @@ public class ListDebateUseCaseTest {
                 ), Set.copyOf(summary.participantViewList()))
         );
 
+    }
+
+    @Test
+    void shouldKeepTheRoundCountAfterTheLastTurn() {
+        var creator = UUID.randomUUID();
+        var opponent = UUID.randomUUID();
+        var debate = new Debate(UUID.randomUUID(), "A proposition", "", new DebateFormat(2, 60), creator);
+        debate.addParticipant(DebateSide.FOR, creator);
+        debate.addParticipant(DebateSide.AGAINST, opponent);
+        debate.setParticipantReady(creator, true);
+        debate.setParticipantReady(opponent, true);
+        var start = debate.getActiveTurn().startedAt();
+        debate.endTurn(creator, 1, 1, start);
+        debate.endTurn(opponent, 1, 2, start.plusSeconds(1));
+        debateRepository.save(debate);
+
+        var command = new ListDebateCommand(0, 10);
+        var live = listDebatesUseCase.execute(command).content().getFirst();
+        assertEquals(2, live.numberOfTurns());
+        assertEquals(2, live.currentTurnNumber());
+
+        debate.endTurn(creator, 2, 1, start.plusSeconds(2));
+        debate.endTurn(opponent, 2, 2, start.plusSeconds(3));
+        debateRepository.save(debate);
+
+        var done = listDebatesUseCase.execute(command).content().getFirst();
+        assertEquals(2, done.numberOfTurns());
+        assertNull(done.currentTurnNumber());
     }
 
     @Test

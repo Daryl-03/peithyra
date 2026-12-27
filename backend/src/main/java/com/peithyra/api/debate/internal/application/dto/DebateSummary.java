@@ -1,6 +1,7 @@
 package com.peithyra.api.debate.internal.application.dto;
 
 import com.peithyra.api.debate.internal.domain.DebateStatus;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.List;
@@ -12,6 +13,8 @@ public record DebateSummary(
         DebateStatus status,
         UUID creatorId,
         Instant createdAt,
+        int numberOfTurns,
+        @Nullable Integer currentTurnNumber,
         List<ParticipantSummary> participantViewList
 ) {
 }

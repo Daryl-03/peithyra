@@ -58,13 +58,6 @@ export function useDebateList(initialData: AgoraData) {
     const hasLiveOrPreparing = visible.some((d) => tabForDebate(d) === "live");
     const notices: string[] = [];
     if (selection.notice && !selection.retry) notices.push(selection.notice);
-    if (tab !== "done" && !hasLiveOrPreparing) {
-        notices.push(
-            nextPage === null
-                ? "Aucun débat en direct pour le moment."
-                : "Aucun direct dans les sujets chargés.",
-        );
-    }
     if (nextPage !== null) {
         notices.push(`${feed.length} débats sur ${initialData.total} chargés.`);
         if (query?.trim())
@@ -100,7 +93,10 @@ export function useDebateList(initialData: AgoraData) {
             query,
             onQueryChange: setQuery,
             debates: rows,
-            seat: tab === "live" && seat?.id !== selectedId ? seat : null,
+            seat:
+                tab === "live" && !query?.trim() && seat?.id !== selectedId
+                    ? seat
+                    : null,
             notice: notices.join(" "),
             onLoadMore: nextPage === null ? undefined : loadMore,
             loadingMore: loading === "loading",

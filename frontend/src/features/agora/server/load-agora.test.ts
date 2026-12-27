@@ -226,3 +226,18 @@ test("la fiche actualise une place qui vient d’être prise sans perdre le déb
     );
     expect(view.notice).toBeNull();
 });
+
+test("les tours de toutes les cartes sont disponibles sans charger chaque fiche", async () => {
+    const done = {
+        ...summary(first),
+        status: "DONE" as const,
+        numberOfTurns: 4,
+        currentTurnNumber: null,
+    };
+    const live = { ...summary(second), numberOfTurns: 3, currentTurnNumber: 2 };
+    fetchMock.mockResolvedValueOnce(page([done, live]));
+    const { feed } = await getDebatesPage();
+    expect(feed[0].rounds).toEqual({ total: 4 });
+    expect(feed[1].rounds).toEqual({ total: 3, current: 2 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+});

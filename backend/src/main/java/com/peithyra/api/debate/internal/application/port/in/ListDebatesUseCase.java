@@ -48,6 +48,8 @@ public class ListDebatesUseCase {
                                 debate.getStatus(),
                                 debate.getCreatorId(),
                                 debate.getCreatedAt(),
+                                debate.getFormat().numberOfTurns(),
+                                debate.getActiveTurn() == null ? null : debate.getActiveTurn().turnNumber(),
                                 debate.getParticipants().values().stream()
                                         .map(participant -> new ParticipantSummary(
                                                 participant.userId(),

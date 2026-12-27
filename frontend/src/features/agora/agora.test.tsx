@@ -430,3 +430,36 @@ test("la sélection suit la préparation, le direct et la fin du même débat", 
     );
     expect(screen.queryByText("En préparation")).toBeNull();
 });
+
+test("un seul message par onglet vide et un lien explicite vers les débats disponibles", () => {
+    const done = { ...first, status: "DONE" as const };
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{
+                ...view,
+                debates: [done],
+                selectedDebate: detail(done),
+                total: 1,
+            }}
+        />,
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "En direct" }));
+    expect(screen.getAllByText(/Aucun débat/)).toHaveLength(1);
+    expect(
+        screen.getByText("Aucun débat en direct pour le moment."),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "À rejoindre" }));
+    expect(screen.getAllByText(/Aucun débat/)).toHaveLength(1);
+    expect(
+        screen.getByText("Aucun débat à rejoindre pour le moment."),
+    ).toBeTruthy();
+    fireEvent.click(
+        screen.getByRole("button", { name: "Voir les débats terminés" }),
+    );
+    expect(document.activeElement).toBe(
+        screen.getByRole("tab", { name: "Terminés", selected: true }),
+    );
+    expect(screen.queryByText(/Aucun débat/)).toBeNull();
+    expect(fetchDetail).not.toHaveBeenCalled();
+});

@@ -7,6 +7,8 @@ export type DebateSummaryDTO = {
     creatorId?: string;
     status: DebateStatus;
     createdAt: string;
+    numberOfTurns?: number;
+    currentTurnNumber?: number | null;
     participantViewList: ParticipantSummaryDTO[];
 };
 

@@ -89,7 +89,7 @@ export function AgoraSkeleton() {
                     {["w-[85%]", "w-[64%]", "w-[79%]"].map((width) => (
                         <div
                             key={width}
-                            className="flex flex-col gap-4 px-4.5 py-6"
+                            className="mt-2.5 flex flex-col gap-4 rounded-[15px] border border-border bg-card px-4.5 py-6"
                         >
                             <span className={`h-4 rounded bg-muted ${width}`} />
                             <span className="h-3 w-1/3 rounded bg-muted" />
