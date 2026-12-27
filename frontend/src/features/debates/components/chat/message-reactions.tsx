@@ -4,12 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { setReaction } from "../../actions/live-debate";
-import {
-    type Message,
-    type Reaction,
-    reactions,
-    reactionTypes,
-} from "../../model/conversation";
+import type { Message } from "../../model/conversation";
+import { type Reaction, reactions, reactionTypes } from "../../model/reaction";
 import { SignInLink } from "../creation/debate-login-link";
 
 export function MessageReactions({

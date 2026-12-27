@@ -2,7 +2,7 @@
 
 import { Client } from "@stomp/stompjs";
 import { useEffect, useEffectEvent, useState } from "react";
-import { type DebateEvent, eventSchema } from "../model/conversation";
+import { type DebateEvent, eventSchema } from "../model/debate-event";
 
 function brokerURL() {
     const { hostname, host, protocol } = window.location;
@@ -21,7 +21,7 @@ export function useDebateEvents(
 ) {
     const receive = useEffectEvent(onEvent);
     const sync = useEffectEvent(onSync);
-    const [connected, setConnected] = useState(false);
+    const [connectedId, setConnectedId] = useState<string | null>(null);
     useEffect(() => {
         if (!debateId) return;
         let closed = false;
@@ -43,29 +43,23 @@ export function useDebateEvents(
                 if (parsed.success && parsed.data.debateId === debateId)
                     receive(parsed.data);
             });
-            setConnected(true);
+            setConnectedId(debateId);
             sync();
         };
         client.onWebSocketClose = () => {
-            if (!closed) setConnected(false);
+            if (!closed) setConnectedId(null);
         };
-        client.activate();
-        return () => {
-            closed = true;
-            void client.deactivate();
-        };
-    }, [debateId]);
-    useEffect(() => {
-        if (!debateId) return;
         const visible = () => {
             if (document.visibilityState === "visible") sync();
         };
         document.addEventListener("visibilitychange", visible);
-        const timer = connected ? undefined : window.setInterval(visible, 5000);
+        client.activate();
         return () => {
+            closed = true;
             document.removeEventListener("visibilitychange", visible);
-            window.clearInterval(timer);
+            setConnectedId(null);
+            void client.deactivate();
         };
-    }, [connected, debateId]);
-    return connected && !!debateId;
+    }, [debateId]);
+    return debateId !== null && connectedId === debateId;
 }

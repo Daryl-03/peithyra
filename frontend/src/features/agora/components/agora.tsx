@@ -56,7 +56,10 @@ export function Agora({
             window.scrollTo({ top: 0 });
             setListOpen(true);
         } else {
-            document.getElementById(`agora-tab-rail-${list.tab}`)?.focus();
+            setExpanded(false);
+            requestAnimationFrame(() => {
+                document.getElementById(`agora-tab-rail-${list.tab}`)?.focus();
+            });
         }
     };
 

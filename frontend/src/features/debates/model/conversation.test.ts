@@ -1,11 +1,7 @@
 import { expect, test } from "vitest";
-import {
-    applyChatEvent,
-    eventSchema,
-    type Message,
-    mergeMessages,
-    remainingTime,
-} from "./conversation";
+import { remainingTime } from "./active-turn";
+import { applyChatEvent, type Message, mergeMessages } from "./conversation";
+import { eventSchema } from "./debate-event";
 
 const message: Message = {
     id: "00000000-0000-4000-8000-000000000003",

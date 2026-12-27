@@ -7,10 +7,11 @@ import {
     getPublicJson,
     getPublicJsonWithHeaders,
 } from "@/lib/apis/backend-fetch";
-import type { ActiveTurn, Reaction } from "../model/conversation";
+import type { ActiveTurn } from "../model/active-turn";
 import type { CreateDebateInput } from "../model/create-debate-schema";
 import type { DebateDetails } from "../model/debate-details";
 import type { DebateSide } from "../model/debate-side";
+import type { Reaction } from "../model/reaction";
 import type { DebateDetailsDTO } from "./debate-details-dto";
 import { toDebateSummary } from "./debate-mapper";
 import type { DebatePageDTO } from "./debate-summary-dto";

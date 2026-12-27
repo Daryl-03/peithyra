@@ -1,0 +1,67 @@
+.salute {
+    position: relative;
+    margin: 0 auto 16px;
+    width: 145px;
+    aspect-ratio: 16 / 9;
+    background: url("/peithyra/high-five.webp") center / contain no-repeat;
+}
+@media (min-width: 1024px) {
+    .salute {
+        width: 185px;
+    }
+}
+
+/* Split the illustration along the two hands, just for the live transition. */
+@media (prefers-reduced-motion: no-preference) {
+    .salute {
+        background: none;
+    }
+    .salute::before,
+    .salute::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("/peithyra/high-five.webp") center / contain no-repeat;
+        animation: high-five 480ms 105ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .salute::before {
+        --shift: -8%;
+        clip-path: polygon(
+            0 0,
+            49.24% 0,
+            49.24% 51%,
+            48% 69%,
+            49.24% 75%,
+            49.24% 100%,
+            0 100%
+        );
+    }
+    .salute::after {
+        --shift: 8%;
+        clip-path: polygon(
+            49.16% 0,
+            100% 0,
+            100% 100%,
+            49.16% 100%,
+            49.16% 75%,
+            47.92% 69%,
+            49.16% 51%
+        );
+    }
+}
+@keyframes high-five {
+    0% {
+        opacity: 0;
+        transform: translate(var(--shift), 5%);
+    }
+    44% {
+        opacity: 1;
+        transform: translate(0, -2%);
+    }
+    67% {
+        transform: translate(0, .65%);
+    }
+    100% {
+        transform: none;
+    }
+}

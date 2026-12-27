@@ -51,7 +51,18 @@ export function MobileMenu({
                     >
                         <X aria-hidden="true" size={24} />
                     </DialogClose>
-                    <nav aria-label="Navigation mobile">{children}</nav>
+                    <nav
+                        aria-label="Navigation mobile"
+                        onClickCapture={(event) => {
+                            if (
+                                event.target instanceof Element &&
+                                event.target.closest("a")
+                            )
+                                setOpen(false);
+                        }}
+                    >
+                        {children}
+                    </nav>
                     <div className="mobile-menu-account">{account}</div>
                 </BaseDialog.Popup>
             </DialogPortal>

@@ -4,6 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SignInLink } from "@/features/debates/components/creation/debate-login-link";
 import { MobileMenu } from "./mobile-menu";
@@ -50,10 +51,26 @@ export function Header({
     children,
 }: HeaderProps) {
     const landing = variant === "landing";
+    const contact = usePathname() === "/contact";
+    const contactLink = (
+        <Link
+            href="/contact"
+            aria-current={contact ? "page" : undefined}
+            className="font-semibold hover:text-accent-foreground aria-[current=page]:text-camp-for-strong"
+        >
+            Aide et contact
+        </Link>
+    );
     const account = authenticated ? (
         <LogoutLink>Se déconnecter</LogoutLink>
     ) : (
-        <SignInLink className={landing ? "btn outlined signin" : undefined}>
+        <SignInLink
+            className={
+                landing
+                    ? "inline-flex min-h-11 items-center justify-center rounded-[11px] border-[1.4px] border-foreground px-5 font-semibold hover:bg-primary hover:text-primary-foreground"
+                    : undefined
+            }
+        >
             Se connecter
         </SignInLink>
     );
@@ -65,7 +82,7 @@ export function Header({
                 aria-label="Peithyra, accueil"
                 className={
                     landing
-                        ? "logo"
+                        ? "w-37 md:w-44.75"
                         : "flex min-w-0 items-center gap-1.5 font-heading text-[clamp(20px,6.67vw,26px)] leading-7.5 font-extrabold tracking-[-0.055em] lg:gap-2 lg:text-[32px] lg:leading-9"
                 }
             >
@@ -73,6 +90,7 @@ export function Header({
                     <Image
                         src="/peithyra/peithyra-logo.svg"
                         alt="Peithyra"
+                        className="h-auto w-full"
                         width={367}
                         height={82}
                     />
@@ -103,29 +121,36 @@ export function Header({
                     aria-label="Navigation principale"
                     className={
                         landing
-                            ? undefined
+                            ? "flex items-center gap-[clamp(26px,3vw,46px)] text-[15.5px]"
                             : "ml-auto flex items-center gap-0.5 md:gap-8"
                     }
                 >
-                    {landing ? (
-                        account
-                    ) : (
-                        <div className="hidden text-[15px] font-semibold md:block">
-                            {authenticated && username ? (
-                                <AccountMenu username={username} />
-                            ) : (
-                                account
-                            )}
-                        </div>
-                    )}
+                    <div className="hidden text-[15px] md:block">
+                        {contactLink}
+                    </div>
+                    <div className="hidden text-[15px] font-semibold md:block">
+                        {authenticated && username ? (
+                            <AccountMenu username={username} />
+                        ) : (
+                            account
+                        )}
+                    </div>
                     {children}
-                    <MobileMenu account={account}>{menu}</MobileMenu>
+                    <MobileMenu account={account}>
+                        {menu}
+                        {contactLink}
+                    </MobileMenu>
                 </nav>
             )}
         </>
     );
 
-    if (landing) return <header className="wrap">{content}</header>;
+    if (landing)
+        return (
+            <header className="mx-auto flex h-17 w-[min(100%-clamp(36px,10.5vw,64px),1240px)] items-center justify-between tracking-[-0.009em] md:h-[clamp(86px,11.8svh,110px)] md:w-[min(100%-clamp(64px,12.9vw,248px),1240px)]">
+                {content}
+            </header>
+        );
     return (
         <header className="relative z-50 w-full">
             <div

@@ -1,5 +1,6 @@
 package com.peithyra.api.debate.internal.adapters.persistence.jpa;
 
+import com.peithyra.api.debate.internal.application.dto.ActiveTurnForRecovery;
 import com.peithyra.api.debate.internal.application.dto.PagedResult;
 import com.peithyra.api.debate.internal.application.port.out.DebateRepository;
 import com.peithyra.api.debate.internal.domain.Debate;
@@ -8,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -37,6 +39,20 @@ public class JpaDebateRepository implements DebateRepository {
                 debates.getTotalElements(),
                 debates.getTotalPages()
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ActiveTurnForRecovery> findActiveTurns() {
+        return repository.findActiveTurns().stream()
+                .map(turn -> new ActiveTurnForRecovery(
+                        turn.getDebateId(),
+                        turn.getTurnNumber(),
+                        turn.getInterventionNumber(),
+                        turn.getStartedAt(),
+                        turn.getTurnTimeLimitSeconds()
+                ))
+                .toList();
     }
 
     @Override

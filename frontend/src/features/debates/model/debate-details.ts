@@ -1,5 +1,5 @@
 import type { DebateSide } from "@/features/debates/model/debate-side";
-import type { ActiveTurn } from "./conversation";
+import type { ActiveTurn } from "./active-turn";
 import type { DebateStatus } from "./debate-summary";
 
 export type DebateDetails = {

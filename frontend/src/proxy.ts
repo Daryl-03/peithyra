@@ -5,6 +5,7 @@ export default withAuth(async function proxy(_req: NextRequest) {}, {
     publicPaths: [
         "/",
         "/agora",
+        "/contact",
         "/auth/error",
         // Only the proposal is public. The page validates the UUID with Zod.
         /^\/debates\/[0-9a-f-]{36}$/i,

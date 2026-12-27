@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { CreateDebateButton } from "@/features/debates/components/creation/create-debate-button";
+import {
+    CreateDebateButton,
+    NewDebateLink,
+} from "@/features/debates/components/creation/create-debate-button";
 import {
     clearCreationIntent,
     consumeCreationIntent,
@@ -10,10 +13,15 @@ import {
 import { Header } from "./header";
 
 const replace = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+const pathname = vi.hoisted(() => vi.fn(() => "/agora"));
+vi.mock("next/navigation", () => ({
+    usePathname: pathname,
+    useRouter: () => ({ replace }),
+}));
 
 afterEach(() => {
     cleanup();
+    pathname.mockReset();
     replace.mockClear();
     vi.restoreAllMocks();
     clearCreationIntent();
@@ -31,10 +39,46 @@ test("un membre dispose d’un lien vers la page de création", () => {
     render(<CreationHeader authenticated />);
     expect(
         screen
+            .getByRole("link", { name: "Aide et contact" })
+            .getAttribute("aria-current"),
+    ).toBeNull();
+    expect(
+        screen
             .getByRole("link", { name: /^Lancer un débat/ })
             .getAttribute("href"),
     ).toBe("/debates/new");
     expect(replace).not.toHaveBeenCalled();
+});
+
+test("sur la page d’aide, un membre peut lancer un débat sans redirection automatique", () => {
+    pathname.mockReturnValue("/contact");
+    saveCreationIntent({ proposition: "Un sujet" });
+    render(
+        <Header authenticated username="Camille">
+            <NewDebateLink />
+        </Header>,
+    );
+    expect(
+        screen.getByRole("link", { name: "Aide et contact", current: "page" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Camille" })).toBeTruthy();
+    expect(
+        screen
+            .getByRole("link", { name: /^Lancer un débat/ })
+            .getAttribute("href"),
+    ).toBe("/debates/new");
+    expect(replace).not.toHaveBeenCalled();
+    expect(consumeCreationIntent()?.proposition).toBe("Un sujet");
+});
+
+test("sur la page d’aide, un visiteur conserve la navigation publique", () => {
+    pathname.mockReturnValue("/contact");
+    render(<Header variant="landing" authenticated={false} />);
+    expect(
+        screen.getByRole("link", { name: "Aide et contact", current: "page" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Se connecter" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /^Lancer/ })).toBeNull();
 });
 
 test("l’en-tête sans bouton de création ne consomme pas la demande de création", () => {

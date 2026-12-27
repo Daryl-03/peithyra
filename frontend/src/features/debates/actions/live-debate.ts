@@ -3,8 +3,9 @@
 import { z } from "zod";
 import { actionClient } from "@/lib/apis/safe-action";
 import * as api from "../api/api";
-import { activeTurnSchema, reactionSchema } from "../model/conversation";
+import { activeTurnSchema } from "../model/active-turn";
 import { debateIdSchema } from "../model/debate-id";
+import { reactionSchema } from "../model/reaction";
 
 export const sendMessage = actionClient
     .inputSchema(

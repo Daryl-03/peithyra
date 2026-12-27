@@ -28,6 +28,20 @@ Use your Kinde application values and register the callback URL `http://localhos
 
 `BACKEND_URL` is used by server-side requests. Use `http://localhost:8080` when Next.js runs on your machine; Compose uses `http://backend:8080` between containers. Next.js does not automatically load the repository-root `.env`.
 
+## Contact form
+
+The public `/contact` page sends plain text through a Next.js Server Action. Set these server-only variables at runtime on the frontend service, including when deploying with Docker.
+
+```dotenv
+RESEND_API_KEY=re_replace_me
+CONTACT_FROM_EMAIL=contact@your-verified-domain.example
+CONTACT_TO_EMAIL=support@example.com
+```
+
+Use a verified sender in Resend and a fixed destination inbox. The visitor’s address is used for Reply-To only. Missing settings or an unconfirmed submission leave the form available for retry. No database or Spring endpoint is involved.
+
+The form has a honeypot and limits attempts to three per sender and thirty total per rolling ten minutes per Next.js process. These counters reset on restart and are not shared across replicas. Use a shared gateway limit if you scale out.
+
 ## Development
 
 ```bash

@@ -44,7 +44,6 @@ public class Debate {
     private final List<DebateEvent> domainEvents = new ArrayList<>();
 
     private static final int SECONDS_BEFORE_FIRST_TURN = 5;
-    private static final int GRACE_PERIOD_MILLI_SECONDS = 500;
 
     public Debate(UUID id, String proposition, String description, DebateFormat format, UUID creatorId) {
         this.id = id;
@@ -208,11 +207,11 @@ public class Debate {
     }
 
     private Instant turnDeadline() {
-        return activeTurn.startedAt().plusSeconds(format.turnTimeLimitSeconds());
+        return ActiveTurn.turnDeadline(activeTurn.startedAt(), format.turnTimeLimitSeconds());
     }
 
     private Instant turnExpiresAt() {
-        return turnDeadline().plusMillis(GRACE_PERIOD_MILLI_SECONDS);
+        return ActiveTurn.turnExpiresAt(activeTurn.startedAt(), format.turnTimeLimitSeconds());
     }
 
     private void advanceTurn(Instant now) {

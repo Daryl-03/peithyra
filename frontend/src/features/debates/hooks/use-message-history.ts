@@ -7,13 +7,13 @@ import {
 } from "react";
 import {
     applyChatEvent,
-    type ChatEvent,
     historySchema,
     type Message,
     type MessageCursor,
     mergeMessages,
-    type Reaction,
 } from "../model/conversation";
+import type { ChatEvent } from "../model/debate-event";
+import type { Reaction } from "../model/reaction";
 
 async function readPage(
     id: string,
