@@ -83,6 +83,31 @@ public class DebateControllerTest {
     private EndTurnUseCase endTurnUseCase;
 
     @Test
+    void endsOnlyTheRequestedInterventionAsCurrentUser() throws Exception {
+        UUID debateId = UUID.randomUUID();
+        UUID userId = givenCurrentUser();
+        mockMvc.perform(post("/api/debates/{debateId}/end-turn", debateId)
+                        .with(jwt().jwt(token -> token.subject("kinde-user-id")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"turnNumber":3,"interventionNumber":2}
+                                """))
+                .andExpect(status().isNoContent());
+        verify(endTurnUseCase).execute(debateId, userId, 3, 2);
+    }
+
+    @Test
+    void rejectsIncompleteTurnIdentity() throws Exception {
+        givenCurrentUser();
+        mockMvc.perform(post("/api/debates/{debateId}/end-turn", UUID.randomUUID())
+                        .with(jwt().jwt(token -> token.subject("kinde-user-id")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"turnNumber\":1}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(endTurnUseCase);
+    }
+
+    @Test
     void shouldSetReadinessForAuthenticatedUser() throws Exception {
         UUID debateId = UUID.randomUUID();
         UUID userId = givenCurrentUser();

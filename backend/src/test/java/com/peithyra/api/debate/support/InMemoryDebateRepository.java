@@ -68,6 +68,7 @@ public class InMemoryDebateRepository implements DebateRepository {
                 .withStartedAt(debate.getStartedAt())
                 .withEndedAt(debate.getEndedAt())
                 .withFormat(debate.getFormat())
+                .withActiveTurn(debate.getActiveTurn())
                 .build();
     }
 }
