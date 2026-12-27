@@ -7,7 +7,7 @@ import { useAction } from "next-safe-action/hooks";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { setReadyAction } from "../../actions/set-ready";
-import { speaker } from "../../model/conversation";
+import { speaker } from "../../model/active-turn";
 import type { DebateDetails } from "../../model/debate-details";
 import { responseTimeLabel } from "../../model/response-time";
 import { DebateParticipants } from "../debate-participants";

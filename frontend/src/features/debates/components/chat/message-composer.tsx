@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { endTurn, sendMessage } from "../../actions/live-debate";
-import type { ActiveTurn } from "../../model/conversation";
+import type { ActiveTurn } from "../../model/active-turn";
 
 type Props = {
     debateId: string;

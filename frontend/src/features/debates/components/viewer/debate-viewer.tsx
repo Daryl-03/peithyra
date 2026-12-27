@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useDebateSession } from "../../hooks/use-debate-session";
 import { useTurnClock } from "../../hooks/use-turn-clock";
-import { speaker } from "../../model/conversation";
+import { speaker } from "../../model/active-turn";
 import type { DebateDetails } from "../../model/debate-details";
 import type { DebateSummary } from "../../model/debate-summary";
 import { hasFreeSeat } from "../../model/feed";

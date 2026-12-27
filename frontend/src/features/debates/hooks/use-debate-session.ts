@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import type { DebateEvent } from "../model/conversation";
 import type { DebateDetails } from "../model/debate-details";
+import type { DebateEvent } from "../model/debate-event";
 import { useDebateEvents } from "./use-debate-events";
 import { useMessageHistory } from "./use-message-history";
 
@@ -62,6 +62,7 @@ export function useDebateSession(initial: DebateDetails, withChat = true) {
             if (controller.signal.aborted) return;
             setFailed(false);
             setDebate((d) => (isTerminal(d) ? d : next));
+            if (next.status === "DONE") history.refreshSoon();
         } catch {
             if (!controller.signal.aborted) setFailed(true);
         } finally {
@@ -152,14 +153,27 @@ export function useDebateSession(initial: DebateDetails, withChat = true) {
 
     // A terminal event or a handover may be missed during a network interruption.
     const recover = useEffectEvent(() => void reload());
+    const checkedDeadline = useRef<number | null>(null);
     const turn = debate.activeTurn;
     const deadline = turn
         ? Date.parse(turn.startedAt) + debate.format.turnTimeLimitSeconds * 1000
         : 0;
     useEffect(() => {
-        if (!deadline || debate.status !== "ONGOING") return;
+        if (
+            !deadline ||
+            debate.status !== "ONGOING" ||
+            checkedDeadline.current === deadline
+        )
+            return;
         const delay = deadline - offset - Date.now() + 1200;
-        const timeout = window.setTimeout(recover, delay > 0 ? delay : 5000);
+        // A clock correction on the same expired turn must not restart this timer.
+        const timeout = window.setTimeout(
+            () => {
+                checkedDeadline.current = deadline;
+                recover();
+            },
+            Math.max(0, delay),
+        );
         return () => window.clearTimeout(timeout);
     }, [deadline, offset, debate.status]);
 

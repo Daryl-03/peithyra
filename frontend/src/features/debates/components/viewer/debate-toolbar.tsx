@@ -1,7 +1,7 @@
 import { Minimize2 } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { remainingTime, speaker } from "../../model/conversation";
+import { remainingTime, speaker } from "../../model/active-turn";
 import type { DebateDetails } from "../../model/debate-details";
 import type { DebateStatus, DebateSummary } from "../../model/debate-summary";
 import { DebateInfoDialog } from "./debate-info-dialog";
