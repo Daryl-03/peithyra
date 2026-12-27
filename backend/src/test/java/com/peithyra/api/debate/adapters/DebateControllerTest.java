@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -490,15 +491,22 @@ public class DebateControllerTest {
                         ))
                 ));
 
-        mockMvc.perform(get("/api/debates/{debateId}", debateId)
-                .with(jwt().jwt(token -> token.subject("kinde-user-id"))))
+        long before = System.currentTimeMillis();
+        var result = mockMvc.perform(get("/api/debates/{debateId}", debateId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(debateId.toString()))
                 .andExpect(jsonPath("$.proposition").value("Moral and law are two separate matters"))
                 .andExpect(jsonPath("$.status").value("WAITING_FOR_OPPONENT"))
                 .andExpect(jsonPath("$.format.numberOfTurns").value(3))
                 .andExpect(jsonPath("$.format.turnTimeLimitSeconds").value(60))
-                .andExpect(jsonPath("$.description").value("This is about the relationship between moral and legal principles."));
+                .andExpect(jsonPath("$.description").value("This is about the relationship between moral and legal principles."))
+                .andReturn();
+        long after = System.currentTimeMillis();
+        var response = result.getResponse();
+        long receivedAt = Long.parseLong(response.getHeader("X-Server-Received-At"));
+        long repliedAt = Long.parseLong(response.getHeader("X-Server-Time"));
+        assertThat(receivedAt).isBetween(before, after);
+        assertThat(repliedAt).isBetween(receivedAt, after);
     }
     // Test helpers
 

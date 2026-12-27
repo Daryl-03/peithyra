@@ -25,12 +25,20 @@ export async function getPublicJson<T>(
     path: string,
     signal?: AbortSignal,
 ): Promise<T> {
+    const { data } = await getPublicJsonWithHeaders<T>(path, signal);
+    return data;
+}
+
+export async function getPublicJsonWithHeaders<T>(
+    path: string,
+    signal?: AbortSignal,
+): Promise<{ data: T; headers: Headers }> {
     const response = await sendRequest(path, {
         cache: "no-cache",
         ...(signal && { signal }),
     });
     if (!response.ok) throw await ApiError.fromResponse(response);
-    return response.json();
+    return { data: await response.json(), headers: response.headers };
 }
 
 export async function backendFetch(

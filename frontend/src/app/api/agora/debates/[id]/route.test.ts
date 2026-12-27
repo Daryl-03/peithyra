@@ -1,9 +1,9 @@
-import { beforeEach, expect, test, vi } from "vitest";
-import { fetchDebate } from "@/features/debates/api/api";
-import { ApiError } from "@/lib/apis/api-error";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { GET } from "./route";
 
-vi.mock("@/features/debates/api/api", () => ({ fetchDebate: vi.fn() }));
+vi.mock("@kinde-oss/kinde-auth-nextjs/server", () => ({}));
+
+const backend = vi.fn<typeof fetch>();
 
 const id = "00000000-0000-4000-8000-0000000000ab";
 const request = new Request(`http://localhost/api/agora/debates/${id}`);
@@ -20,7 +20,14 @@ const debate = {
 };
 
 beforeEach(() => {
-    vi.mocked(fetchDebate).mockReset();
+    vi.stubGlobal("fetch", backend);
+    vi.stubEnv("BACKEND_URL", "http://localhost:8080");
+});
+
+afterEach(() => {
+    backend.mockReset();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
 });
 
 test("identifiant invalide, aucun appel au backend", async () => {
@@ -28,22 +35,43 @@ test("identifiant invalide, aucun appel au backend", async () => {
         params: Promise.resolve({ id: "oops" }),
     });
     expect(result.status).toBe(400);
-    expect(fetchDebate).not.toHaveBeenCalled();
+    expect(backend).not.toHaveBeenCalled();
 });
 
 test("une seule lecture publique avec annulation et sans stockage", async () => {
-    vi.mocked(fetchDebate).mockResolvedValueOnce(debate);
+    backend.mockResolvedValueOnce(
+        Response.json(debate, {
+            headers: {
+                "X-Server-Received-At": "1767225600123",
+                "X-Server-Time": "1767225600234",
+                "Set-Cookie": "internal=value",
+            },
+        }),
+    );
     const result = await GET(request, { params });
-    expect(fetchDebate).toHaveBeenCalledExactlyOnceWith(id, request.signal);
+    expect(backend).toHaveBeenCalledExactlyOnceWith(
+        `http://localhost:8080/api/debates/${id}`,
+        expect.objectContaining({ signal: request.signal }),
+    );
+    expect(result.headers.get("X-Server-Received-At")).toBe("1767225600123");
+    expect(result.headers.get("X-Server-Time")).toBe("1767225600234");
+    expect(result.headers.has("Set-Cookie")).toBe(false);
     expect(result.headers.get("cache-control")).toBe("no-store");
     expect(await result.json()).toEqual(debate);
 });
 
+test("ne remplace pas les horodatages absents par ceux de Next.js", async () => {
+    backend.mockResolvedValueOnce(Response.json(debate));
+    const result = await GET(request, { params });
+    expect(result.headers.has("X-Server-Received-At")).toBe(false);
+    expect(result.headers.has("X-Server-Time")).toBe(false);
+    expect(await result.json()).toEqual(debate);
+});
+
 test("un débat annulé ne renvoie pas son contenu", async () => {
-    vi.mocked(fetchDebate).mockResolvedValueOnce({
-        ...debate,
-        status: "CANCELED",
-    });
+    backend.mockResolvedValueOnce(
+        Response.json({ ...debate, status: "CANCELED" }),
+    );
     const result = await GET(request, { params });
     expect(result.status).toBe(410);
     expect(await result.text()).toBe("");
@@ -53,8 +81,8 @@ test.each([
     [404, 404],
     [503, 502],
 ])("un échec backend %i ne divulgue pas son message", async (code, status) => {
-    vi.mocked(fetchDebate).mockRejectedValueOnce(
-        new ApiError("error", "private", code),
+    backend.mockResolvedValueOnce(
+        Response.json({ code: "error", message: "private" }, { status: code }),
     );
     const result = await GET(request, { params });
     expect(result.status).toBe(status);

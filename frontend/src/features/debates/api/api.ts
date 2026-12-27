@@ -2,7 +2,11 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/apis/api-error";
-import { backendFetch, getPublicJson } from "@/lib/apis/backend-fetch";
+import {
+    backendFetch,
+    getPublicJson,
+    getPublicJsonWithHeaders,
+} from "@/lib/apis/backend-fetch";
 import type { ActiveTurn, Reaction } from "../model/conversation";
 import type { CreateDebateInput } from "../model/create-debate-schema";
 import type { DebateDetails } from "../model/debate-details";
@@ -14,11 +18,16 @@ import type { DebatePageDTO } from "./debate-summary-dto";
 const PAGE_SIZE = 20;
 const INITIAL_PAGES = 3;
 
-export function fetchDebate(
+export async function fetchDebate(
     debateId: string,
     signal?: AbortSignal,
 ): Promise<DebateDetails> {
-    return getPublicJson<DebateDetailsDTO>(
+    const { data } = await fetchDebateWithHeaders(debateId, signal);
+    return data;
+}
+
+export function fetchDebateWithHeaders(debateId: string, signal?: AbortSignal) {
+    return getPublicJsonWithHeaders<DebateDetailsDTO>(
         `/api/debates/${encodeURIComponent(debateId)}`,
         signal,
     );

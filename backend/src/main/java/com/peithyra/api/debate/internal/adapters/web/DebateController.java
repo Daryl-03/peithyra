@@ -77,9 +77,14 @@ public class DebateController {
     }
 
     @GetMapping("/{debateId}")
-    public ResponseEntity<DebateDetails> getDebate(@PathVariable UUID debateId){
-        var debateSummary = readDebateUseCase.execute(debateId);
-        return ResponseEntity.ok().body(debateSummary);
+    public ResponseEntity<DebateDetails> getDebate(@PathVariable UUID debateId) {
+        long receivedAt = System.currentTimeMillis();
+        var details = readDebateUseCase.execute(debateId);
+        long repliedAt = System.currentTimeMillis();
+        return ResponseEntity.ok()
+                .header("X-Server-Received-At", Long.toString(receivedAt))
+                .header("X-Server-Time", Long.toString(repliedAt))
+                .body(details);
     }
 
     @PostMapping("/{debateId}/join")
