@@ -21,11 +21,12 @@ public class InMemoryDebateRepository implements DebateRepository {
     }
 
     @Override
-    public PagedResult<Debate> findDebatesPage(int page, int size) {
+    public PagedResult<Debate> findDebatesPage(int page, int size, Set<DebateStatus> statuses) {
         if (page < 0 || size < 1) {
             throw new IllegalArgumentException("Page must be non-negative and size must be positive");
         }
         var orderedDebates = debates.values().stream()
+                .filter(debate -> statuses.contains(debate.getStatus()))
                 .sorted(Comparator.comparing(Debate::getId))
                 .toList();
         return new PagedResult<>(
@@ -41,8 +42,7 @@ public class InMemoryDebateRepository implements DebateRepository {
     @Override
     public boolean existsByParticipantIdAndStatusIn(UUID creatorId, Set<DebateStatus> statuses) {
         return debates.values().stream()
-                .anyMatch(debate -> debate.getParticipants().stream()
-                        .anyMatch(participant -> participant.userId().equals(creatorId)) &&
+                .anyMatch(debate -> debate.getParticipants().containsKey(creatorId) &&
                         statuses.contains(debate.getStatus()));
     }
 
@@ -68,6 +68,7 @@ public class InMemoryDebateRepository implements DebateRepository {
                 .withStartedAt(debate.getStartedAt())
                 .withEndedAt(debate.getEndedAt())
                 .withFormat(debate.getFormat())
+                .withActiveTurn(debate.getActiveTurn())
                 .build();
     }
 }

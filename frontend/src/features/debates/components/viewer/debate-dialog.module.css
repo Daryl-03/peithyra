@@ -1,0 +1,24 @@
+.dialog {
+    letter-spacing: -0.006em;
+    width: min(466px, calc(100% - 2rem));
+    max-width: min(466px, calc(100% - 2rem));
+}
+
+@media (max-width: 1023px) {
+    .dialog {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        /* Tailwind v4 centers the dialog through the `translate` property
+           (-translate-x/-y utilities), not `transform`. Canceling both
+           properties together makes the CSS minifier merge them into a
+           single `transform` and lose the `translate` cancellation: we
+           therefore declare only `translate: none`. */
+        translate: none;
+        border-radius: 20px 20px 0 0;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+}

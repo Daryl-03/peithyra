@@ -1,26 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/header";
 import { Toaster } from "@/components/ui/sonner";
-import { cn } from "@/lib/utils";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-
-const geistSans = Geist({
-    variable: "--font-geist-sans",
-    subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-    variable: "--font-geist-mono",
-    subsets: ["latin"],
-});
-
-const newsreader = Newsreader({
-    variable: "--font-newsreader",
-    subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
     title: "Peithyra",
@@ -32,35 +12,10 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html
-            lang="en"
-            className={cn(
-                "h-full",
-                "antialiased",
-                geistSans.variable,
-                geistMono.variable,
-                newsreader.variable,
-                "font-sans",
-                inter.variable,
-            )}
-        >
-            <body className="min-h-screen flex flex-col flex-1 items-center  w-full justify-center">
-                <Header />
-
-                <div className="max-w-6xl w-full xl:max-w-7xl mx-auto flex-1">
-                    {children}
-                </div>
-
+        <html lang="fr" className="h-full antialiased">
+            <body className="min-h-screen flex flex-col flex-1 items-center w-full justify-center">
+                {children}
                 <Toaster position="top-right" />
-
-                <footer className="w-full bg-card">
-                    <div className="flex items-center justify-between p-8 border-t border-t-primary/10 py-4">
-                        <p className="text-muted-foreground text-sm">
-                            Peithyra &copy; {new Date().getFullYear()} - Tous
-                            droits réservés
-                        </p>
-                    </div>
-                </footer>
             </body>
         </html>
     );

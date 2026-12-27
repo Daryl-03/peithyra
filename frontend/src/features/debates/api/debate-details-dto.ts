@@ -1,4 +1,6 @@
-import type { DebateStatus } from "./../model/debate-summary";
+import type { DebateSide } from "@/features/debates/model/debate-side";
+import type { ActiveTurn } from "../model/conversation";
+import type { DebateStatus } from "../model/debate-summary";
 
 export type DebateDetailsDTO = {
     id: string;
@@ -7,6 +9,7 @@ export type DebateDetailsDTO = {
     status: DebateStatus;
     format: DebateFormatDTO;
     createdAt: string;
+    activeTurn?: ActiveTurn | null;
     creatorId: string;
     participants: ParticipantDetailsDTO[];
 };
@@ -14,7 +17,7 @@ export type DebateDetailsDTO = {
 export type ParticipantDetailsDTO = {
     id: string;
     username: string;
-    side: "FOR" | "AGAINST";
+    side: DebateSide;
     isReady: boolean;
 };
 

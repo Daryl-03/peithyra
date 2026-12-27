@@ -1,47 +1,139 @@
-import {
-    LoginLink,
-    LogoutLink,
-    RegisterLink,
-} from "@kinde-oss/kinde-auth-nextjs/components";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+"use client";
+
+import { Popover } from "@base-ui/react/popover";
+import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
+import { SignInLink } from "@/features/debates/components/creation/debate-login-link";
+import { MobileMenu } from "./mobile-menu";
 
-export async function Header() {
-    const { isAuthenticated } = getKindeServerSession();
-    const authenticated = await isAuthenticated();
+type HeaderProps = {
+    variant?: "landing" | "default";
+    authenticated?: boolean;
+    username?: string;
+    menu?: ReactNode;
+    children?: ReactNode;
+};
 
+function AccountMenu({ username }: { username: string }) {
     return (
-        <header className="w-full bg-card">
-            <nav className="flex items-center bg-card max-w-6xl xl:max-w-7xl justify-between p-8 border-b border-b-primary/10 py-4 mx-auto">
-                <Link href="/">
-                    <span className="text-xl sm:text-2xl font-bold">
-                        Peithyra
-                    </span>
-                </Link>
-                <div className="flex gap-1 sm:gap-4">
-                    {authenticated ? (
-                        <LogoutLink>
-                            <Button variant="default" size="lg">
-                                Log Out
-                            </Button>
+        <Popover.Root>
+            <Popover.Trigger className="block max-w-[25vw] truncate rounded-md hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring">
+                {username}
+            </Popover.Trigger>
+            <Popover.Portal>
+                <Popover.Positioner
+                    align="end"
+                    sideOffset={10}
+                    className="z-50"
+                >
+                    <Popover.Popup
+                        aria-label="Mon compte"
+                        className="rounded-xl border bg-card p-1 text-[15px] font-medium shadow-sm"
+                    >
+                        <LogoutLink className="block rounded-lg px-4 py-3 hover:bg-secondary">
+                            Se déconnecter
                         </LogoutLink>
+                    </Popover.Popup>
+                </Popover.Positioner>
+            </Popover.Portal>
+        </Popover.Root>
+    );
+}
+
+export function Header({
+    variant = "default",
+    authenticated,
+    username,
+    menu,
+    children,
+}: HeaderProps) {
+    const landing = variant === "landing";
+    const account = authenticated ? (
+        <LogoutLink>Se déconnecter</LogoutLink>
+    ) : (
+        <SignInLink className={landing ? "btn outlined signin" : undefined}>
+            Se connecter
+        </SignInLink>
+    );
+
+    const content = (
+        <>
+            <Link
+                href="/"
+                aria-label="Peithyra, accueil"
+                className={
+                    landing
+                        ? "logo"
+                        : "flex min-w-0 items-center gap-1.5 font-heading text-[clamp(20px,6.67vw,26px)] leading-7.5 font-extrabold tracking-[-0.055em] lg:gap-2 lg:text-[32px] lg:leading-9"
+                }
+            >
+                {landing ? (
+                    <Image
+                        src="/peithyra/peithyra-logo.svg"
+                        alt="Peithyra"
+                        width={367}
+                        height={82}
+                    />
+                ) : (
+                    <>
+                        <Image
+                            className="shrink-0 lg:hidden"
+                            src="/peithyra/symbol-mobile.svg"
+                            alt=""
+                            width={41}
+                            height={25}
+                        />
+                        <Image
+                            className="hidden lg:block"
+                            src="/peithyra/symbol.svg"
+                            alt=""
+                            width={51}
+                            height={31}
+                        />
+                        Peithyra
+                    </>
+                )}
+            </Link>
+            {authenticated === undefined ? (
+                children
+            ) : (
+                <nav
+                    aria-label="Navigation principale"
+                    className={
+                        landing
+                            ? undefined
+                            : "ml-auto flex items-center gap-0.5 md:gap-8"
+                    }
+                >
+                    {landing ? (
+                        account
                     ) : (
-                        <>
-                            <LoginLink>
-                                <Button variant="ghost" size="lg">
-                                    Sign In
-                                </Button>
-                            </LoginLink>
-                            <RegisterLink>
-                                <Button variant="default" size="lg">
-                                    Get Started
-                                </Button>
-                            </RegisterLink>
-                        </>
+                        <div className="hidden text-[15px] font-semibold md:block">
+                            {authenticated && username ? (
+                                <AccountMenu username={username} />
+                            ) : (
+                                account
+                            )}
+                        </div>
                     )}
-                </div>
-            </nav>
+                    {children}
+                    <MobileMenu account={account}>{menu}</MobileMenu>
+                </nav>
+            )}
+        </>
+    );
+
+    if (landing) return <header className="wrap">{content}</header>;
+    return (
+        <header className="relative z-50 w-full">
+            <div
+                data-ui="header"
+                className="mx-auto flex h-17 w-full items-center px-4.5 lg:h-22 lg:max-w-305"
+            >
+                {content}
+            </div>
         </header>
     );
 }

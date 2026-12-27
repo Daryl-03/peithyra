@@ -1,0 +1,99 @@
+.mobile-menu-burger {
+    display: none;
+}
+@media (max-width: 767px) {
+    .mobile-menu-burger {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        margin-right: -11px;
+        color: var(--foreground);
+    }
+}
+.mobile-menu-drawer-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--foreground) 37%, transparent);
+}
+.mobile-menu-drawer {
+    position: fixed;
+    z-index: 61;
+    outline: none;
+    --inset: clamp(20px, 6.1vw, 30px);
+    inset: 0 0 0 auto;
+    background: var(--background);
+    color: var(--foreground);
+    font: 1rem / 1.45 var(--font-sans);
+    letter-spacing: -0.009em;
+    width: min(84%, 360px);
+    height: 100dvh;
+    max-height: 100%;
+    overflow: auto;
+    border-radius: 20px 0 0 20px;
+    box-shadow: none;
+    padding: calc(21px + env(safe-area-inset-top)) var(--inset)
+        calc(26px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+.mobile-menu-drawer h2 {
+    font: 800 2rem / 1.1 var(--font-heading);
+    font-variation-settings: "opsz" 40;
+    letter-spacing: -0.035em;
+}
+.mobile-menu-drawer .mobile-menu-close {
+    position: absolute;
+    top: calc(16px + env(safe-area-inset-top));
+    right: calc(var(--inset) - 10px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+.mobile-menu-drawer nav {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--border);
+}
+.mobile-menu-drawer nav :is(a, button) {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    border-top: 1px solid var(--border);
+    min-height: 60px;
+    padding: 15px 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+}
+.mobile-menu-drawer nav :is(a, button):hover {
+    color: var(--accent-foreground);
+}
+.mobile-menu-drawer .mobile-menu-account {
+    margin-top: auto;
+}
+.mobile-menu-drawer .mobile-menu-account a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    width: 100%;
+    border-radius: 13px;
+    font-size: 1.04rem;
+    letter-spacing: -0.015em;
+    font-weight: 650;
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+.mobile-menu-drawer .mobile-menu-account a:hover {
+    background: var(--primary-hover);
+}
+.mobile-menu-drawer :focus-visible,
+.mobile-menu-burger:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+}

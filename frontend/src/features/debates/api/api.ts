@@ -2,79 +2,63 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/apis/api-error";
-import { backendFetch } from "@/lib/apis/backend-fetch";
-import type { DebateSummary } from "../model/debate-summary";
+import {
+    backendFetch,
+    getPublicJson,
+    getPublicJsonWithHeaders,
+} from "@/lib/apis/backend-fetch";
+import type { ActiveTurn, Reaction } from "../model/conversation";
+import type { CreateDebateInput } from "../model/create-debate-schema";
+import type { DebateDetails } from "../model/debate-details";
+import type { DebateSide } from "../model/debate-side";
 import type { DebateDetailsDTO } from "./debate-details-dto";
-import type { DebateSummaryDTO } from "./debate-summary-dto";
+import { toDebateSummary } from "./debate-mapper";
+import type { DebatePageDTO } from "./debate-summary-dto";
 
-export async function getLatestDebates(
-    limit: number,
-): Promise<DebateSummary[]> {
-    const startedAt = performance.now();
+const PAGE_SIZE = 20;
+const INITIAL_PAGES = 3;
 
-    const response = await fetch(
-        `${process.env.BACKEND_URL}/api/debates?size=${limit}`,
-        {
-            cache: "no-cache",
-        },
-    ).catch((error: unknown) => {
-        throw ApiError.fromUnknown(error);
-    });
-    const durationMs = Math.round(performance.now() - startedAt);
-    const requestId = response.headers.get("X-Request-ID");
-
-    console.info("Backend HTTP response", {
-        method: "GET",
-        path: "/api/debates",
-        status: response.status,
-        durationMs,
-        requestId,
-    });
-
-    if (!response.ok) throw await ApiError.fromResponse(response);
-    const data = await response.json();
-    return data.content.map((debate: DebateSummaryDTO) => ({
-        id: debate.id,
-        proposition: debate.proposition,
-        status: debate.status,
-        createdAt: debate.createdAt,
-        participants: debate.participantViewList,
-    }));
+export async function fetchDebate(
+    debateId: string,
+    signal?: AbortSignal,
+): Promise<DebateDetails> {
+    const { data } = await fetchDebateWithHeaders(debateId, signal);
+    return data;
 }
 
-export async function getDebateById(
-    debateId: string,
-): Promise<DebateDetailsDTO> {
-    const startedAt = performance.now();
-    const response = await fetch(
-        `${process.env.BACKEND_URL}/api/debates/${debateId}`,
-        {
-            cache: "no-cache",
-        },
-    ).catch((error: unknown) => {
-        throw ApiError.fromUnknown(error);
-    });
+export function fetchDebateWithHeaders(debateId: string, signal?: AbortSignal) {
+    return getPublicJsonWithHeaders<DebateDetailsDTO>(
+        `/api/debates/${encodeURIComponent(debateId)}`,
+        signal,
+    );
+}
 
-    console.info("Backend HTTP response", {
-        method: "GET",
-        path: `/api/debates/${debateId}`,
-        status: response.status,
-        durationMs: Math.round(performance.now() - startedAt),
-        requestId: response.headers.get("X-Request-ID"),
-    });
+// The first request covers three pages. Further reads use the smaller page size.
+export async function getDebatesPage(page = 0) {
+    const size = page === 0 ? PAGE_SIZE * INITIAL_PAGES : PAGE_SIZE;
+    const data = await getPublicJson<DebatePageDTO>(
+        `/api/debates?page=${page}&size=${size}`,
+    );
+    const next = page === 0 ? INITIAL_PAGES : page + 1;
+    return {
+        feed: data.content.map(toDebateSummary),
+        total: data.totalElements,
+        nextPageIndex: data.page + 1 < data.totalPages ? next : null,
+    };
+}
 
-    if (!response.ok) {
-        const error = await ApiError.fromResponse(response);
-        if (error.status === 404) notFound();
+export async function getDebateById(debateId: string) {
+    try {
+        return await fetchDebate(debateId);
+    } catch (error) {
+        if (error instanceof ApiError && error.status === 404) notFound();
         throw error;
     }
-    const data = await response.json();
-    return data as DebateDetailsDTO;
 }
 
 export async function joinDebate(
     debateId: string,
-    side: "FOR" | "AGAINST",
+    side: DebateSide,
 ): Promise<void> {
     const response = await backendFetch(`/api/debates/${debateId}/join`, {
         method: "POST",
@@ -85,13 +69,71 @@ export async function joinDebate(
     if (!response.ok) throw await ApiError.fromResponse(response);
 }
 
-export async function toggleReadyStatus(debateId: string): Promise<void> {
-    const response = await backendFetch(
-        `/api/debates/${debateId}/ready/toggle`,
-        {
-            method: "POST",
-        },
-    );
+export async function setReadyStatus(
+    debateId: string,
+    ready: boolean,
+): Promise<void> {
+    const response = await backendFetch(`/api/debates/${debateId}/ready`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ready }),
+    });
 
     if (!response.ok) throw await ApiError.fromResponse(response);
+}
+
+export async function createDebate(
+    input: CreateDebateInput,
+): Promise<{ id: string }> {
+    const response = await backendFetch("/api/debates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+    });
+    if (!response.ok) throw await ApiError.fromResponse(response);
+    return response.json();
+}
+
+export async function leaveDebate(debateId: string): Promise<void> {
+    const response = await backendFetch(`/api/debates/${debateId}/leave`, {
+        method: "POST",
+    });
+    if (!response.ok) throw await ApiError.fromResponse(response);
+}
+
+async function sendCommand(
+    path: string,
+    method: "POST" | "PUT" | "DELETE",
+    body?: unknown,
+): Promise<void> {
+    const response = await backendFetch(`/api/debates/${path}`, {
+        method,
+        ...(body !== undefined && {
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        }),
+    });
+    if (!response.ok) throw await ApiError.fromResponse(response);
+}
+
+export function postMessage(debateId: string, content: string) {
+    return sendCommand(`${debateId}/messages`, "POST", { content });
+}
+
+export function endTurn(
+    debateId: string,
+    turn: Pick<ActiveTurn, "turnNumber" | "interventionNumber">,
+) {
+    return sendCommand(`${debateId}/end-turn`, "POST", turn);
+}
+
+export function setReaction(
+    debateId: string,
+    messageId: string,
+    type: Reaction | null,
+) {
+    const path = `${debateId}/messages/${messageId}/reaction`;
+    return type
+        ? sendCommand(path, "PUT", { type })
+        : sendCommand(path, "DELETE");
 }

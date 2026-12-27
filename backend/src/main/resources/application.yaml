@@ -1,4 +1,6 @@
 spring:
+  main:
+    keep-alive: true
   application:
     name: backend
   jpa:
@@ -13,6 +15,16 @@ spring:
         jwt:
           issuer-uri: ${KINDE_ISSUER_URI}
           jwk-set-uri: ${KINDE_JWK_SET_URI}
+  threads:
+    virtual:
+      enabled: true
+
+springdoc:
+  api-docs:
+    enabled: false
+
+scalar:
+  enabled: false
 
 logging:
   pattern:
@@ -24,3 +36,8 @@ management:
       exposure:
         include:
           - health
+
+
+peithyra:
+  websocket:
+    allowed-origins: ${PEITHYRA_WEBSOCKET_ALLOWED_ORIGINS}

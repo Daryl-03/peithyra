@@ -31,6 +31,10 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
     @Override
     public @Nullable Object resolveArgument(MethodParameter parameter, @Nullable ModelAndViewContainer mavContainer, NativeWebRequest webRequest, @Nullable WebDataBinderFactory binderFactory) throws Exception {
         if (!(webRequest.getUserPrincipal() instanceof JwtAuthenticationToken authentication) || !authentication.isAuthenticated()) {
+            var annotation = parameter.getParameterAnnotation(CurrentUser.class);
+            if (annotation != null && !annotation.required()) {
+                return null;
+            }
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 

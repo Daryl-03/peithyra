@@ -1,0 +1,465 @@
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    within,
+} from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import AgoraLoading from "@/app/agora/loading";
+import type { DebateDetails } from "@/features/debates/model/debate-details";
+import type { DebateSummary } from "@/features/debates/model/debate-summary";
+import { loadDebatesPage } from "./actions/load-debates-page";
+import { Agora } from "./components/agora";
+import { AgoraError } from "./components/agora-error";
+
+import type { AgoraData } from "./model/agora-data";
+
+vi.mock("@kinde-oss/kinde-auth-nextjs/components", () => ({
+    LoginLink: () => null,
+    LogoutLink: () => null,
+}));
+vi.mock("@/features/debates/hooks/use-debate-events", () => ({
+    useDebateEvents: () => false,
+}));
+vi.mock("@/features/debates/hooks/use-message-history", () => ({
+    useMessageHistory: () => ({ messages: [], loading: false }),
+}));
+const navigate = vi.hoisted(() => vi.fn());
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({
+    usePathname: () => "/",
+    useSearchParams: () => new URLSearchParams(),
+    useRouter: () => ({ refresh, push: navigate, replace: navigate }),
+}));
+vi.mock("./actions/load-debates-page", () => ({ loadDebatesPage: vi.fn() }));
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    navigate.mockClear();
+    refresh.mockClear();
+    vi.mocked(loadDebatesPage).mockReset();
+});
+
+test("Chargement de l’Agora — le retour à l’accueil reste accessible et la scène indique son état", () => {
+    render(<AgoraLoading />);
+    expect(
+        screen
+            .getByRole("link", { name: "Peithyra, accueil" })
+            .getAttribute("href"),
+    ).toBe("/");
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("status").textContent).toMatch(
+        /Chargement des débats/,
+    );
+    expect(
+        main
+            .getByRole("region", { name: "Débat en cours de chargement" })
+            .getAttribute("aria-busy"),
+    ).toBe("true");
+});
+
+const first: DebateSummary = {
+    id: "00000000-0000-4000-8000-000000000001",
+    proposition: "Les musées devraient être gratuits.",
+    createdAt: "2026-01-01T10:00:00Z",
+    status: "ONGOING",
+    participants: [
+        { id: "alice", username: "Alice", side: "FOR" },
+        { id: "bob", username: "Bob", side: "AGAINST" },
+    ],
+};
+const second: DebateSummary = {
+    ...first,
+    id: "00000000-0000-4000-8000-000000000002",
+    proposition: "Les transports devraient être gratuits.",
+};
+function detail(row: DebateSummary): DebateDetails {
+    return {
+        ...row,
+        creatorId: "alice",
+        participants: row.participants.map((p) => ({ ...p, isReady: true })),
+        description: "Le contexte de la discussion.",
+        format: { numberOfTurns: 3, turnTimeLimitSeconds: 90 },
+    };
+}
+
+const fetchDetail = vi.fn<typeof fetch>();
+beforeEach(() => {
+    window.history.replaceState(null, "", "/agora");
+    vi.stubGlobal("fetch", fetchDetail.mockReset());
+});
+
+const view: AgoraData = {
+    debates: [first, second],
+    selectedDebate: detail(first),
+    requestedDebateId: null,
+    total: 2,
+    nextPageIndex: null,
+    notice: null,
+};
+
+test("une place libre affiche le temps par réponse et un lien vers la fiche", () => {
+    const waiting: DebateSummary = {
+        ...first,
+        status: "WAITING_FOR_OPPONENT",
+        participants: first.participants.slice(0, 1),
+    };
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{
+                ...view,
+                debates: [waiting],
+                selectedDebate: detail(waiting),
+                total: 1,
+            }}
+        />,
+    );
+    expect(screen.getByText("1 min 30 s")).toBeTruthy();
+    expect(
+        screen
+            .getByRole("link", { name: "Voir la proposition" })
+            .getAttribute("href"),
+    ).toBe(`/debates/${first.id}`);
+});
+
+test("une fiche sans détail ne présente aucun format inventé", () => {
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{ ...view, selectedDebate: first }}
+        />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Contexte du direct" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.queryByText("Les règles")).toBeNull();
+    expect(screen.getByText("Les camps")).toBeTruthy();
+});
+
+test("un avis reste privé et peut être effacé tant que la page reste ouverte", async () => {
+    render(<Agora authenticated={false} initialData={view} />);
+    const open = () =>
+        fireEvent.click(
+            screen.getByRole("button", {
+                name: "Donner mon avis sur ce direct",
+            }),
+        );
+    open();
+    const dialog = within(screen.getByRole("dialog"));
+    fireEvent.click(dialog.getByText("Pour"));
+    fireEvent.click(
+        dialog.getByRole("button", { name: "Enregistrer mon avis" }),
+    );
+    open();
+    fireEvent.click(
+        await screen.findByRole("button", { name: "Effacer mon avis" }),
+    );
+    open();
+    expect(
+        screen.queryByRole("button", { name: "Effacer mon avis" }),
+    ).toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
+});
+
+test("Recherche — la fermer ne cache pas le filtre en conservant une liste vide", () => {
+    render(<Agora authenticated={false} initialData={view} />);
+    fireEvent.click(
+        screen.getByRole("button", { name: "Rechercher dans la liste" }),
+    );
+    const field = screen.getByRole("searchbox");
+    fireEvent.change(field, { target: { value: "zzzzzzzz" } });
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(
+        within(screen.getByRole("tabpanel")).queryByText(/musées/),
+    ).not.toBeNull();
+});
+
+function clickRow(row: DebateSummary) {
+    fireEvent.click(
+        within(screen.getByRole("tabpanel")).getByText(row.proposition),
+    );
+}
+
+test("un clic charge uniquement le détail et garde une URL partageable", async () => {
+    fetchDetail.mockResolvedValueOnce(Response.json(detail(second)));
+    render(<Agora authenticated={false} initialData={view} />);
+    clickRow(first);
+    expect(fetchDetail).not.toHaveBeenCalled();
+    clickRow(second);
+    expect(window.location.search).toBe(`?debate=${second.id}`);
+    await screen.findByText("Mon avis");
+    clickRow(second);
+    expect(fetchDetail).toHaveBeenCalledExactlyOnceWith(
+        `/api/agora/debates/${second.id}`,
+        { signal: expect.any(AbortSignal) },
+    );
+    expect(navigate).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(loadDebatesPage).not.toHaveBeenCalled();
+});
+
+test("une réponse tardive ne remplace jamais le dernier choix", async () => {
+    let finish!: (response: Response) => void;
+    fetchDetail
+        .mockReturnValueOnce(
+            new Promise((resolve) => {
+                finish = resolve;
+            }),
+        )
+        .mockResolvedValueOnce(Response.json(detail(first)));
+    render(<Agora authenticated={false} initialData={view} />);
+    clickRow(second);
+    clickRow(first);
+    expect(fetchDetail.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    await screen.findByText("Mon avis");
+    await act(async () =>
+        finish(Response.json(detail({ ...second, status: "DONE" }))),
+    );
+    expect(screen.getByText("Mon avis")).toBeTruthy();
+    expect(window.location.search).toBe(`?debate=${first.id}`);
+    expect(fetchDetail).toHaveBeenCalledTimes(2);
+});
+
+test("un échec temporaire laisse le résumé et permet de relire ce seul débat", async () => {
+    fetchDetail
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValueOnce(
+            Response.json(detail({ ...second, status: "DONE" })),
+        );
+    render(<Agora authenticated={false} initialData={view} />);
+    clickRow(second);
+    fireEvent.click(await screen.findByText("Réessayer"));
+    await screen.findByText("Débat terminé");
+    expect(fetchDetail).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("Réessayer")).toBeNull();
+    expect(
+        await screen.findByRole("tab", { name: "Terminés", selected: true }),
+    ).toBeTruthy();
+    expect(refresh).not.toHaveBeenCalled();
+});
+
+test.each([
+    404, 410,
+])("un débat indisponible (%i) quitte la liste sans ouvrir un autre sujet", async (status) => {
+    fetchDetail.mockResolvedValueOnce(new Response(null, { status }));
+    render(<Agora authenticated={false} initialData={view} />);
+    clickRow(second);
+    expect(
+        await screen.findByText(/Ce débat n’est plus disponible/),
+    ).toBeTruthy();
+    expect(screen.queryByText(second.proposition)).toBeNull();
+    expect(fetchDetail).toHaveBeenCalledTimes(1);
+});
+
+test("l’historique restaure le choix initial sans ajouter une entrée", async () => {
+    fetchDetail
+        .mockResolvedValueOnce(Response.json(detail(second)))
+        .mockResolvedValueOnce(Response.json(detail(first)));
+    render(<Agora authenticated={false} initialData={view} />);
+    clickRow(second);
+    await screen.findByText("Mon avis");
+    window.history.replaceState(null, "", "/agora");
+    fireEvent(window, new PopStateEvent("popstate"));
+    await screen.findByText("Mon avis");
+    expect(fetchDetail).toHaveBeenLastCalledWith(
+        `/api/agora/debates/${first.id}`,
+        expect.anything(),
+    );
+    expect(window.location.search).toBe("");
+});
+
+test("revenir d’une autre page restaure le choix qui a suivi le rendu serveur", async () => {
+    window.history.replaceState(null, "", `/agora?debate=${second.id}`);
+    fetchDetail.mockResolvedValueOnce(Response.json(detail(second)));
+    render(<Agora authenticated={false} initialData={view} />);
+    await screen.findByText("Mon avis");
+    expect(fetchDetail).toHaveBeenCalledExactlyOnceWith(
+        `/api/agora/debates/${second.id}`,
+        expect.anything(),
+    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+        second.proposition,
+    );
+});
+
+test("l’hydratation conserve le repli du serveur pour un lien indisponible", () => {
+    window.history.replaceState(null, "", `/agora?debate=${second.id}`);
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{
+                ...view,
+                debates: [first],
+                requestedDebateId: second.id,
+                notice: "Ce débat est indisponible.",
+            }}
+        />,
+    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+        first.proposition,
+    );
+    expect(fetchDetail).not.toHaveBeenCalled();
+});
+
+test("en cas d’erreur la tentative suivante recharge la page", () => {
+    render(<AgoraError authenticated={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+});
+
+test("un échec de pagination laisse la liste intacte et permet de réessayer", async () => {
+    vi.mocked(loadDebatesPage)
+        .mockRejectedValueOnce(new Error("hors ligne"))
+        .mockResolvedValueOnce({
+            data: { feed: [first, second], total: 2, nextPageIndex: null },
+        });
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{ ...view, debates: [first], nextPageIndex: 3 }}
+        />,
+    );
+    const loadMore = () =>
+        fireEvent.click(
+            screen.getByRole("button", { name: "Charger la suite" }),
+        );
+    loadMore();
+    expect(
+        await screen.findByText(/chargement de la suite a échoué/),
+    ).toBeTruthy();
+    const list = within(screen.getByRole("tabpanel"));
+    expect(list.getByText(first.proposition)).toBeTruthy();
+    loadMore();
+    expect(await list.findByText(second.proposition)).toBeTruthy();
+    expect(list.getAllByText(first.proposition)).toHaveLength(1);
+    expect(screen.queryByText("Charger la suite")).toBeNull();
+    expect(loadDebatesPage).toHaveBeenNthCalledWith(2, { page: 3 });
+});
+
+test("un débat en préparation est visible et consultable dans En direct", () => {
+    const ready: DebateSummary = { ...second, status: "WAITING_FOR_READY" };
+    render(
+        <Agora
+            authenticated
+            initialData={{
+                ...view,
+                debates: [ready],
+                selectedDebate: detail(ready),
+                total: 1,
+            }}
+        />,
+    );
+    const list = within(screen.getByRole("tabpanel"));
+    expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+        "En direct",
+    );
+    expect(list.getByText("En préparation")).toBeTruthy();
+    expect(
+        list
+            .getByText(ready.proposition)
+            .closest("button")
+            ?.getAttribute("aria-current"),
+    ).toBe("true");
+    expect(
+        screen
+            .getByRole("link", { name: "Voir la fiche du débat" })
+            .getAttribute("href"),
+    ).toBe(`/debates/${ready.id}`);
+    expect(screen.queryByText(/Aucun débat/)).toBeNull();
+    expect(screen.queryByText("Mon avis")).toBeNull();
+    expect(screen.getByText("Lancer un débat")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "À rejoindre" }));
+    expect(list.queryByText(ready.proposition)).toBeNull();
+});
+
+test("une recherche retrouve une préparation après les directs, même après pagination", async () => {
+    const ready: DebateSummary = { ...second, status: "WAITING_FOR_READY" };
+    vi.mocked(loadDebatesPage).mockResolvedValueOnce({
+        data: { feed: [ready], total: 2, nextPageIndex: null },
+    });
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{ ...view, debates: [first], nextPageIndex: 3 }}
+        />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Charger la suite" }));
+    const list = within(screen.getByRole("tabpanel"));
+    await list.findByText("En préparation");
+    expect(list.getAllByRole("button")[1].textContent).toContain(
+        ready.proposition,
+    );
+    fireEvent.click(
+        screen.getByRole("button", { name: "Rechercher dans la liste" }),
+    );
+    fireEvent.change(screen.getByRole("searchbox"), {
+        target: { value: "transports" },
+    });
+    expect(list.queryByText(first.proposition)).toBeNull();
+    fetchDetail.mockResolvedValueOnce(Response.json(detail(ready)));
+    fireEvent.click(list.getByText(ready.proposition));
+    await screen.findByText(/les deux participants seront prêts/);
+    expect(window.location.search).toBe(`?debate=${ready.id}`);
+    expect(screen.getByRole("searchbox")).toHaveProperty("value", "transports");
+    expect(loadDebatesPage).toHaveBeenCalledTimes(1);
+});
+
+test("la sélection suit la préparation, le direct et la fin du même débat", () => {
+    const show = (status: DebateSummary["status"]) => (
+        <Agora
+            authenticated={false}
+            initialData={{
+                ...view,
+                debates: [{ ...first, status }],
+                selectedDebate: detail({ ...first, status }),
+            }}
+        />
+    );
+    const { rerender } = render(show("WAITING_FOR_READY"));
+    expect(screen.getByText(/les deux participants seront prêts/)).toBeTruthy();
+    rerender(show("ONGOING"));
+    expect(screen.getByText("Mon avis")).toBeTruthy();
+    rerender(show("DONE"));
+    expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+        "Terminés",
+    );
+    expect(screen.queryByText("En préparation")).toBeNull();
+});
+
+test("un seul message par onglet vide et un lien explicite vers les débats disponibles", () => {
+    const done = { ...first, status: "DONE" as const };
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{
+                ...view,
+                debates: [done],
+                selectedDebate: detail(done),
+                total: 1,
+            }}
+        />,
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "En direct" }));
+    expect(screen.getAllByText(/Aucun débat/)).toHaveLength(1);
+    expect(
+        screen.getByText("Aucun débat en direct pour le moment."),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "À rejoindre" }));
+    expect(screen.getAllByText(/Aucun débat/)).toHaveLength(1);
+    expect(
+        screen.getByText("Aucun débat à rejoindre pour le moment."),
+    ).toBeTruthy();
+    fireEvent.click(
+        screen.getByRole("button", { name: "Voir les débats terminés" }),
+    );
+    expect(document.activeElement).toBe(
+        screen.getByRole("tab", { name: "Terminés", selected: true }),
+    );
+    expect(screen.queryByText(/Aucun débat/)).toBeNull();
+    expect(fetchDetail).not.toHaveBeenCalled();
+});

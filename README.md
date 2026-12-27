@@ -4,6 +4,8 @@ Peithyra is a live debate platform with structured speaking turns. The first ver
 
 ## Project structure
 
+- [Project knowledge base](docs/README.md) — domain rules, architecture and live chat decisions.
+
 - [Backend](backend/README.md): Java 25, Spring Boot, PostgreSQL, Flyway and Gradle commands.
 - [Frontend](frontend/README.md): Next.js, TypeScript, pnpm and Biome commands.
 - `compose.yaml`: PostgreSQL, API and frontend containers.

@@ -1,6 +1,9 @@
+import type { DebateSide } from "./debate-side";
 export type DebateSummary = {
     id: string;
     proposition: string;
+    creatorId?: string;
+    rounds?: { current?: number; total: number };
     status: DebateStatus;
     createdAt: string;
     participants: ParticipantSummary[];
@@ -11,8 +14,6 @@ export type ParticipantSummary = {
     username: string;
     side: DebateSide;
 };
-
-export type DebateSide = "FOR" | "AGAINST";
 
 export type DebateStatus =
     | "WAITING_FOR_OPPONENT"

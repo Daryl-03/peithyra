@@ -1,14 +1,14 @@
 package com.peithyra.api.debate.internal.application.port.in;
 
+import com.peithyra.api.debate.internal.application.dto.ActiveTurnDetails;
 import com.peithyra.api.debate.internal.application.dto.DebateDetails;
 import com.peithyra.api.debate.internal.application.dto.ParticipantDetails;
 import com.peithyra.api.debate.internal.application.exception.DebateNotFoundException;
 import com.peithyra.api.debate.internal.application.port.out.DebateRepository;
 import com.peithyra.api.debate.internal.application.port.out.UserPort;
-import com.peithyra.api.debate.internal.domain.Participant;
+import com.peithyra.api.debate.internal.domain.policy.DebateAccessPolicy;
 import org.springframework.stereotype.Service;
 
-import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -23,13 +23,12 @@ public class ReadDebateUseCase {
 
     public DebateDetails execute(UUID debateId) {
         var debate = debateRepository.findById(debateId)
+                .filter(DebateAccessPolicy::canView)
                 .orElseThrow(() -> new DebateNotFoundException("Debate not found"));
 
-        var participantsIds = debate.getParticipants().stream()
-                .map(Participant::userId)
-                .toList();
-
-        var participantUsernames = userPort.findUsernamesByIds(Set.copyOf(participantsIds));
+        var participants = debate.getParticipants();
+        var participantUsernames = userPort.findUsernamesByIds(participants.keySet());
+        var turn = debate.getActiveTurn();
 
         return new DebateDetails(
                 debate.getId(),
@@ -39,7 +38,10 @@ public class ReadDebateUseCase {
                 debate.getFormat(),
                 debate.getCreatorId(),
                 debate.getCreatedAt(),
-                debate.getParticipants().stream()
+                turn == null ? null : new ActiveTurnDetails(
+                        turn.turnNumber(), turn.interventionNumber(), turn.startedAt()
+                ),
+                participants.values().stream()
                         .map(participant -> new ParticipantDetails(
                                 participant.userId(),
                                 participantUsernames.getOrDefault(participant.userId(), "unknown"),

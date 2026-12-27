@@ -70,7 +70,7 @@ public class JpaDebateRepositoryIntegrationTest {
 
         debateRepository.save(debate);
 
-        PagedResult<Debate> result = debateRepository.findDebatesPage(0, 10);
+        PagedResult<Debate> result = debateRepository.findDebatesPage(0, 10, Set.of(DebateStatus.WAITING_FOR_OPPONENT));
         Debate retrievedDebate = result.content().getFirst();
         assertAll(
                 () -> assertEquals(1, result.totalElements()),
@@ -80,7 +80,7 @@ public class JpaDebateRepositoryIntegrationTest {
                 () -> assertEquals(
                         creatorId,
                         retrievedDebate.getParticipants()
-                                .getFirst()
+                                .get(creatorId)
                                 .userId()
                 ),
                 () -> assertEquals(format, retrievedDebate.getFormat())
@@ -167,7 +167,7 @@ public class JpaDebateRepositoryIntegrationTest {
                 () -> assertEquals(
                         creatorId,
                         retrievedDebate.getParticipants()
-                                .getFirst()
+                                .get(creatorId)
                                 .userId()
                 ),
                 () -> assertEquals(format, retrievedDebate.getFormat())

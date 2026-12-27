@@ -2,6 +2,7 @@ package com.peithyra.api.debate.internal.application.dto;
 
 import com.peithyra.api.debate.internal.domain.DebateFormat;
 import com.peithyra.api.debate.internal.domain.DebateStatus;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.List;
@@ -15,6 +16,7 @@ public record DebateDetails(
         DebateFormat format,
         UUID creatorId,
         Instant createdAt,
+        @Nullable ActiveTurnDetails activeTurn,
         List<ParticipantDetails> participants
 ) {
 }

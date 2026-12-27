@@ -1,99 +1,52 @@
-import { unstable_rethrow } from "next/dist/client/components/unstable-rethrow.server";
-import { redirect } from "next/navigation";
-import { toggleReadyAction } from "@/features/debates/actions/toggle-ready";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect, unstable_rethrow } from "next/navigation";
 import { getDebateById } from "@/features/debates/api/api";
-import type { DebateDetailsDTO } from "@/features/debates/api/debate-details-dto";
-import { DebateReadyPanel } from "@/features/debates/components/debate-ready-panel";
-import { getCurrentProfile } from "@/features/identity/server/current-profile";
+import { DebateRoom } from "@/features/debates/components/participation/debate-room";
+import { DebateViewer } from "@/features/debates/components/viewer/debate-viewer";
+import { debateIdSchema } from "@/features/debates/model/debate-id";
+import { requireOnboardedUser } from "@/features/identity/server/current-profile";
 
-export default async function DebatePage({
+export const metadata: Metadata = { title: "Débat | Peithyra" };
+
+export default async function DebateRoomPage({
     params,
 }: {
     params: Promise<{ id: string }>;
 }) {
-    let debate: DebateDetailsDTO;
-    const { id: debateId } = await params;
-    const profileData = await getCurrentProfile();
-
-    try {
-        debate = await getDebateById(debateId);
-        // if(debate.participants.length < 2) {debate.participants.push({
-        // 	id: "placeholder",
-        // 	username: "hey",
-        // 	side: "FOR",
-        // 	isReady: false,
-        // } as ParticipantDetails);}
-        if (debate.status === "WAITING_FOR_OPPONENT") {
-            redirect(`debates/${debateId}`);
-        }
-        // if (profileData.status === "ready") {
-        //     isUserInDebate = debate.participants.some(
-        //         (participant) => participant.id === profileData?.profile.id,
-        //     );
-        // }
-    } catch (error) {
-        unstable_rethrow(error);
-        return (
-            <div className="flex items-center justify-center flex-1">
-                <p role="alert" className="py-8 text-muted-foreground">
-                    Impossible de charger le débat. Réessayez plus tard.
-                </p>
-            </div>
-        );
-    }
-
-    const forParticipant = debate.participants.find(
-        (participant) => participant.side === "FOR",
-    );
-    const againstParticipant = debate.participants.find(
-        (participant) => participant.side === "AGAINST",
-    );
-    const currentParticipant =
-        profileData.status === "ready"
-            ? debate.participants.find(
-                  (participant) => participant.id === profileData.profile.id,
-              )
-            : undefined;
+    const id = debateIdSchema.safeParse((await params).id);
+    if (!id.success) notFound();
+    const [profile, debate] = await Promise.all([
+        requireOnboardedUser(),
+        getDebateById(id.data).catch((error) => {
+            unstable_rethrow(error);
+            return null;
+        }),
+    ]);
+    if (debate?.status === "WAITING_FOR_OPPONENT")
+        redirect(`/debates/${id.data}`);
+    if (debate?.status === "CANCELED") redirect("/agora");
 
     return (
-        <main className="w-full space-y-10 flex-1 px-5 py-10 sm:px-0 sm:py-2">
-            <section className="border-b pb-2 mx-auto">
-                <div className="w-3xl flex justify-self-center flex-col gap-3 items-center">
-                    <div className="pb-2 w-full">
-                        <h1 className="text-2xl font-bold">
-                            {debate.proposition}
-                        </h1>
-                    </div>
-
-                    <div className="flex items-center w-full justify-between">
-                        <div className="rounded-full flex items-center bg-camp-for gap-2 p-2">
-                            {/* <div
-								aria-hidden="true"
-								className="flex  shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-medium text-secondary-foreground"
-							>
-								{forParticipant?.username.slice(0, 2).toLocaleUpperCase("fr") || "P"}
-							</div> */}
-                            <span>
-                                {forParticipant?.username ||
-                                    "En attente d'un adversaire"}
-                            </span>
-                        </div>
-
-                        <span className=" text-muted-foreground">VS</span>
-
-                        <div className="rounded-full bg-camp-against p-2">
-                            {againstParticipant?.username ||
-                                "En attente d'un adversaire"}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <DebateReadyPanel
-                participants={debate.participants}
-                currentParticipant={currentParticipant}
-                toggleReadyAction={toggleReadyAction.bind(null, { debateId })}
-            />
-        </main>
+        <DebateRoom
+            authenticated
+            username={profile.username}
+            menu={<Link href={`/debates/${id.data}`}>Voir la proposition</Link>}
+        >
+            {debate ? (
+                <DebateViewer
+                    key={debate.id}
+                    details={debate}
+                    viewerId={profile.id}
+                />
+            ) : (
+                <p
+                    role="alert"
+                    className="w-full py-10 text-center text-muted-foreground"
+                >
+                    Impossible de charger le débat. Réessayez plus tard.
+                </p>
+            )}
+        </DebateRoom>
     );
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { backendFetch } from "../apis/backend-fetch";
+import { backendFetch, getPublicJson } from "../apis/backend-fetch";
 import { ApiError, DEFAULT_API_ERROR_MESSAGE } from "./api-error";
 
 const { fetchMock } = vi.hoisted(() => ({
@@ -209,4 +209,24 @@ test("preserves request options and headers while using the session token", asyn
         "application/x-www-form-urlencoded",
     );
     expect(headers.get("Authorization")).toBe("Bearer test-token");
+});
+
+test("public GET requests neither read the session nor send an access token", async () => {
+    fetchMock.mockResolvedValue(Response.json({ content: [] }));
+    await expect(getPublicJson("/api/debates?page=0")).resolves.toEqual({
+        content: [],
+    });
+    expect(getAccessTokenRawMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+        "http://localhost:8080/api/debates?page=0",
+        { cache: "no-cache" },
+    );
+});
+
+test("a failed public read keeps the HTTP error without a login redirect", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
+    await expect(getPublicJson("/api/debates")).rejects.toMatchObject({
+        status: 401,
+    });
+    expect(redirectMock).not.toHaveBeenCalled();
 });

@@ -1,44 +1,38 @@
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import type { Metadata } from "next";
-import { Suspense } from "react";
-
-import { NewDebateDialog } from "@/features/agora/components/new-debate-dialog";
-import { LatestDebates } from "@/features/home/components/latest-debates";
+import { Agora } from "@/features/agora/components/agora";
+import { AgoraError } from "@/features/agora/components/agora-error";
+import { loadAgora } from "@/features/agora/server/load-agora";
 import { requireOnboardedUser } from "@/features/identity/server/current-profile";
 
 export const metadata: Metadata = { title: "Agora | Peithyra" };
 
-export default async function AgoraPage() {
-    await requireOnboardedUser();
-
+export default async function AgoraPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ debate?: string | string[] }>;
+}) {
+    const [{ debate }, authenticated] = await Promise.all([
+        searchParams,
+        getKindeServerSession().isAuthenticated(),
+    ]);
+    // Reading is public. Member rendering stays gated on the profile.
+    const [initialData, profile] = await Promise.all([
+        loadAgora(typeof debate === "string" ? debate : null).catch(() => null),
+        authenticated ? requireOnboardedUser() : null,
+    ]);
     return (
-        <main className="w-full flex-1 px-5 py-10 sm:px-8 sm:py-12">
-            <div className="mb-8 space-y-3">
-                <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
-                    Agora
-                </h1>
-                <p className="text-muted-foreground">
-                    Une proposition à défendre, un point de vue à découvrir.
-                </p>
-            </div>
-
-            <section aria-labelledby="debates-title" className="space-y-3">
-                <div className="flex items-center  justify-between">
-                    <h2 id="debates-title" className="text-xl font-medium">
-                        Les propositions du moment
-                    </h2>
-
-                    <NewDebateDialog />
-                </div>
-                <Suspense
-                    fallback={
-                        <output className="block py-8 text-muted-foreground">
-                            Chargement des débats…
-                        </output>
-                    }
-                >
-                    <LatestDebates />
-                </Suspense>
-            </section>
-        </main>
+        <div className="flex min-h-dvh w-full flex-col bg-card tracking-[-0.006em] md:bg-background">
+            {initialData ? (
+                <Agora
+                    authenticated={!!authenticated}
+                    initialData={initialData}
+                    username={profile?.username}
+                    viewerId={profile?.id}
+                />
+            ) : (
+                <AgoraError authenticated={!!authenticated} />
+            )}
+        </div>
     );
 }
