@@ -3,6 +3,7 @@ package com.peithyra.api.debate.internal.adapters.web;
 import com.peithyra.api.debate.internal.adapters.web.dto.ApiErrorResponse;
 import com.peithyra.api.debate.internal.application.exception.DebateAlreadyOngoingException;
 import com.peithyra.api.debate.internal.application.exception.DebateNotFoundException;
+import com.peithyra.api.debate.internal.application.exception.MessageNotFoundException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateCreatorRequiredException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateCreatorCannotLeaveException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateNotWaitingException;
@@ -42,6 +43,11 @@ public class DebateExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleDebateNotFoundException(com.peithyra.api.debate.internal.application.exception.DebateNotFoundException ex) {
         ApiErrorResponse errorResponse = new ApiErrorResponse("DEBATE_NOT_FOUND", ex.getMessage());
         return ResponseEntity.status(404).body(errorResponse);
+    }
+
+    @ExceptionHandler(MessageNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleMessageNotFoundException(MessageNotFoundException ex) {
+        return ResponseEntity.status(404).body(new ApiErrorResponse("MESSAGE_NOT_FOUND", ex.getMessage()));
     }
 
     @ExceptionHandler(DebateNotJoinableException.class)

@@ -1,5 +1,6 @@
 package com.peithyra.api.debate.application;
 
+import com.peithyra.api.debate.internal.application.ReactionAccess;
 import com.peithyra.api.debate.internal.application.exception.MessageNotFoundException;
 import com.peithyra.api.debate.internal.application.port.in.SetReactionUseCase;
 import com.peithyra.api.debate.internal.application.port.out.DebateEventPublisher;
@@ -26,7 +27,7 @@ class SetReactionUseCaseTest {
     private final MessageRepository messages = mock(MessageRepository.class);
     private final ReactionRepository reactions = mock(ReactionRepository.class);
     private final DebateEventPublisher events = mock(DebateEventPublisher.class);
-    private final SetReactionUseCase useCase = new SetReactionUseCase(debates, messages, reactions, events);
+    private final SetReactionUseCase useCase = new SetReactionUseCase(new ReactionAccess(debates, messages), reactions, events);
     private final UUID debateId = UUID.randomUUID();
     private final UUID messageId = UUID.randomUUID();
     private final UUID userId = UUID.randomUUID();
