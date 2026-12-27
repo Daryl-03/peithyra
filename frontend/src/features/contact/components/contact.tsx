@@ -80,7 +80,7 @@ export function Contact() {
 
     if (sentTo)
         return (
-            <main className="flex min-h-[calc(100dvh-68px)] flex-col items-center justify-center px-5 pt-8 pb-[10dvh] text-center md:min-h-[calc(100dvh-clamp(86px,11.8svh,110px))]">
+            <main className="flex flex-1 flex-col items-center justify-center px-5 pt-8 pb-[10dvh] text-center">
                 <Image
                     unoptimized
                     src="/peithyra/received.webp"

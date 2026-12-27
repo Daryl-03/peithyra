@@ -21,7 +21,25 @@ export function CreateDebateButton({
         if (authenticated && readCreationIntent())
             router.replace("/debates/new");
     }, [authenticated, router]);
-    const label = (
+    return authenticated ? (
+        <NewDebateLink />
+    ) : (
+        <CreateDebateLink className={actionClass}>
+            <LaunchLabel />
+        </CreateDebateLink>
+    );
+}
+
+export function NewDebateLink() {
+    return (
+        <Link href="/debates/new" prefetch={false} className={actionClass}>
+            <LaunchLabel />
+        </Link>
+    );
+}
+
+function LaunchLabel() {
+    return (
         <>
             <Image
                 src="/peithyra/icons/plus.svg"
@@ -32,12 +50,5 @@ export function CreateDebateButton({
             <span className="hidden md:inline">Lancer un débat</span>
             <span className="md:hidden">Lancer</span>
         </>
-    );
-    return authenticated ? (
-        <Link href="/debates/new" prefetch={false} className={actionClass}>
-            {label}
-        </Link>
-    ) : (
-        <CreateDebateLink className={actionClass}>{label}</CreateDebateLink>
     );
 }

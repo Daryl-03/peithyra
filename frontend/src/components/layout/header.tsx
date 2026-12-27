@@ -4,12 +4,13 @@ import { Popover } from "@base-ui/react/popover";
 import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SignInLink } from "@/features/debates/components/creation/debate-login-link";
 import { MobileMenu } from "./mobile-menu";
 
 type HeaderProps = {
-    variant?: "landing" | "contact" | "default";
+    variant?: "landing" | "default";
     authenticated?: boolean;
     username?: string;
     menu?: ReactNode;
@@ -49,8 +50,8 @@ export function Header({
     menu,
     children,
 }: HeaderProps) {
-    const landing = variant !== "default";
-    const contact = variant === "contact";
+    const landing = variant === "landing";
+    const contact = usePathname() === "/contact";
     const contactLink = (
         <Link
             href="/contact"
