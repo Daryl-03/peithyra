@@ -5,3 +5,7 @@ spring:
         jwt:
           issuer-uri: https://issuer.example.test
           jwk-set-uri: https://issuer.example.test/jwks
+
+peithyra:
+  websocket:
+    allowed-origins: http://localhost:3000
