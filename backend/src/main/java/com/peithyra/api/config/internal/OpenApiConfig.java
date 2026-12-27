@@ -3,6 +3,7 @@ package com.peithyra.api.config.internal;
 import com.peithyra.api.identity.web.CurrentUser;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.ComposedSchema;
 import io.swagger.v3.oas.models.media.Schema;
@@ -14,6 +15,7 @@ import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.MethodParameter;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -39,32 +41,40 @@ class OpenApiConfig {
     OperationCustomizer documentHttpResponses() {
         return (operation, handler) -> {
             for (var parameter : handler.getMethodParameters()) {
-                boolean pathVariable = parameter.hasParameterAnnotation(PathVariable.class);
-                if (pathVariable || parameter.hasParameterAnnotation(RequestBody.class)
-                        || parameter.hasParameterAnnotation(RequestParam.class)) {
-                    operation.getResponses().putIfAbsent("400", new ApiResponse().description("Invalid request"));
-                }
-                if (pathVariable) {
-                    operation.getResponses().putIfAbsent("404", new ApiResponse().description("Resource not found"));
-                }
-                var user = parameter.getParameterAnnotation(CurrentUser.class);
-                if (user == null && !parameter.hasParameterAnnotation(AuthenticationPrincipal.class)) {
-                    continue;
-                }
-                operation.addSecurityItem(new SecurityRequirement().addList(BEARER));
-                boolean optional = user != null && !user.required();
-                if (optional) {
-                    operation.addSecurityItem(new SecurityRequirement());
-                }
-                operation.getResponses().addApiResponse("401", new ApiResponse()
-                        .description(optional ? "Invalid access token" : "Missing or invalid access token"));
-                if (user != null) {
-                    operation.getResponses().addApiResponse("403", new ApiResponse()
-                            .description("A Peithyra profile or additional permissions are required"));
-                }
+                documentRequestErrors(operation, parameter);
+                documentAuthentication(operation, parameter);
             }
             return operation;
         };
+    }
+
+    private static void documentRequestErrors(Operation operation, MethodParameter parameter) {
+        boolean pathVariable = parameter.hasParameterAnnotation(PathVariable.class);
+        if (pathVariable || parameter.hasParameterAnnotation(RequestBody.class)
+                || parameter.hasParameterAnnotation(RequestParam.class)) {
+            operation.getResponses().putIfAbsent("400", new ApiResponse().description("Invalid request"));
+        }
+        if (pathVariable) {
+            operation.getResponses().putIfAbsent("404", new ApiResponse().description("Resource not found"));
+        }
+    }
+
+    private static void documentAuthentication(Operation operation, MethodParameter parameter) {
+        var user = parameter.getParameterAnnotation(CurrentUser.class);
+        if (user == null && !parameter.hasParameterAnnotation(AuthenticationPrincipal.class)) {
+            return;
+        }
+        operation.addSecurityItem(new SecurityRequirement().addList(BEARER));
+        boolean optional = user != null && !user.required();
+        if (optional) {
+            operation.addSecurityItem(new SecurityRequirement());
+        }
+        operation.getResponses().addApiResponse("401", new ApiResponse()
+                .description(optional ? "Invalid access token" : "Missing or invalid access token"));
+        if (user != null) {
+            operation.getResponses().addApiResponse("403", new ApiResponse()
+                    .description("A Peithyra profile or additional permissions are required"));
+        }
     }
 
     @Bean
