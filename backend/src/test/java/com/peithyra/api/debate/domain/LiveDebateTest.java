@@ -40,11 +40,14 @@ class LiveDebateTest {
     @Test
     void allowsMultipleMessagesOnlyFromTheActiveSpeaker() {
         debate.pullDomainEvents();
-        assertThrows(TurnNotActiveException.class, () -> debate.sendMessage(first, "early", start.minusNanos(1)));
-        assertThrows(ParticipantNotFoundException.class, () -> debate.sendMessage(UUID.randomUUID(), "x", start));
+        var beforeStart = start.minusNanos(1);
+        var nonParticipant = UUID.randomUUID();
+        var oversizedContent = "x".repeat(501);
+        assertThrows(TurnNotActiveException.class, () -> debate.sendMessage(first, "early", beforeStart));
+        assertThrows(ParticipantNotFoundException.class, () -> debate.sendMessage(nonParticipant, "x", start));
         assertThrows(NotParticipantTurnException.class, () -> debate.sendMessage(second, "x", start));
         assertThrows(InvalidMessageContentException.class, () -> debate.sendMessage(first, " ", start));
-        assertThrows(InvalidMessageContentException.class, () -> debate.sendMessage(first, "x".repeat(501), start));
+        assertThrows(InvalidMessageContentException.class, () -> debate.sendMessage(first, oversizedContent, start));
         assertTrue(debate.pullDomainEvents().isEmpty());
         debate.sendMessage(first, "one", start);
         debate.sendMessage(first, "two", start.plusSeconds(60).minusNanos(1));
@@ -79,7 +82,8 @@ class LiveDebateTest {
 
     @Test
     void earlyHandoverRejectsStaleCommandsAndFinalDraftEndsDebate() {
-        assertThrows(TurnNotActiveException.class, () -> debate.endTurn(first, 1, 1, start.minusSeconds(1)));
+        var beforeStart = start.minusSeconds(1);
+        assertThrows(TurnNotActiveException.class, () -> debate.endTurn(first, 1, 1, beforeStart));
         assertThrows(NotParticipantTurnException.class, () -> debate.endTurn(second, 1, 1, start));
         assertTrue(debate.endTurn(first, 1, 1, start.plusSeconds(1)));
         assertFalse(debate.endTurn(first, 1, 1, start.plusSeconds(2)));

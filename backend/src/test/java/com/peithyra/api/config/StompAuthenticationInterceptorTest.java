@@ -100,9 +100,12 @@ class StompAuthenticationInterceptorTest {
         assertThrows(AccessDeniedException.class, () -> subscribe("/topic/debates/" + id));
         assertThrows(AccessDeniedException.class, () -> subscribe("/topic/debates/invalid"));
         assertThrows(AccessDeniedException.class, () -> subscribe("/topic/other"));
-        assertThrows(AccessDeniedException.class, () -> send(StompHeaderAccessor.create(StompCommand.SUBSCRIBE)));
-        assertThrows(AccessDeniedException.class, () -> send(StompHeaderAccessor.create(StompCommand.SEND)));
+        var subscriptionWithoutDestination = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+        var clientWrite = StompHeaderAccessor.create(StompCommand.SEND);
+        assertThrows(AccessDeniedException.class, () -> send(subscriptionWithoutDestination));
+        assertThrows(AccessDeniedException.class, () -> send(clientWrite));
         send(StompHeaderAccessor.create(StompCommand.DISCONNECT));
-        assertThrows(IllegalStateException.class, () -> interceptor.preSend(MessageBuilder.withPayload("x").build(), channel));
+        var messageWithoutStompHeaders = MessageBuilder.withPayload("x").build();
+        assertThrows(IllegalStateException.class, () -> interceptor.preSend(messageWithoutStompHeaders, channel));
     }
 }
