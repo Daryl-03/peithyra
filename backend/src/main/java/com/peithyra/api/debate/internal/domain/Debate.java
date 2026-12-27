@@ -5,6 +5,7 @@ import com.peithyra.api.debate.internal.domain.events.DebateEvent;
 import com.peithyra.api.debate.internal.domain.events.DebateStatusChanged;
 import com.peithyra.api.debate.internal.domain.events.MessageSent;
 import com.peithyra.api.debate.internal.domain.events.ParticipantReadyChanged;
+import com.peithyra.api.debate.internal.domain.events.ParticipantsChanged;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateCreatorCannotLeaveException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateCreatorRequiredException;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateNotJoinableException;
@@ -99,6 +100,7 @@ public class Debate {
 
         status = DebateStatus.CANCELED;
         updatedAt = Instant.now();
+        domainEvents.add(new DebateStatusChanged(id, status, updatedAt));
     }
 
     public void removeParticipant(UUID userId) {
@@ -271,6 +273,7 @@ public class Debate {
 
     private void refreshWaitingStatus() {
         status = isFull() ? DebateStatus.WAITING_FOR_READY : DebateStatus.WAITING_FOR_OPPONENT;
+        domainEvents.add(new ParticipantsChanged(id, status));
     }
 
     public Map<UUID, Participant> getParticipants() {

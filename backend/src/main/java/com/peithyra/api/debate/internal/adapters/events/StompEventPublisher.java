@@ -6,6 +6,7 @@ import com.peithyra.api.debate.internal.domain.events.DebateEvent;
 import com.peithyra.api.debate.internal.domain.events.DebateStatusChanged;
 import com.peithyra.api.debate.internal.domain.events.MessageSent;
 import com.peithyra.api.debate.internal.domain.events.ParticipantReadyChanged;
+import com.peithyra.api.debate.internal.domain.events.ParticipantsChanged;
 import com.peithyra.api.debate.internal.domain.events.ReactionChanged;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -41,6 +42,8 @@ public class StompEventPublisher implements DebateEventPublisher {
     @SuppressWarnings("java:S1192")
     private static Map<String, Object> payload(DebateEvent event) {
         return switch (event) {
+            case ParticipantsChanged(var debateId, var newStatus) -> Map.of(
+                    "type", "participants_changed", "debateId", debateId, "newStatus", newStatus);
             case ParticipantReadyChanged(var debateId, var participantId, var isReady) -> Map.of(
                     "type", "participant_ready_changed", "debateId", debateId,
                     "participantId", participantId, "isReady", isReady);

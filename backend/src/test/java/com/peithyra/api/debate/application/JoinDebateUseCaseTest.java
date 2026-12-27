@@ -5,6 +5,7 @@ import com.peithyra.api.debate.internal.application.exception.DebateNotFoundExce
 import com.peithyra.api.debate.internal.domain.exceptions.DebateNotJoinableException;
 import com.peithyra.api.debate.internal.application.port.in.JoinDebateUseCase;
 import com.peithyra.api.debate.internal.domain.*;
+import com.peithyra.api.debate.internal.domain.events.*;
 import com.peithyra.api.debate.support.InMemoryDebateRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,6 +13,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import com.peithyra.api.debate.internal.application.dto.JoinDebateCommand;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -19,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JoinDebateUseCaseTest {
     private final InMemoryDebateRepository repository = new InMemoryDebateRepository();
-    private final JoinDebateUseCase useCase = new JoinDebateUseCase(repository);
+    private final List<DebateEvent> events = new ArrayList<>();
+    private final JoinDebateUseCase useCase = new JoinDebateUseCase(repository, events::add);
 
     @ParameterizedTest
     @EnumSource(DebateSide.class)
@@ -31,6 +35,7 @@ class JoinDebateUseCaseTest {
 
         Debate saved = repository.findById(target.getId()).orElseThrow();
         Participant joined = saved.getParticipants().get(userId);
+        assertEquals(List.of(new ParticipantsChanged(target.getId(), DebateStatus.WAITING_FOR_READY)), events);
         assertAll(
                 () -> assertEquals(2, saved.getParticipants().size()),
                 () -> assertEquals(creatorSide == DebateSide.FOR ? DebateSide.AGAINST : DebateSide.FOR, joined.side()),

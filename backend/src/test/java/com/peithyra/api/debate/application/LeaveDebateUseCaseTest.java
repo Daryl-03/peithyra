@@ -3,6 +3,7 @@ package com.peithyra.api.debate.application;
 import com.peithyra.api.debate.internal.application.exception.DebateNotFoundException;
 import com.peithyra.api.debate.internal.application.port.in.LeaveDebateUseCase;
 import com.peithyra.api.debate.internal.domain.*;
+import com.peithyra.api.debate.internal.domain.events.*;
 import com.peithyra.api.debate.internal.domain.exceptions.DebateNotWaitingException;
 import com.peithyra.api.debate.internal.domain.exceptions.ParticipantNotFoundException;
 import com.peithyra.api.debate.support.InMemoryDebateRepository;
@@ -11,6 +12,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -18,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LeaveDebateUseCaseTest {
     private final InMemoryDebateRepository repository = new InMemoryDebateRepository();
-    private final LeaveDebateUseCase useCase = new LeaveDebateUseCase(repository);
+    private final List<DebateEvent> events = new ArrayList<>();
+    private final LeaveDebateUseCase useCase = new LeaveDebateUseCase(repository, events::add);
     private final UUID creatorId = UUID.randomUUID();
     private final UUID opponentId = UUID.randomUUID();
 
@@ -32,6 +36,7 @@ class LeaveDebateUseCaseTest {
 
         Debate saved = repository.findById(debate.getId()).orElseThrow();
         assertEquals(DebateStatus.CANCELED, saved.getStatus());
+        assertEquals(List.of(new DebateStatusChanged(saved.getId(), DebateStatus.CANCELED, saved.getUpdatedAt())), events);
         assertEquals(participants, saved.getParticipants());
         assertEquals(creatorId, saved.getCreatorId());
     }
@@ -44,6 +49,7 @@ class LeaveDebateUseCaseTest {
 
         Debate saved = repository.findById(debate.getId()).orElseThrow();
         assertEquals(DebateStatus.WAITING_FOR_OPPONENT, saved.getStatus());
+        assertEquals(List.of(new ParticipantsChanged(saved.getId(), DebateStatus.WAITING_FOR_OPPONENT)), events);
         assertEquals(1, saved.getParticipants().size());
         assertEquals(creatorId, saved.getParticipants().get(creatorId).userId());
         assertFalse(saved.getParticipants().get(creatorId).isReady());
