@@ -62,18 +62,18 @@ class LiveDebateTest {
         assertEquals(List.of(new MessageSent(id, message.getId(), first, "draft", deadline),
                 new ActiveTurnChanged(id, 1, 2, deadline, deadline.plusMillis(60500))), debate.pullDomainEvents());
         assertThrows(NotParticipantTurnException.class, () -> debate.sendMessage(first, "late", deadline));
-        assertFalse(debate.expireTurn(1, 1, deadline.plusMillis(500)));
+        assertEquals(TurnExpirationResult.IGNORED, debate.expireTurn(1, 1, deadline.plusMillis(500)));
         assertEquals(new ActiveTurn(id, 1, 2, deadline), debate.getActiveTurn());
     }
 
     @Test
     void expirationWinsAtExactGraceBoundary() {
         var expiry = start.plusMillis(60500);
-        assertFalse(debate.expireTurn(1, 1, expiry.minusNanos(1)));
+        assertEquals(TurnExpirationResult.TOO_EARLY, debate.expireTurn(1, 1, expiry.minusNanos(1)));
         assertThrows(TurnNotActiveException.class, () -> debate.sendMessage(first, "late", expiry));
-        assertFalse(debate.expireTurn(2, 1, expiry));
-        assertTrue(debate.expireTurn(1, 1, expiry));
-        assertFalse(debate.expireTurn(1, 1, expiry));
+        assertEquals(TurnExpirationResult.IGNORED, debate.expireTurn(2, 1, expiry));
+        assertEquals(TurnExpirationResult.EXPIRED, debate.expireTurn(1, 1, expiry));
+        assertEquals(TurnExpirationResult.IGNORED, debate.expireTurn(1, 1, expiry));
         assertEquals(new ActiveTurn(id, 1, 2, expiry), debate.getActiveTurn());
     }
 
@@ -98,7 +98,7 @@ class LiveDebateTest {
         assertInstanceOf(MessageSent.class, events.getFirst());
         assertEquals(new DebateStatusChanged(id, DebateStatus.DONE, end), events.getLast());
         assertFalse(debate.endTurn(second, 2, 2, end));
-        assertFalse(debate.expireTurn(2, 2, end.plusSeconds(1)));
+        assertEquals(TurnExpirationResult.IGNORED, debate.expireTurn(2, 2, end.plusSeconds(1)));
         assertThrows(DebateNotOngoingException.class, () -> debate.sendMessage(second, "again", end));
         assertTrue(debate.pullDomainEvents().isEmpty());
     }

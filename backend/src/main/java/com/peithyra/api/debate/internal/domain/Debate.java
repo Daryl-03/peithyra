@@ -233,14 +233,15 @@ public class Debate {
                 && activeTurn.interventionNumber() == expectedInterventionNumber;
     }
 
-    public boolean expireTurn(int expectedTurnNumber, int expectedInterventionNumber, Instant now) {
-        if (status != DebateStatus.ONGOING
-                || !matchesActiveTurn(expectedTurnNumber, expectedInterventionNumber)
-                || now.isBefore(turnExpiresAt())) {
-            return false;
+    public TurnExpirationResult expireTurn(int expectedTurnNumber, int expectedInterventionNumber, Instant now) {
+        if (status != DebateStatus.ONGOING || !matchesActiveTurn(expectedTurnNumber, expectedInterventionNumber)) {
+            return TurnExpirationResult.IGNORED;
+        }
+        if (now.isBefore(turnExpiresAt())) {
+            return TurnExpirationResult.TOO_EARLY;
         }
         advanceTurn(now);
-        return true;
+        return TurnExpirationResult.EXPIRED;
     }
 
     public boolean endTurn(

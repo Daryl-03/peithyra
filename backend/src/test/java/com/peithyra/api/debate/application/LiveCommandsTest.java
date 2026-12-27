@@ -49,10 +49,18 @@ class LiveCommandsTest {
     }
 
     @Test
+    void returnsEarlyWithoutPublishingAndIgnoresStaleSlots() {
+        givenSlot(1, Instant.now());
+        assertEquals(TurnExpirationResult.TOO_EARLY, expire.execute(id, 1, 1));
+        assertEquals(TurnExpirationResult.IGNORED, expire.execute(id, 1, 2));
+        assertTrue(events.isEmpty());
+    }
+
+    @Test
     void expiresLastSlotAndIgnoresDuplicateAlarm() {
         givenSlot(2, Instant.EPOCH);
-        expire.execute(id, 1, 2);
-        expire.execute(id, 1, 2);
+        assertEquals(TurnExpirationResult.EXPIRED, expire.execute(id, 1, 2));
+        assertEquals(TurnExpirationResult.IGNORED, expire.execute(id, 1, 2));
         var saved = debates.findById(id).orElseThrow();
         assertNull(saved.getActiveTurn());
         assertEquals(DebateStatus.DONE, saved.getStatus());

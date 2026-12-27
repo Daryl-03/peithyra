@@ -3,6 +3,7 @@ package com.peithyra.api.debate.internal.application.port.in;
 import com.peithyra.api.debate.internal.application.exception.DebateNotFoundException;
 import com.peithyra.api.debate.internal.application.port.out.DebateEventPublisher;
 import com.peithyra.api.debate.internal.application.port.out.DebateRepository;
+import com.peithyra.api.debate.internal.domain.TurnExpirationResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,13 +21,15 @@ public class ExpireTurnUseCase {
     }
 
     @Transactional
-    public void execute(UUID debateId, int expectedTurnNumber, int expectedInterventionNumber) {
+    public TurnExpirationResult execute(UUID debateId, int expectedTurnNumber, int expectedInterventionNumber) {
         var debate = debateRepository.findByIdForUpdate(debateId)
                 .orElseThrow(() -> new DebateNotFoundException("Debate not found"));
 
-        if (debate.expireTurn(expectedTurnNumber, expectedInterventionNumber, Instant.now())) {
+        var result = debate.expireTurn(expectedTurnNumber, expectedInterventionNumber, Instant.now());
+        if (result == TurnExpirationResult.EXPIRED) {
             debateRepository.save(debate);
             debateEventPublisher.publishAll(debate.pullDomainEvents());
         }
+        return result;
     }
 }
