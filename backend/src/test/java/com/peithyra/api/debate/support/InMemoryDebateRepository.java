@@ -1,10 +1,12 @@
 package com.peithyra.api.debate.support;
 
+import com.peithyra.api.debate.internal.application.dto.ActiveTurnForRecovery;
 import com.peithyra.api.debate.internal.application.dto.PagedResult;
 import com.peithyra.api.debate.internal.application.port.out.DebateRepository;
 import com.peithyra.api.debate.internal.domain.Debate;
 import com.peithyra.api.debate.internal.domain.DebateStatus;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Comparator;
 import java.util.Set;
@@ -37,6 +39,23 @@ public class InMemoryDebateRepository implements DebateRepository {
                 orderedDebates.size(),
                 (int) ((orderedDebates.size() + (long) size - 1) / size)
         );
+    }
+
+    @Override
+    public List<ActiveTurnForRecovery> findActiveTurns() {
+        return debates.values().stream()
+                .filter(debate -> debate.getStatus() == DebateStatus.ONGOING)
+                .map(debate -> {
+                    var turn = debate.getActiveTurn();
+                    return new ActiveTurnForRecovery(
+                            debate.getId(),
+                            turn.turnNumber(),
+                            turn.interventionNumber(),
+                            turn.startedAt(),
+                            debate.getFormat().turnTimeLimitSeconds()
+                    );
+                })
+                .toList();
     }
 
     @Override

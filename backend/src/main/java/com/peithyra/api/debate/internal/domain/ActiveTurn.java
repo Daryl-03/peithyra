@@ -9,6 +9,9 @@ public record ActiveTurn(
         int interventionNumber,
         Instant startedAt
 ) {
+
+    private static final int GRACE_PERIOD_MILLI_SECONDS = 500;
+
     public boolean isParticipantTurn(DebateSide side) {
         if (interventionNumber % 2 == 1) {
             return side == DebateSide.FOR;
@@ -26,5 +29,13 @@ public record ActiveTurn(
         }
 
         return null;
+    }
+
+    public static Instant turnDeadline(Instant startedAt, int turnTimeLimitSeconds) {
+        return startedAt.plusSeconds(turnTimeLimitSeconds);
+    }
+
+    public static Instant turnExpiresAt(Instant startedAt, int turnTimeLimitSeconds) {
+        return turnDeadline(startedAt, turnTimeLimitSeconds).plusMillis(GRACE_PERIOD_MILLI_SECONDS);
     }
 }

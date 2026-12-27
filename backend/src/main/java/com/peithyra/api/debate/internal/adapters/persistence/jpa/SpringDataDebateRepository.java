@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,4 +30,14 @@ public interface SpringDataDebateRepository extends JpaRepository<DebateJpaEntit
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<DebateJpaEntity> findDebateJpaEntityById(UUID id);
+
+    @Query("""
+    SELECT d.id AS debateId, d.activeTurn.turnNumber AS turnNumber,
+           d.activeTurn.interventionNumber AS interventionNumber,
+           d.activeTurn.interventionStartedAt AS startedAt,
+           d.turnTimeLimitSeconds AS turnTimeLimitSeconds
+    FROM DebateJpaEntity d
+    WHERE d.status = com.peithyra.api.debate.internal.domain.DebateStatus.ONGOING
+    """)
+    List<ActiveTurnProjection> findActiveTurns();
 }

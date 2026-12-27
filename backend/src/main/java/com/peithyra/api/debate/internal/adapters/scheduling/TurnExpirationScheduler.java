@@ -31,11 +31,15 @@ public class TurnExpirationScheduler {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void scheduleTurnExpiration(ActiveTurnChanged event) {
-        scheduledTasks.compute(event.debateId(), (debateId, current) -> {
-            if (current != null && current.isSameOrLaterThan(event)) {
+        scheduleTurnExpiration(TurnExpiration.from(event));
+    }
+
+    public void scheduleTurnExpiration(TurnExpiration expiration){
+        scheduledTasks.compute(expiration.debateId(), (debateId, current) -> {
+            if (current != null && current.isSameOrLaterThan(expiration)) {
                 return current;
             }
-            var next = schedule(event, event.expiresAt());
+            var next = schedule(expiration, expiration.expiresAt());
             if (current != null) {
                 current.task().cancel(false);
             }
@@ -43,21 +47,21 @@ public class TurnExpirationScheduler {
         });
     }
 
-    private ScheduledTurn schedule(ActiveTurnChanged event, Instant at) {
-        var task = taskScheduler.schedule(() -> expire(event), at);
-        return new ScheduledTurn(event.turnNumber(), event.interventionNumber(), task);
+    private ScheduledTurn schedule(TurnExpiration turnExpiration, Instant at) {
+        var task = taskScheduler.schedule(() -> expire(turnExpiration), at);
+        return new ScheduledTurn(turnExpiration.turnNumber(), turnExpiration.interventionNumber(), task);
     }
 
-    private void expire(ActiveTurnChanged event) {
-        var result = expireTurn.execute(event.debateId(), event.turnNumber(), event.interventionNumber());
+    private void expire(TurnExpiration expiration) {
+        var result = expireTurn.execute(expiration.debateId(), expiration.turnNumber(), expiration.interventionNumber());
         if (result == TurnExpirationResult.TOO_EARLY) {
             // A handover or cancellation may have committed while the alarm was running.
-            scheduledTasks.computeIfPresent(event.debateId(), (id, current) -> {
-                if (current.turnNumber() != event.turnNumber()
-                        || current.interventionNumber() != event.interventionNumber()) {
+            scheduledTasks.computeIfPresent(expiration.debateId(), (id, current) -> {
+                if (current.turnNumber() != expiration.turnNumber()
+                        || current.interventionNumber() != expiration.interventionNumber()) {
                     return current;
                 }
-                return schedule(event, event.expiresAt().plusMillis(RETRY_MARGIN_MILLIS));
+                return schedule(expiration, expiration.expiresAt().plusMillis(RETRY_MARGIN_MILLIS));
             });
         }
     }
@@ -73,7 +77,7 @@ public class TurnExpirationScheduler {
     }
 
     private record ScheduledTurn(int turnNumber, int interventionNumber, ScheduledFuture<?> task) {
-        boolean isSameOrLaterThan(ActiveTurnChanged event) {
+        boolean isSameOrLaterThan(TurnExpiration event) {
             return turnNumber > event.turnNumber()
                     || (turnNumber == event.turnNumber() && interventionNumber >= event.interventionNumber());
         }
