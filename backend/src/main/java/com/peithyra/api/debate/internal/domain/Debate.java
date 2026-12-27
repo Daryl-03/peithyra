@@ -196,7 +196,7 @@ public class Debate {
         requireActiveSpeaker(participant, now, turnExpiresAt());
 
         Message message = new Message(content, userId, this.id, now);
-        domainEvents.add(new MessageSent(message.getContent(), userId, id));
+        domainEvents.add(new MessageSent(id, message.getId(), userId, message.getContent(), message.getCreatedAt()));
         if (!now.isBefore(deadline)) {
             advanceTurn(now);
         } else {

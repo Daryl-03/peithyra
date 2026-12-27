@@ -1,10 +1,13 @@
 package com.peithyra.api.debate.internal.domain.events;
 
+import java.time.Instant;
 import java.util.UUID;
 
 public record MessageSent(
-        String content,
+        UUID debateId,
+        UUID messageId,
         UUID userId,
-        UUID debateId
+        String content,
+        Instant createdAt
 ) implements DebateEvent {
 }

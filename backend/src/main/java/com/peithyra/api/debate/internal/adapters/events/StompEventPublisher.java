@@ -54,9 +54,9 @@ public class StompEventPublisher implements DebateEventPublisher {
             case ReactionChanged(var debateId, var messageId, var change) -> Map.of(
                     "type", "reaction_changed", "debateId", debateId,
                     "messageId", messageId, "changes", change.deltas());
-            case MessageSent(var content, var userId, var debateId) -> Map.of(
-                    "type", "message_event", "debateId", debateId,
-                    "userId", userId, "content", content);
+            case MessageSent(var debateId, var messageId, var userId, var content, var createdAt) -> Map.of(
+                    "type", "message_sent", "debateId", debateId, "messageId", messageId,
+                    "userId", userId, "content", content, "createdAt", createdAt);
         };
     }
 }
