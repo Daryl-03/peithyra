@@ -11,7 +11,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { AppearanceSelect } from "./appearance-select";
+import { ThemeToggle } from "./theme-toggle";
 import "./mobile-menu.css";
 
 export function MobileMenu({
@@ -45,13 +45,16 @@ export function MobileMenu({
             <DialogPortal>
                 <BaseDialog.Backdrop className="mobile-menu-drawer-shade" />
                 <BaseDialog.Popup className="mobile-menu-drawer">
-                    <DialogTitle>Menu</DialogTitle>
-                    <DialogClose
-                        aria-label="Fermer le menu"
-                        className="mobile-menu-close"
-                    >
-                        <X aria-hidden="true" size={24} />
-                    </DialogClose>
+                    <div className="-my-1 -mr-2.5 flex items-center gap-1">
+                        <DialogTitle className="mr-auto">Menu</DialogTitle>
+                        <ThemeToggle />
+                        <DialogClose
+                            aria-label="Fermer le menu"
+                            className="grid size-11 place-items-center"
+                        >
+                            <X aria-hidden="true" size={24} />
+                        </DialogClose>
+                    </div>
                     <nav
                         aria-label="Navigation mobile"
                         onClickCapture={(event) => {
@@ -64,7 +67,6 @@ export function MobileMenu({
                     >
                         {children}
                     </nav>
-                    <AppearanceSelect />
                     <div className="mobile-menu-account">{account}</div>
                 </BaseDialog.Popup>
             </DialogPortal>

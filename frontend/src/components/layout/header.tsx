@@ -7,8 +7,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SignInLink } from "@/features/debates/components/creation/debate-login-link";
-import { AppearanceSelect } from "./appearance-select";
 import { MobileMenu } from "./mobile-menu";
+import { ThemeToggle } from "./theme-toggle";
 
 type HeaderProps = {
     variant?: "landing" | "default";
@@ -18,11 +18,11 @@ type HeaderProps = {
     children?: ReactNode;
 };
 
-function HeaderMenu({ username }: { username?: string }) {
+function AccountMenu({ username }: { username: string }) {
     return (
         <Popover.Root>
             <Popover.Trigger className="block max-w-[25vw] truncate rounded-md hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring">
-                {username ?? "Apparence"}
+                {username}
             </Popover.Trigger>
             <Popover.Portal>
                 <Popover.Positioner
@@ -31,17 +31,12 @@ function HeaderMenu({ username }: { username?: string }) {
                     className="z-50"
                 >
                     <Popover.Popup
-                        aria-label={username ? "Mon compte" : "Apparence"}
+                        aria-label="Mon compte"
                         className="rounded-xl border bg-card p-1 text-[15px] font-medium shadow-sm"
                     >
-                        <div className="px-4">
-                            <AppearanceSelect />
-                        </div>
-                        {username && (
-                            <LogoutLink className="block rounded-lg px-4 py-3 hover:bg-secondary">
-                                Se déconnecter
-                            </LogoutLink>
-                        )}
+                        <LogoutLink className="block rounded-lg px-4 py-3 hover:bg-secondary">
+                            Se déconnecter
+                        </LogoutLink>
                     </Popover.Popup>
                 </Popover.Positioner>
             </Popover.Portal>
@@ -131,17 +126,15 @@ export function Header({
                             : "ml-auto flex items-center gap-0.5 md:gap-5 lg:gap-8"
                     }
                 >
-                    {!(authenticated && username) && (
-                        <div className="hidden text-[15px] font-semibold md:block">
-                            <HeaderMenu />
-                        </div>
-                    )}
+                    <div className="hidden md:block">
+                        <ThemeToggle />
+                    </div>
                     <div className="hidden text-[15px] md:block">
                         {contactLink}
                     </div>
                     <div className="hidden text-[15px] font-semibold md:block">
                         {authenticated && username ? (
-                            <HeaderMenu username={username} />
+                            <AccountMenu username={username} />
                         ) : (
                             account
                         )}

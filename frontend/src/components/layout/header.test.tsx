@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { ThemeProvider } from "next-themes";
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -162,23 +163,49 @@ test("sans accès au stockage, les liens et l’Agora restent utilisables", () =
 test("le pseudo du membre donne accès à la déconnexion", async () => {
     render(<Header authenticated username="Camille" />);
     const account = screen.getByRole("button", { name: "Camille" });
-    expect(screen.queryByRole("button", { name: "Apparence" })).toBeNull();
     expect(screen.queryByText("Se déconnecter")).toBeNull();
     fireEvent.click(account);
-    expect(
-        await screen.findByRole("combobox", { name: "Apparence" }),
-    ).toBeTruthy();
     expect(
         await screen.findByRole("link", { name: "Se déconnecter" }),
     ).toBeTruthy();
 });
 
-test("l’apparence reste accessible sans compte", async () => {
-    render(<Header authenticated={false} />);
-    fireEvent.click(screen.getByRole("button", { name: "Apparence" }));
-    const mode = await screen.findByRole("combobox", { name: "Apparence" });
-    expect(
-        Array.from(mode.querySelectorAll("option"), (option) => option.value),
-    ).toEqual(["system", "light", "dark"]);
-    expect(screen.queryByText("Se déconnecter")).toBeNull();
+test.each([
+    { authenticated: false, systemDark: true, expected: "light" },
+    { authenticated: true, systemDark: false, expected: "dark" },
+])("un clic inverse le thème du système et mémorise le choix (membre : $authenticated)", ({
+    authenticated,
+    systemDark,
+    expected,
+}) => {
+    vi.stubGlobal("matchMedia", () => ({
+        matches: systemDark,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+    }));
+    try {
+        render(
+            <ThemeProvider attribute="class" enableColorScheme={false}>
+                <Header
+                    authenticated={authenticated}
+                    username={authenticated ? "Camille" : undefined}
+                />
+            </ThemeProvider>,
+        );
+        const toggle = screen.getByRole("button", { name: /Passer au mode/ });
+        expect(screen.queryByRole("combobox")).toBeNull();
+        fireEvent.click(toggle);
+        expect(localStorage.getItem("theme")).toBe(expected);
+        expect(document.documentElement.classList.contains(expected)).toBe(
+            true,
+        );
+        fireEvent.click(toggle);
+        expect(localStorage.getItem("theme")).toBe(
+            systemDark ? "dark" : "light",
+        );
+    } finally {
+        vi.unstubAllGlobals();
+        localStorage.removeItem("theme");
+        document.documentElement.classList.remove("light", "dark");
+    }
 });
