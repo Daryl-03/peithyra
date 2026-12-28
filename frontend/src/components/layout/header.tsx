@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SignInLink } from "@/features/debates/components/creation/debate-login-link";
 import { MobileMenu } from "./mobile-menu";
+import { ThemeToggle } from "./theme-toggle";
 
 type HeaderProps = {
     variant?: "landing" | "default";
@@ -122,9 +123,12 @@ export function Header({
                     className={
                         landing
                             ? "flex items-center gap-[clamp(26px,3vw,46px)] text-[15.5px]"
-                            : "ml-auto flex items-center gap-0.5 md:gap-8"
+                            : "ml-auto flex items-center gap-0.5 md:gap-5 lg:gap-8"
                     }
                 >
+                    <div className="hidden md:block">
+                        <ThemeToggle />
+                    </div>
                     <div className="hidden text-[15px] md:block">
                         {contactLink}
                     </div>

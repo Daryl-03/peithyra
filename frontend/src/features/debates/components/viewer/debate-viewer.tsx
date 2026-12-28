@@ -277,6 +277,7 @@ function Session({
                                         className="inline-flex shrink-0 items-center gap-1.5 font-bold text-foreground"
                                     >
                                         <Image
+                                            className="monochrome-icon"
                                             src="/peithyra/icons/lock.svg"
                                             width={15}
                                             height={15}

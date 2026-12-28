@@ -42,6 +42,7 @@ export function DebateInfoDialog({
                 className="grid h-6 w-6 place-items-center rounded-lg text-foreground hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
                 <Image
+                    className="monochrome-icon"
                     src="/peithyra/icons/context.svg"
                     width={19}
                     height={19}

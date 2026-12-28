@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { DebateIllustration } from "@/components/debate-illustration";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 
 function Participant({ name }: { name?: string }) {
@@ -44,15 +44,7 @@ export function DebateViewerSkeleton({ debate }: { debate?: DebateSummary }) {
             )}
             <div className="mt-4 flex items-center justify-center gap-2 lg:mt-4.75 lg:gap-5.75">
                 <Participant name={participant("FOR")} />
-                <Image
-                    src="/peithyra/replique.webp"
-                    width={192}
-                    height={108}
-                    alt=""
-                    unoptimized
-                    loading="eager"
-                    className="h-17.5 w-31 flex-none lg:h-27 lg:w-48"
-                />
+                <DebateIllustration className="h-17.5 w-31 flex-none lg:h-27 lg:w-48" />
                 <Participant name={participant("AGAINST")} />
             </div>
             <div

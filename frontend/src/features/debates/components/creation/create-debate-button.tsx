@@ -42,6 +42,7 @@ function LaunchLabel() {
     return (
         <>
             <Image
+                className="monochrome-icon"
                 src="/peithyra/icons/plus.svg"
                 width={17}
                 height={17}

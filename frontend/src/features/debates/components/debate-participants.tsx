@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { DebateIllustration } from "@/components/debate-illustration";
 import {
     type DebateSide,
     sideLabels,
@@ -58,7 +59,7 @@ function Participant({
                             width={16}
                             height={16}
                             alt=""
-                            className="shrink-0"
+                            className="shrink-0 dark:brightness-180"
                         />
                     )}
                     {ready ? "Prêt" : "En attente"}
@@ -87,18 +88,11 @@ export function DebateParticipants({
             )}
         >
             <Participant side="FOR" debate={debate} ready={readiness?.FOR} />
-            <Image
-                unoptimized
-                loading="eager"
-                data-ui="duo"
-                src="/peithyra/replique.webp"
-                alt=""
-                width={192}
-                height={108}
+            <DebateIllustration
                 className={cn(
                     "h-17.5 w-31 flex-none",
                     large
-                        ? "object-contain max-[370px]:w-[29vw] lg:h-33.75 lg:w-60"
+                        ? "max-[370px]:w-[29vw] lg:h-33.75 lg:w-60"
                         : compact
                           ? "lg:h-22.5 lg:w-40"
                           : "lg:h-27 lg:w-48",

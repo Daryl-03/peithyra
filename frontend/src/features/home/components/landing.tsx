@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { DebateIllustration } from "@/components/debate-illustration";
 import { Header } from "@/components/layout/header";
 import { Scene } from "@/components/scene";
 import { CreateDebateLink } from "@/features/debates/components/creation/debate-login-link";
@@ -104,14 +104,7 @@ export function Landing() {
                                 Mais…
                             </text>
                         </svg>
-                        <Image
-                            alt=""
-                            width={1672}
-                            height={941}
-                            src="/peithyra/replique.webp"
-                            unoptimized
-                            preload
-                        />
+                        <DebateIllustration className="w-full" />
                     </div>
                 </section>
                 <Suspense fallback={<FeaturedPlaceholder />}>

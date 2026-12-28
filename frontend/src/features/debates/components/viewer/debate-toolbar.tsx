@@ -67,6 +67,7 @@ export function DebateToolbar({
                             aria-label="Temps restant"
                         >
                             <Image
+                                className="monochrome-icon"
                                 src="/peithyra/icons/clock.svg"
                                 width={17}
                                 height={17}
@@ -96,6 +97,7 @@ export function DebateToolbar({
                                 <Minimize2 className="size-4" aria-hidden />
                             ) : (
                                 <Image
+                                    className="monochrome-icon"
                                     src="/peithyra/icons/expand.svg"
                                     width={19}
                                     height={19}

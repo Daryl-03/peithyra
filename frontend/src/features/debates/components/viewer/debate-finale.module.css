@@ -1,9 +1,13 @@
 .salute {
+    --salute: url("/peithyra/high-five.webp");
     position: relative;
     margin: 0 auto 16px;
     width: 145px;
     aspect-ratio: 16 / 9;
-    background: url("/peithyra/high-five.webp") center / contain no-repeat;
+    background: var(--salute) center / contain no-repeat;
+}
+html[class~="dark"] .salute {
+    --salute: url("/peithyra/high-five-dark.webp");
 }
 @media (min-width: 1024px) {
     .salute {
@@ -21,7 +25,7 @@
         content: "";
         position: absolute;
         inset: 0;
-        background: url("/peithyra/high-five.webp") center / contain no-repeat;
+        background: var(--salute) center / contain no-repeat;
         animation: high-five 480ms 105ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
     .salute::before {

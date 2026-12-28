@@ -17,7 +17,7 @@ export function Scene({
     return (
         <span
             className={cn(
-                "peithyra-scene inline-block aspect-[1672/941] w-[var(--scene-width,192px)] max-w-full flex-none align-middle bg-[url(/peithyra/scenes.png)] bg-size-[200%_200%] bg-no-repeat mix-blend-multiply",
+                "peithyra-scene inline-block aspect-[1672/941] w-[var(--scene-width,192px)] max-w-full flex-none align-middle bg-[url(/peithyra/scenes.png)] bg-size-[200%_200%] bg-no-repeat mix-blend-multiply dark:bg-[url(/peithyra/scenes-dark.webp)] dark:mix-blend-normal",
                 positions[name],
                 className,
             )}
