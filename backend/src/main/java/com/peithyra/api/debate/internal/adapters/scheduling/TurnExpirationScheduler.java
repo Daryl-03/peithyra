@@ -60,10 +60,10 @@ public class TurnExpirationScheduler {
         try {
             result = expireTurn.execute(expiration.debateId(), expiration.turnNumber(), expiration.interventionNumber());
         } catch (RuntimeException failure) {
-            log.error("debate.turn.expiration_failed debateId={} turn={} intervention={} exception={}",
-                    expiration.debateId(), expiration.turnNumber(), expiration.interventionNumber(),
-                    failure.getClass().getName());
-            throw failure;
+            throw new IllegalStateException(
+                    "debate.turn.expiration_failed debateId=%s turn=%d intervention=%d"
+                            .formatted(expiration.debateId(), expiration.turnNumber(), expiration.interventionNumber()),
+                    failure);
         }
         if (result == TurnExpirationResult.EXPIRED) {
             log.info("debate.turn.expired debateId={} turn={} intervention={}",

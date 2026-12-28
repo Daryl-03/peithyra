@@ -43,9 +43,10 @@ public class TurnExpirationRecoveryRunner implements ApplicationRunner {
             try {
                 result = expireTurn.execute(turn.debateId(), turn.turnNumber(), turn.interventionNumber());
             } catch (RuntimeException failure) {
-                log.error("debate.recovery.failed debateId={} turn={} intervention={} exception={}",
-                        turn.debateId(), turn.turnNumber(), turn.interventionNumber(), failure.getClass().getName());
-                throw failure;
+                throw new IllegalStateException(
+                        "debate.recovery.failed debateId=%s turn=%d intervention=%d"
+                                .formatted(turn.debateId(), turn.turnNumber(), turn.interventionNumber()),
+                        failure);
             }
             if (result == TurnExpirationResult.TOO_EARLY) {
                 scheduler.scheduleTurnExpiration(expiration);

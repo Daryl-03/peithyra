@@ -64,16 +64,18 @@ class DebateLoggingTest {
     }
 
     @Test
-    void keepsFailureContextWithoutLoggingTheExceptionMessage(CapturedOutput output) {
+    void propagatesRecoveryFailureWithContextWithoutLoggingItTwice(CapturedOutput output) {
+        var args = new DefaultApplicationArguments();
         var failure = new IllegalStateException("private details");
         when(find.execute()).thenReturn(List.of(new ActiveTurnForRecovery(id, 3, 2, Instant.EPOCH, 60)));
         when(expire.execute(id, 3, 2)).thenThrow(failure);
 
-        var thrown = assertThrows(IllegalStateException.class, () -> recovery.run(new DefaultApplicationArguments()));
+        var thrown = assertThrows(IllegalStateException.class, () -> recovery.run(args));
 
-        assertThat(thrown).isSameAs(failure);
+        assertThat(thrown)
+                .hasCause(failure)
+                .hasMessage("debate.recovery.failed debateId=%s turn=3 intervention=2", id);
         assertThat(output.getAll())
-                .contains("debate.recovery.failed debateId=" + id + " turn=3 intervention=2")
-                .doesNotContain("private details", "debate.recovery.completed");
+                .doesNotContain("debate.recovery.failed", "private details", "debate.recovery.completed");
     }
 }
