@@ -5,6 +5,7 @@ import {
     useRef,
     useState,
 } from "react";
+import { reportReadFailure } from "../api/read-diagnostics";
 import {
     applyChatEvent,
     historySchema,
@@ -27,14 +28,20 @@ async function readPage(
               beforeCreatedAt: before.createdAt,
           })
         : "";
-    const result = await fetch(`/api/agora/debates/${id}/messages${query}`, {
-        signal,
-        cache: "no-store",
-    });
-    if (!result.ok) throw new Error();
-    const page = historySchema.parse(await result.json());
-    if (page.messages.some((m) => m.debateId !== id)) throw new Error();
-    return page;
+    let response: Response | undefined;
+    try {
+        response = await fetch(`/api/agora/debates/${id}/messages${query}`, {
+            signal,
+            cache: "no-store",
+        });
+        if (!response.ok) throw new Error();
+        const page = historySchema.parse(await response.json());
+        if (page.messages.some((m) => m.debateId !== id)) throw new Error();
+        return page;
+    } catch (error) {
+        if (!signal.aborted) reportReadFailure("history", id, response);
+        throw error;
+    }
 }
 
 export function useMessageHistory(id: string | null) {
@@ -80,7 +87,12 @@ export function useMessageHistory(id: string | null) {
             ) {
                 const cursor = page.nextCursor;
                 page = await readPage(id, signal, cursor);
-                if (page.nextCursor?.id === cursor.id) throw new Error();
+                if (page.nextCursor?.id === cursor.id) {
+                    console.warn("debate.history_cursor_stalled", {
+                        debateId: id,
+                    });
+                    throw new Error();
+                }
                 incoming.push(...page.messages);
             }
             if (signal.aborted) return;

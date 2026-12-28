@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { reportReadFailure } from "@/features/debates/api/read-diagnostics";
 import type { DebateDetails } from "@/features/debates/model/debate-details";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
 import type { AgoraData } from "../model/agora-data";
@@ -26,8 +27,9 @@ export function useDebateSelection(
         pending.current = controller;
         const { signal } = controller;
         setSelection({ status: "loading", id });
+        let response: Response | undefined;
         try {
-            const response = await fetch(
+            response = await fetch(
                 `/api/agora/debates/${encodeURIComponent(id)}`,
                 { signal },
             );
@@ -44,7 +46,9 @@ export function useDebateSelection(
             onResult(id, detail);
             setSelection({ status: "ready", id, details: detail });
         } catch {
-            if (!signal.aborted) setSelection({ status: "error", id });
+            if (signal.aborted) return;
+            reportReadFailure("selection", id, response);
+            setSelection({ status: "error", id });
         }
     }
 

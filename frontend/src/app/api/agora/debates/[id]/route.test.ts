@@ -44,6 +44,7 @@ test("une seule lecture publique avec annulation et sans stockage", async () => 
             headers: {
                 "X-Server-Received-At": "1767225600123",
                 "X-Server-Time": "1767225600234",
+                "X-Request-ID": "req-1",
                 "Set-Cookie": "internal=value",
             },
         }),
@@ -55,6 +56,7 @@ test("une seule lecture publique avec annulation et sans stockage", async () => 
     );
     expect(result.headers.get("X-Server-Received-At")).toBe("1767225600123");
     expect(result.headers.get("X-Server-Time")).toBe("1767225600234");
+    expect(result.headers.get("X-Request-ID")).toBe("req-1");
     expect(result.headers.has("Set-Cookie")).toBe(false);
     expect(result.headers.get("cache-control")).toBe("no-store");
     expect(await result.json()).toEqual(debate);
@@ -82,9 +84,36 @@ test.each([
     [503, 502],
 ])("un échec backend %i ne divulgue pas son message", async (code, status) => {
     backend.mockResolvedValueOnce(
-        Response.json({ code: "error", message: "private" }, { status: code }),
+        Response.json(
+            { code: "error", message: "private" },
+            {
+                status: code,
+                headers: { "X-Request-ID": "req-2", "Set-Cookie": "secret" },
+            },
+        ),
     );
     const result = await GET(request, { params });
+    expect(result.headers.get("X-Request-ID")).toBe("req-2");
+    expect(result.headers.has("Set-Cookie")).toBe(false);
     expect(result.status).toBe(status);
+    expect(await result.text()).toBe("");
+});
+
+test("un JSON de débat invalide conserve la référence dans le 502 sans exposer le contenu", async () => {
+    backend.mockResolvedValueOnce(
+        new Response('{"private":', {
+            headers: {
+                "X-Request-ID": "req-bad-debate",
+                "Set-Cookie": "secret",
+                "X-Server-Time": "1234",
+            },
+        }),
+    );
+    const result = await GET(request, { params });
+    expect(result.status).toBe(502);
+    expect(result.headers.get("X-Request-ID")).toBe("req-bad-debate");
+    expect(result.headers.get("Cache-Control")).toBe("no-store");
+    expect(result.headers.has("Set-Cookie")).toBe(false);
+    expect(result.headers.has("X-Server-Time")).toBe(false);
     expect(await result.text()).toBe("");
 });

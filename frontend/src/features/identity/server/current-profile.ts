@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 import { ApiError } from "@/lib/apis/api-error";
-import { backendFetch } from "@/lib/apis/backend-fetch";
+import { getAuthenticatedJsonWithHeaders } from "@/lib/apis/backend-fetch";
+import { logUnexpected } from "@/lib/apis/diagnostics";
 
 const profileSchema = z.object({
     id: z.uuid(),
@@ -18,25 +19,26 @@ type ProfileState =
 export async function getCurrentProfile(): Promise<ProfileState> {
     try {
         // Onboarding must inspect a missing profile without redirecting to itself.
-        const response = await backendFetch(
+        const result = await getAuthenticatedJsonWithHeaders(
             "/identity/me",
             { cache: "no-store", signal: AbortSignal.timeout(10000) },
             { redirectOnAuthError: false },
         );
 
-        if (response.status === 401) return { status: "unauthorized" };
-        if (!response.ok) {
-            const error = await ApiError.fromResponse(response);
+        if ("error" in result) {
+            const { error } = result;
+            if (error.status === 401) return { status: "unauthorized" };
             if (error.status === 403 && error.code === "ONBOARDING_REQUIRED")
                 return { status: "missing" };
             return { status: "error" };
         }
 
-        const profile = profileSchema.parse(await response.json());
+        const profile = profileSchema.parse(result.data);
 
         return { status: "ready", profile };
     } catch (error) {
-        ApiError.fromUnknown(error);
+        if (!(error instanceof ApiError))
+            logUnexpected("profile.read_failed", error);
         return { status: "error" };
     }
 }

@@ -1,8 +1,11 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { messageCursorSchema } from "@/features/debates/model/conversation";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
-import { ApiError } from "@/lib/apis/api-error";
-import { backendFetch, getPublicJson } from "@/lib/apis/backend-fetch";
+import {
+    getAuthenticatedJsonWithHeaders,
+    getPublicJsonWithHeaders,
+} from "@/lib/apis/backend-fetch";
+import { copyRequestId, readFailure } from "../response-headers";
 
 export async function GET(
     request: Request,
@@ -22,26 +25,22 @@ export async function GET(
         query.set("beforeCreatedAt", cursor.data.createdAt);
     }
     const path = `/api/debates/${id.data}/messages?${query}`;
-    const headers = { "Cache-Control": "private, no-store" };
+    const headers = new Headers({ "Cache-Control": "private, no-store" });
     try {
-        if (await getKindeServerSession().isAuthenticated()) {
-            const response = await backendFetch(
-                path,
-                { signal: request.signal },
-                { redirectOnAuthError: false },
-            );
-            if (!response.ok)
-                return new Response(null, { status: response.status, headers });
-            return Response.json(await response.json(), { headers });
+        const result = (await getKindeServerSession().isAuthenticated())
+            ? await getAuthenticatedJsonWithHeaders(
+                  path,
+                  { signal: request.signal },
+                  { redirectOnAuthError: false },
+              )
+            : await getPublicJsonWithHeaders(path, request.signal);
+        if ("error" in result) {
+            copyRequestId(headers, result.error.requestId);
+            return new Response(null, { status: result.error.status, headers });
         }
-        return Response.json(await getPublicJson(path, request.signal), {
-            headers,
-        });
+        copyRequestId(headers, result.headers.get("X-Request-ID"));
+        return Response.json(result.data, { headers });
     } catch (error) {
-        return new Response(null, {
-            status:
-                error instanceof ApiError && error.status === 404 ? 404 : 502,
-            headers,
-        });
+        return readFailure(error, headers, request, "messages");
     }
 }

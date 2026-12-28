@@ -22,6 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
 });
@@ -79,4 +80,39 @@ test("la limite par adresse ignore la casse et expire après dix minutes", async
     expect(post).toHaveBeenCalledTimes(3);
     vi.advanceTimersByTime(600001);
     expect((await sendContact(draft)).data?.status).toBe("sent");
+});
+
+test.each([
+    [new DOMException("test-only", "TimeoutError"), "timeout"],
+    [new TypeError("test-only"), "network"],
+    [new SyntaxError("test-only"), "invalid_receipt"],
+] as const)("identifie la cause technique sans exposer la demande (%#)", async (failure, reason) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    post.mockRejectedValueOnce(failure);
+    const result = await sendContact({
+        ...input,
+        email: `${reason}@example.org`,
+    });
+    expect(result.data).toBeUndefined();
+    expect(error).toHaveBeenCalledExactlyOnceWith("contact.send_failed", {
+        provider: "resend",
+        requestId: input.requestId,
+        reason,
+    });
+});
+
+test("un refus de Resend garde le statut sans le corps du fournisseur", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    post.mockResolvedValueOnce(
+        Response.json({ message: input.email }, { status: 403 }),
+    );
+    expect(
+        (await sendContact({ ...input, email: "refused@example.org" })).data
+            ?.status,
+    ).toBe("failed");
+    expect(error).toHaveBeenCalledExactlyOnceWith("contact.send_failed", {
+        requestId: input.requestId,
+        provider: "resend",
+        status: 403,
+    });
 });

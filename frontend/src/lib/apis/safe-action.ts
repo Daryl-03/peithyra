@@ -4,6 +4,7 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
 import { createSafeActionClient } from "next-safe-action";
 import { ApiError, DEFAULT_API_ERROR_MESSAGE } from "./api-error";
+import { logUnexpected } from "./diagnostics";
 
 // Only messages explicitly intended for the user may cross the server boundary.
 export class ActionError extends Error {}
@@ -11,9 +12,12 @@ export class ActionError extends Error {}
 export const actionClient = createSafeActionClient({
     handleServerError(error) {
         if (error instanceof ActionError) return error.message;
-        const apiError = ApiError.fromUnknown(error);
-        if (apiError.status < 500) {
-            switch (apiError.code) {
+        if (!(error instanceof ApiError)) {
+            logUnexpected("action.failed", error);
+            return DEFAULT_API_ERROR_MESSAGE;
+        }
+        if (error.status < 500) {
+            switch (error.code) {
                 case "DEBATE_ALREADY_ONGOING":
                     return "Tu participes déjà à un débat. Termine-le avant d’en lancer un autre.";
                 case "PROFILE_CONFLICT":

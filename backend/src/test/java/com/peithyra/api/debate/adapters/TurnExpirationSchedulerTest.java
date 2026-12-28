@@ -18,6 +18,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 class TurnExpirationSchedulerTest {
@@ -65,6 +67,20 @@ class TurnExpirationSchedulerTest {
         var alarm = ArgumentCaptor.forClass(Runnable.class);
         verify(scheduler).schedule(alarm.capture(), eq(event.expiresAt()));
         return alarm.getValue();
+    }
+
+    @Test
+    void propagatesExpirationFailureWithContextWithoutRetrying() {
+        var alarm = firstAlarm(slot(2, 1));
+        var failure = new IllegalStateException("private details");
+        when(expire.execute(id, 2, 1)).thenThrow(failure);
+
+        var thrown = assertThrows(IllegalStateException.class, alarm::run);
+
+        assertThat(thrown)
+                .hasCause(failure)
+                .hasMessage("debate.turn.expiration_failed debateId=%s turn=2 intervention=1", id);
+        verifyNoMoreInteractions(scheduler);
     }
 
     @Test

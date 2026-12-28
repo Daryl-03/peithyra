@@ -5,6 +5,8 @@ import com.peithyra.api.debate.internal.domain.DebateStatus;
 import com.peithyra.api.debate.internal.domain.TurnExpirationResult;
 import com.peithyra.api.debate.internal.domain.events.ActiveTurnChanged;
 import com.peithyra.api.debate.internal.domain.events.DebateStatusChanged;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Component;
@@ -18,6 +20,7 @@ import java.util.concurrent.ScheduledFuture;
 
 @Component
 public class TurnExpirationScheduler {
+    private static final Logger log = LoggerFactory.getLogger(TurnExpirationScheduler.class);
     private static final long RETRY_MARGIN_MILLIS = 10;
     private final TaskScheduler taskScheduler;
     private final ExpireTurnUseCase expireTurn;
@@ -53,7 +56,19 @@ public class TurnExpirationScheduler {
     }
 
     private void expire(TurnExpiration expiration) {
-        var result = expireTurn.execute(expiration.debateId(), expiration.turnNumber(), expiration.interventionNumber());
+        TurnExpirationResult result;
+        try {
+            result = expireTurn.execute(expiration.debateId(), expiration.turnNumber(), expiration.interventionNumber());
+        } catch (RuntimeException failure) {
+            throw new IllegalStateException(
+                    "debate.turn.expiration_failed debateId=%s turn=%d intervention=%d"
+                            .formatted(expiration.debateId(), expiration.turnNumber(), expiration.interventionNumber()),
+                    failure);
+        }
+        if (result == TurnExpirationResult.EXPIRED) {
+            log.info("debate.turn.expired debateId={} turn={} intervention={}",
+                    expiration.debateId(), expiration.turnNumber(), expiration.interventionNumber());
+        }
         if (result == TurnExpirationResult.TOO_EARLY) {
             // A handover or cancellation may have committed while the alarm was running.
             scheduledTasks.computeIfPresent(expiration.debateId(), (id, current) -> {
