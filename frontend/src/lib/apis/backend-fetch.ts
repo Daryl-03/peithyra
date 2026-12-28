@@ -2,23 +2,46 @@ import "server-only";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
 import { ApiError } from "./api-error";
+import { failureType } from "./diagnostics";
 
 async function sendRequest(path: string, options: RequestInit) {
     const startedAt = performance.now();
+    const context = {
+        method: options.method ?? "GET",
+        path: path.split("?")[0],
+    };
+    const elapsed = () => Math.round(performance.now() - startedAt);
     const response = await fetch(
         `${process.env.BACKEND_URL}${path}`,
         options,
     ).catch((error: unknown) => {
+        // Navigations abort pending requests. A timeout is a real failure.
+        if (
+            options.signal?.aborted &&
+            options.signal.reason?.name !== "TimeoutError"
+        )
+            throw error;
+        console.error("backend.fetch_failed", {
+            ...context,
+            durationMs: elapsed(),
+            type: failureType(error),
+        });
         throw ApiError.fromUnknown(error);
     });
-    console.info("Backend HTTP response", {
-        method: options.method ?? "GET",
-        path: path.split("?")[0],
+    const details = {
+        ...context,
         status: response.status,
-        durationMs: Math.round(performance.now() - startedAt),
+        durationMs: elapsed(),
         requestId: response.headers.get("X-Request-ID"),
-    });
-    return response;
+    };
+    if (response.ok) {
+        console.info("backend.response", details);
+        return { response };
+    }
+    const error = await ApiError.fromResponse(response.clone());
+    const level = response.status >= 500 ? "error" : "warn";
+    console[level]("backend.http_failed", { ...details, code: error.code });
+    return { response, error };
 }
 
 export async function getPublicJson<T>(
@@ -33,11 +56,11 @@ export async function getPublicJsonWithHeaders<T>(
     path: string,
     signal?: AbortSignal,
 ): Promise<{ data: T; headers: Headers }> {
-    const response = await sendRequest(path, {
+    const { response, error } = await sendRequest(path, {
         cache: "no-cache",
         ...(signal && { signal }),
     });
-    if (!response.ok) throw await ApiError.fromResponse(response);
+    if (error) throw error;
     return { data: await response.json(), headers: response.headers };
 }
 
@@ -55,20 +78,15 @@ export async function backendFetch(
     const headers = new Headers(options.headers || {});
     headers.set("Authorization", `Bearer ${token}`);
 
-    const response = await sendRequest(path, {
+    const { response, error } = await sendRequest(path, {
         cache: "no-store",
         ...options,
         headers,
     });
     if (redirectOnAuthError) {
         if (response.status === 401) redirect("/api/auth/login");
-        if (response.status === 403) {
-            const error = await response
-                .clone()
-                .json()
-                .catch(() => null);
-            if (error?.code === "ONBOARDING_REQUIRED") redirect("/onboarding");
-        }
+        if (error?.status === 403 && error.code === "ONBOARDING_REQUIRED")
+            redirect("/onboarding");
     }
     return response;
 }

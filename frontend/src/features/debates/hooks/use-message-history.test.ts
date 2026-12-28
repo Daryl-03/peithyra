@@ -97,3 +97,26 @@ test("l’historique conserve un nouveau message arrivé pendant la lecture sans
     expect(result.current.messages[0].reactions.counts).toEqual({ AGREE: 1 });
     expect(get).toHaveBeenCalledTimes(2);
 });
+
+test("une réponse illisible garde sa référence sans journaliser le message", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+        get.mockResolvedValueOnce(
+            Response.json(
+                { messages: [{ content: "private" }] },
+                { headers: { "X-Request-ID": "ref-history" } },
+            ),
+        );
+        const { result } = renderHook(() => useMessageHistory(debateId));
+        await act(() => vi.advanceTimersByTimeAsync(300));
+        expect(result.current.error).toBe(true);
+        expect(warn).toHaveBeenCalledExactlyOnceWith("debate.history_failed", {
+            debateId,
+            status: 200,
+            requestId: "ref-history",
+            reason: "invalid_data",
+        });
+    } finally {
+        warn.mockRestore();
+    }
+});

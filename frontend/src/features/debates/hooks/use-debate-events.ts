@@ -25,28 +25,51 @@ export function useDebateEvents(
     useEffect(() => {
         if (!debateId) return;
         let closed = false;
+        let interrupted = false;
+        let invalidReported = false;
+
+        function invalidEvent(reason: "json" | "schema" | "debate_mismatch") {
+            if (invalidReported) return;
+            invalidReported = true;
+            console.warn("debate.ws.invalid_event", { debateId, reason });
+        }
+
+        function interrupt(reason: "stomp" | "close", code?: number) {
+            if (closed || interrupted) return;
+            interrupted = true;
+            console.warn("debate.ws.interrupted", { debateId, reason, code });
+        }
+
         const client = new Client({
             brokerURL: brokerURL(),
             connectionTimeout: 8000,
         });
         client.onConnect = () => {
             if (closed) return;
+            if (interrupted)
+                console.info("debate.ws.reconnected", { debateId });
+            interrupted = false;
+            invalidReported = false;
             client.subscribe(`/topic/debates/${debateId}`, (message) => {
                 if (closed) return;
                 let data: unknown;
                 try {
                     data = JSON.parse(message.body);
                 } catch {
-                    return;
+                    return invalidEvent("json");
                 }
                 const parsed = eventSchema.safeParse(data);
-                if (parsed.success && parsed.data.debateId === debateId)
-                    receive(parsed.data);
+                if (!parsed.success) return invalidEvent("schema");
+                if (parsed.data.debateId !== debateId)
+                    return invalidEvent("debate_mismatch");
+                receive(parsed.data);
             });
             setConnectedId(debateId);
             sync();
         };
-        client.onWebSocketClose = () => {
+        client.onStompError = () => interrupt("stomp");
+        client.onWebSocketClose = (event) => {
+            interrupt("close", event?.code);
             if (!closed) setConnectedId(null);
         };
         const visible = () => {

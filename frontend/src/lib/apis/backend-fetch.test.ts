@@ -17,6 +17,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.resetAllMocks();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
 });
@@ -229,4 +230,58 @@ test("a failed public read keeps the HTTP error without a login redirect", async
         status: 401,
     });
     expect(redirectMock).not.toHaveBeenCalled();
+});
+
+test("one failure log correlates the request without URLs, bodies or credentials", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockResolvedValue(
+        Response.json(
+            { code: "DEBATE_NOT_FOUND", message: "private body" },
+            {
+                status: 404,
+                headers: { "X-Request-ID": "ref-1" },
+            },
+        ),
+    );
+    await expect(
+        getPublicJson("/api/debates?beforeId=private"),
+    ).rejects.toMatchObject({
+        code: "DEBATE_NOT_FOUND",
+        requestId: "ref-1",
+    });
+    expect(warn).toHaveBeenCalledExactlyOnceWith("backend.http_failed", {
+        method: "GET",
+        path: "/api/debates",
+        status: 404,
+        requestId: "ref-1",
+        code: "DEBATE_NOT_FOUND",
+        durationMs: expect.any(Number),
+    });
+    expect(info).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+});
+
+test("cancelled navigation is silent but timeouts are reported without the raw error", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const cancelled = AbortSignal.abort();
+    fetchMock.mockRejectedValueOnce(cancelled.reason);
+    await expect(getPublicJson("/api/debates", cancelled)).rejects.toBe(
+        cancelled.reason,
+    );
+    expect(error).not.toHaveBeenCalled();
+    const timeout = AbortSignal.abort(
+        new DOMException("private", "TimeoutError"),
+    );
+    fetchMock.mockRejectedValueOnce(timeout.reason);
+    await expect(getPublicJson("/api/debates", timeout)).rejects.toBeInstanceOf(
+        ApiError,
+    );
+    expect(error).toHaveBeenCalledExactlyOnceWith("backend.fetch_failed", {
+        method: "GET",
+        path: "/api/debates",
+        durationMs: expect.any(Number),
+        type: "TimeoutError",
+    });
 });

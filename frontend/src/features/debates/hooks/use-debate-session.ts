@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { reportReadFailure } from "../api/read-diagnostics";
 import type { DebateDetails } from "../model/debate-details";
 import type { DebateEvent } from "../model/debate-event";
 import { useDebateEvents } from "./use-debate-events";
@@ -31,8 +32,9 @@ export function useDebateSession(initial: DebateDetails, withChat = true) {
         const controller = new AbortController();
         pending.current = controller;
         const sentAt = Date.now();
+        let response: Response | undefined;
         try {
-            const response = await fetch(`/api/agora/debates/${id}`, {
+            response = await fetch(`/api/agora/debates/${id}`, {
                 signal: controller.signal,
                 cache: "no-store",
             });
@@ -64,7 +66,9 @@ export function useDebateSession(initial: DebateDetails, withChat = true) {
             setDebate((d) => (isTerminal(d) ? d : next));
             if (next.status === "DONE") history.refreshSoon();
         } catch {
-            if (!controller.signal.aborted) setFailed(true);
+            if (controller.signal.aborted) return;
+            reportReadFailure("sync", id, response);
+            setFailed(true);
         } finally {
             if (pending.current === controller) pending.current = null;
         }

@@ -87,6 +87,10 @@ describe("createDebate", () => {
         expect(await createDebate(input)).toEqual({
             serverError: genericError,
         });
+        expect(console.error).toHaveBeenCalledExactlyOnceWith("action.failed", {
+            type: "TypeError",
+            frame: expect.stringMatching(/create-debate\.test\.ts:\d+:\d+$/),
+        });
         expect(revalidatePath).not.toHaveBeenCalled();
     });
 

@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { z } from "zod";
 import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch } from "@/lib/apis/backend-fetch";
+import { logUnexpected } from "@/lib/apis/diagnostics";
 
 const profileSchema = z.object({
     id: z.uuid(),
@@ -36,7 +37,8 @@ export async function getCurrentProfile(): Promise<ProfileState> {
 
         return { status: "ready", profile };
     } catch (error) {
-        ApiError.fromUnknown(error);
+        if (!(error instanceof ApiError))
+            logUnexpected("profile.read_failed", error);
         return { status: "error" };
     }
 }

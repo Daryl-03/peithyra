@@ -37,6 +37,7 @@ afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.clearAllMocks();
+    vi.restoreAllMocks();
 });
 
 test("la déconnexion ne déclenche aucun polling, la reconnexion et le retour sur l’onglet resynchronisent", async () => {
@@ -101,4 +102,57 @@ test("une seule vérification à l’expiration même si l’horloge est recalé
     );
     await act(async () => vi.advanceTimersByTimeAsync(31200));
     expect(read).toHaveBeenCalledTimes(3);
+});
+
+test("signale une interruption et une reprise sans journaliser les messages invalides", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.stubGlobal("fetch", async () => Response.json(debate));
+    const { unmount } = renderHook(() => useDebateSession(debate));
+    await act(async () => socket.connect());
+    const receive = socket.subscribe.mock.calls[0][1];
+    act(() => {
+        receive({ body: "private" });
+        receive({ body: "private" });
+        socket.close();
+        socket.close();
+    });
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith("debate.ws.invalid_event", {
+        debateId: debate.id,
+        reason: "json",
+    });
+    expect(warn).toHaveBeenCalledWith(
+        "debate.ws.interrupted",
+        expect.objectContaining({ reason: "close" }),
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("private");
+    await act(async () => socket.connect());
+    expect(info).toHaveBeenCalledExactlyOnceWith("debate.ws.reconnected", {
+        debateId: debate.id,
+    });
+    unmount();
+    socket.close();
+    expect(warn).toHaveBeenCalledTimes(2);
+});
+
+test("associe la référence du serveur à un échec de synchronisation", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal(
+        "fetch",
+        async () =>
+            new Response(null, {
+                status: 502,
+                headers: { "X-Request-ID": "req-sync" },
+            }),
+    );
+    const { result } = renderHook(() => useDebateSession(debate));
+    await act(async () => socket.connect());
+    expect(result.current.failed).toBe(true);
+    expect(warn).toHaveBeenCalledExactlyOnceWith("debate.sync_failed", {
+        debateId: debate.id,
+        status: 502,
+        reason: "http",
+        requestId: "req-sync",
+    });
 });
