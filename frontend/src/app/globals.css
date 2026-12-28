@@ -165,13 +165,8 @@
         background: var(--background);
     }
 
-    /* The exported icons are monochrome, including the white plus on primary buttons. */
-    .dark img[src^="/peithyra/icons/"] {
+    .dark .monochrome-icon {
         filter: invert(1) brightness(1.2);
-    }
-
-    .dark img[src="/peithyra/icons/check.svg"] {
-        filter: brightness(1.8);
     }
 
     body {

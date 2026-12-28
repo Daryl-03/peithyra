@@ -92,6 +92,7 @@ export function MessageReactions({
                     </>
                 ) : (
                     <Image
+                        className="monochrome-icon"
                         src="/peithyra/icons/smile.svg"
                         alt=""
                         width={18}

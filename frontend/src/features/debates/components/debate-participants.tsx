@@ -59,7 +59,7 @@ function Participant({
                             width={16}
                             height={16}
                             alt=""
-                            className="shrink-0"
+                            className="shrink-0 dark:brightness-180"
                         />
                     )}
                     {ready ? "Prêt" : "En attente"}

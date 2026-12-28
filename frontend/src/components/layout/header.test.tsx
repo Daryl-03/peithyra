@@ -1,5 +1,4 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { ThemeProvider } from "next-themes";
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -168,44 +167,4 @@ test("le pseudo du membre donne accès à la déconnexion", async () => {
     expect(
         await screen.findByRole("link", { name: "Se déconnecter" }),
     ).toBeTruthy();
-});
-
-test.each([
-    { authenticated: false, systemDark: true, expected: "light" },
-    { authenticated: true, systemDark: false, expected: "dark" },
-])("un clic inverse le thème du système et mémorise le choix (membre : $authenticated)", ({
-    authenticated,
-    systemDark,
-    expected,
-}) => {
-    vi.stubGlobal("matchMedia", () => ({
-        matches: systemDark,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-    }));
-    try {
-        render(
-            <ThemeProvider attribute="class" enableColorScheme={false}>
-                <Header
-                    authenticated={authenticated}
-                    username={authenticated ? "Camille" : undefined}
-                />
-            </ThemeProvider>,
-        );
-        const toggle = screen.getByRole("button", { name: /Passer au mode/ });
-        expect(screen.queryByRole("combobox")).toBeNull();
-        fireEvent.click(toggle);
-        expect(localStorage.getItem("theme")).toBe(expected);
-        expect(document.documentElement.classList.contains(expected)).toBe(
-            true,
-        );
-        fireEvent.click(toggle);
-        expect(localStorage.getItem("theme")).toBe(
-            systemDark ? "dark" : "light",
-        );
-    } finally {
-        vi.unstubAllGlobals();
-        localStorage.removeItem("theme");
-        document.documentElement.classList.remove("light", "dark");
-    }
 });

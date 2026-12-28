@@ -36,6 +36,7 @@ export function MobileMenu({
                 className="mobile-menu-burger"
             >
                 <Image
+                    className="monochrome-icon"
                     src="/peithyra/icons/menu.svg"
                     alt=""
                     width={22}
