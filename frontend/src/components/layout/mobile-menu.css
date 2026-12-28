@@ -15,7 +15,7 @@
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: color-mix(in srgb, var(--foreground) 37%, transparent);
+    background: var(--overlay);
 }
 .mobile-menu-drawer {
     position: fixed;
@@ -43,15 +43,6 @@
     font: 800 2rem / 1.1 var(--font-heading);
     font-variation-settings: "opsz" 40;
     letter-spacing: -0.035em;
-}
-.mobile-menu-drawer .mobile-menu-close {
-    position: absolute;
-    top: calc(16px + env(safe-area-inset-top));
-    right: calc(var(--inset) - 10px);
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
 }
 .mobile-menu-drawer nav {
     display: flex;

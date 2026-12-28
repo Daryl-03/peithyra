@@ -94,7 +94,7 @@ See [identity and access](../docs/domain/identity.md), [turn timing](../docs/dom
 | [debate](src/main/java/com/peithyra/api/debate) | Owns debate rules, use cases, HTTP controllers, persistence, turn scheduling and event publication. |
 | [config](src/main/java/com/peithyra/api/config) | Configures HTTP security, WebSocket subscriptions and shared infrastructure. |
 
-The [architecture guide](../docs/architecture/README.md) traces a readiness change from the use case to the STOMP broadcast. The broker and turn timers run in memory. After a restart, the database retains the active turn, but its expiry alarm is not automatically restored. The broker does not replay missed events.
+The [architecture guide](../docs/architecture/README.md) traces a readiness change from the use case to the STOMP broadcast. The broker and turn timers run in memory. At startup, the API reads active turns from the database, reschedules pending expirations and processes overdue turns. The broker does not replay missed events.
 
 ## Tests and builds
 

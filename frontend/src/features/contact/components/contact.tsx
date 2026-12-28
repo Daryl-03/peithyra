@@ -1,7 +1,6 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ContactForm } from "./contact-form";
@@ -81,13 +80,9 @@ export function Contact() {
     if (sentTo)
         return (
             <main className="flex flex-1 flex-col items-center justify-center px-5 pt-8 pb-[10dvh] text-center">
-                <Image
-                    unoptimized
-                    src="/peithyra/received.webp"
-                    alt=""
-                    width={840}
-                    height={468}
-                    className="mb-6.5 h-auto w-[clamp(220px,62vw,288px)] md:mb-10 md:w-[clamp(240px,27vw,380px)]"
+                <span
+                    aria-hidden="true"
+                    className="block aspect-[840/468] bg-contain bg-center bg-no-repeat bg-[url(/peithyra/received.webp)] dark:bg-[url(/peithyra/received-dark.webp)] mb-6.5 h-auto w-[clamp(220px,62vw,288px)] md:mb-10 md:w-[clamp(240px,27vw,380px)]"
                 />
                 <h1 className={title} ref={heading} tabIndex={-1}>
                     Message <Highlight>reçu !</Highlight>
@@ -129,14 +124,9 @@ export function Contact() {
                         Une question, un bug ou une idée pour améliorer
                         Peithyra ? Écris-nous.
                     </p>
-                    <Image
-                        unoptimized
-                        loading="eager"
-                        src="/peithyra/contact.webp"
-                        width={1000}
-                        height={408}
-                        alt=""
-                        className="order-first mb-4.75 h-auto w-[clamp(150px,50vw,226px)] md:order-last md:mt-[clamp(36px,6.5svh,62px)] md:mb-0 md:-ml-[1%] md:w-[97%]"
+                    <span
+                        aria-hidden="true"
+                        className="block aspect-[1000/408] bg-contain bg-center bg-no-repeat bg-[url(/peithyra/contact.webp)] dark:bg-[url(/peithyra/contact-dark.webp)] order-first mb-4.75 h-auto w-[clamp(150px,50vw,226px)] md:order-last md:mt-[clamp(36px,6.5svh,62px)] md:mb-0 md:-ml-[1%] md:w-[97%]"
                     />
                 </div>
                 <ContactForm onSent={setSentTo} />

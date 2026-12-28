@@ -13,6 +13,7 @@ export function DebatesLink({ className }: { className?: string }) {
             )}
         >
             <Image
+                className="monochrome-icon"
                 src="/peithyra/icons/list.svg"
                 alt=""
                 width={18}
@@ -24,7 +25,7 @@ export function DebatesLink({ className }: { className?: string }) {
                 alt=""
                 width={15}
                 height={15}
-                className="ml-1"
+                className="monochrome-icon ml-1"
             />
         </Link>
     );

@@ -92,6 +92,7 @@ export function DebateReadyPanel({
                 className="inline-flex items-center gap-2 rounded-md text-base leading-5.5 font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
                 <Image
+                    className="monochrome-icon"
                     src="/peithyra/icons/info.svg"
                     width={18}
                     height={18}
