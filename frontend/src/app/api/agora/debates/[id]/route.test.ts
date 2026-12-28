@@ -98,3 +98,22 @@ test.each([
     expect(result.status).toBe(status);
     expect(await result.text()).toBe("");
 });
+
+test("un JSON de débat invalide conserve la référence dans le 502 sans exposer le contenu", async () => {
+    backend.mockResolvedValueOnce(
+        new Response('{"private":', {
+            headers: {
+                "X-Request-ID": "req-bad-debate",
+                "Set-Cookie": "secret",
+                "X-Server-Time": "1234",
+            },
+        }),
+    );
+    const result = await GET(request, { params });
+    expect(result.status).toBe(502);
+    expect(result.headers.get("X-Request-ID")).toBe("req-bad-debate");
+    expect(result.headers.get("Cache-Control")).toBe("no-store");
+    expect(result.headers.has("Set-Cookie")).toBe(false);
+    expect(result.headers.has("X-Server-Time")).toBe(false);
+    expect(await result.text()).toBe("");
+});

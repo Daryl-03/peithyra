@@ -285,3 +285,104 @@ test("cancelled navigation is silent but timeouts are reported without the raw e
         type: "TimeoutError",
     });
 });
+
+test("the logger and the caller share one parsed error and leave the raw response readable", async () => {
+    getAccessTokenRawMock.mockResolvedValue("test-token");
+    const upstream = Response.json(
+        { code: "PROFILE_CONFLICT", message: "private" },
+        { status: 409, headers: { "X-Request-ID": "req-conflict" } },
+    );
+    fetchMock.mockResolvedValueOnce(upstream);
+    const parse = vi.spyOn(Response.prototype, "json");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const response = await backendFetch("/identity/register", {
+        method: "POST",
+    });
+    const error = await ApiError.fromResponse(response);
+
+    expect(parse).toHaveBeenCalledTimes(1);
+    expect(error).toMatchObject({
+        requestId: "req-conflict",
+        code: "PROFILE_CONFLICT",
+        status: 409,
+        message: DEFAULT_API_ERROR_MESSAGE,
+    });
+    expect(warn).toHaveBeenCalledExactlyOnceWith("backend.http_failed", {
+        method: "POST",
+        path: "/identity/register",
+        status: 409,
+        code: error.code,
+        requestId: error.requestId,
+        durationMs: expect.any(Number),
+    });
+    expect(response.bodyUsed).toBe(false);
+});
+
+test("malformed public JSON produces one sanitized failure log with the upstream ID", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockResolvedValueOnce(
+        new Response("private invalid JSON", {
+            headers: { "X-Request-ID": "req-decode" },
+        }),
+    );
+
+    await expect(
+        getPublicJson("/api/debates?beforeId=private"),
+    ).rejects.toMatchObject({
+        name: "ApiError",
+        code: "INVALID_BACKEND_JSON",
+        requestId: "req-decode",
+        status: 502,
+        message: DEFAULT_API_ERROR_MESSAGE,
+    });
+    expect(info).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledExactlyOnceWith("backend.invalid_response", {
+        method: "GET",
+        path: "/api/debates",
+        status: 200,
+        requestId: "req-decode",
+        durationMs: expect.any(Number),
+        type: "SyntaxError",
+    });
+});
+
+test("cancelling while reading the public body does not log a decoding failure", async () => {
+    const controller = new AbortController();
+    const response = Response.json({});
+    vi.spyOn(response, "json").mockImplementation(async () => {
+        controller.abort();
+        throw controller.signal.reason;
+    });
+    fetchMock.mockResolvedValueOnce(response);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    await expect(
+        getPublicJson("/api/debates", controller.signal),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(error).not.toHaveBeenCalled();
+    expect(info).not.toHaveBeenCalled();
+});
+
+test("a failed body stream keeps the reference without reporting a JSON syntax error", async () => {
+    const response = Response.json(
+        {},
+        { headers: { "X-Request-ID": "req-stream" } },
+    );
+    vi.spyOn(response, "json").mockRejectedValue(
+        new TypeError("private stream details"),
+    );
+    fetchMock.mockResolvedValueOnce(response);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(getPublicJson("/api/debates")).rejects.toMatchObject({
+        status: 502,
+        requestId: "req-stream",
+        code: "BACKEND_READ_FAILED",
+        message: DEFAULT_API_ERROR_MESSAGE,
+    });
+    expect(error).toHaveBeenCalledExactlyOnceWith(
+        "backend.invalid_response",
+        expect.objectContaining({ type: "TypeError", requestId: "req-stream" }),
+    );
+});

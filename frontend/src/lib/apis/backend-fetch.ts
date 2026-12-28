@@ -1,10 +1,18 @@
 import "server-only";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
-import { ApiError } from "./api-error";
+import { ApiError, DEFAULT_API_ERROR_MESSAGE } from "./api-error";
 import { failureType } from "./diagnostics";
 
-async function sendRequest(path: string, options: RequestInit) {
+function isNavigationAbort(signal?: AbortSignal | null) {
+    return signal?.aborted && signal.reason?.name !== "TimeoutError";
+}
+
+async function sendRequest(
+    path: string,
+    options: RequestInit,
+    format: "raw" | "json",
+) {
     const startedAt = performance.now();
     const context = {
         method: options.method ?? "GET",
@@ -16,11 +24,7 @@ async function sendRequest(path: string, options: RequestInit) {
         options,
     ).catch((error: unknown) => {
         // Navigations abort pending requests. A timeout is a real failure.
-        if (
-            options.signal?.aborted &&
-            options.signal.reason?.name !== "TimeoutError"
-        )
-            throw error;
+        if (isNavigationAbort(options.signal)) throw error;
         console.error("backend.fetch_failed", {
             ...context,
             durationMs: elapsed(),
@@ -34,11 +38,11 @@ async function sendRequest(path: string, options: RequestInit) {
         durationMs: elapsed(),
         requestId: response.headers.get("X-Request-ID"),
     };
-    if (response.ok) {
-        console.info("backend.response", details);
-        return { response };
-    }
-    const error = await ApiError.fromResponse(response.clone());
+    if (response.ok) return { response, details };
+
+    const error = await ApiError.fromResponse(response, {
+        preserveBody: format === "raw",
+    });
     const level = response.status >= 500 ? "error" : "warn";
     console[level]("backend.http_failed", { ...details, code: error.code });
     return { response, error };
@@ -56,12 +60,35 @@ export async function getPublicJsonWithHeaders<T>(
     path: string,
     signal?: AbortSignal,
 ): Promise<{ data: T; headers: Headers }> {
-    const { response, error } = await sendRequest(path, {
-        cache: "no-cache",
-        ...(signal && { signal }),
-    });
+    const { response, details, error } = await sendRequest(
+        path,
+        {
+            cache: "no-cache",
+            ...(signal && { signal }),
+        },
+        "json",
+    );
     if (error) throw error;
-    return { data: await response.json(), headers: response.headers };
+
+    let data: T;
+    try {
+        data = await response.json();
+    } catch (cause) {
+        if (isNavigationAbort(signal)) throw cause;
+        const type = failureType(cause);
+        console.error("backend.invalid_response", { ...details, type });
+        // A parser exception can include a fragment of the upstream body.
+        throw new ApiError(
+            type === "SyntaxError"
+                ? "INVALID_BACKEND_JSON"
+                : "BACKEND_READ_FAILED",
+            DEFAULT_API_ERROR_MESSAGE,
+            502,
+            { requestId: details.requestId },
+        );
+    }
+    console.info("backend.response", details);
+    return { data, headers: response.headers };
 }
 
 export async function backendFetch(
@@ -78,14 +105,19 @@ export async function backendFetch(
     const headers = new Headers(options.headers || {});
     headers.set("Authorization", `Bearer ${token}`);
 
-    const { response, error } = await sendRequest(path, {
-        cache: "no-store",
-        ...options,
-        headers,
-    });
-    if (redirectOnAuthError) {
-        if (response.status === 401) redirect("/api/auth/login");
-        if (error?.status === 403 && error.code === "ONBOARDING_REQUIRED")
+    const { response, details, error } = await sendRequest(
+        path,
+        {
+            cache: "no-store",
+            ...options,
+            headers,
+        },
+        "raw",
+    );
+    if (!error) console.info("backend.response", details);
+    else if (redirectOnAuthError) {
+        if (error.status === 401) redirect("/api/auth/login");
+        if (error.status === 403 && error.code === "ONBOARDING_REQUIRED")
             redirect("/onboarding");
     }
     return response;

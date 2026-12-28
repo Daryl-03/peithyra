@@ -77,13 +77,17 @@ describe("getDebateById", () => {
         });
     });
 
-    test("should reject when the response is not valid JSON", async () => {
+    test("rejects malformed JSON as a sanitized 502 even without a request ID", async () => {
         fetchMock.mockResolvedValue(
             new Response("invalid JSON", { status: 200 }),
         );
 
-        await expect(getDebateById(debateId)).rejects.toBeInstanceOf(
-            SyntaxError,
-        );
+        await expect(getDebateById(debateId)).rejects.toMatchObject({
+            name: "ApiError",
+            code: "INVALID_BACKEND_JSON",
+            status: 502,
+            requestId: null,
+            message: DEFAULT_API_ERROR_MESSAGE,
+        });
     });
 });

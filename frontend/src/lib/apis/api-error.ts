@@ -2,6 +2,7 @@ export const DEFAULT_API_ERROR_MESSAGE =
     "Le service est momentanément indisponible. Veuillez réessayer.";
 
 export class ApiError extends Error {
+    private static readonly errors = new WeakMap<Response, Promise<ApiError>>();
     public readonly requestId: string | null;
 
     constructor(
@@ -15,7 +16,21 @@ export class ApiError extends Error {
         this.requestId = options?.requestId ?? null;
     }
 
-    static async fromResponse(response: Response): Promise<ApiError> {
+    static fromResponse(
+        response: Response,
+        { preserveBody = false }: { preserveBody?: boolean } = {},
+    ): Promise<ApiError> {
+        // Logging, redirects and the caller share one parse per response.
+        const existing = ApiError.errors.get(response);
+        if (existing) return existing;
+        const error = ApiError.parseError(
+            preserveBody ? response.clone() : response,
+        );
+        ApiError.errors.set(response, error);
+        return error;
+    }
+
+    private static async parseError(response: Response): Promise<ApiError> {
         const body: unknown = await response.json().catch(() => null);
         let code = "UNKNOWN_ERROR";
         if (
