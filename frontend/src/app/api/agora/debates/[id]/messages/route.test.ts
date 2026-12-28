@@ -27,6 +27,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.resetAllMocks();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
 });
@@ -79,13 +80,15 @@ test("un curseur incomplet est refusé avant tout appel distant", async () => {
     expect(backend).not.toHaveBeenCalled();
 });
 
-test("le refus authentifié conserve uniquement la référence et le statut", async () => {
+test.each([
+    401, 403, 404, 503,
+])("le refus authentifié conserve uniquement la référence et le statut %i", async (status) => {
     authenticated.mockResolvedValue(true);
     backend.mockResolvedValueOnce(
         Response.json(
-            { message: "private" },
+            { code: "ONBOARDING_REQUIRED", message: "private" },
             {
-                status: 403,
+                status,
                 headers: { "X-Request-ID": "req-3", "Set-Cookie": "secret" },
             },
         ),
@@ -93,7 +96,7 @@ test("le refus authentifié conserve uniquement la référence et le statut", as
     const response = await GET(new Request(url), { params });
     expect(response.headers.get("X-Request-ID")).toBe("req-3");
     expect(response.headers.has("Set-Cookie")).toBe(false);
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(status);
     expect(await response.text()).toBe("");
 });
 
@@ -102,6 +105,8 @@ test.each([
     true,
 ])("un historique JSON invalide conserve la référence du 502 (connecté : %s)", async (signedIn) => {
     authenticated.mockResolvedValue(signedIn);
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     backend.mockResolvedValueOnce(
         new Response("private invalid JSON", {
             headers: {
@@ -116,4 +121,60 @@ test.each([
     expect(result.headers.get("Cache-Control")).toBe("private, no-store");
     expect(result.headers.has("Set-Cookie")).toBe(false);
     expect(await result.text()).toBe("");
+    expect(info).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledExactlyOnceWith("backend.invalid_response", {
+        method: "GET",
+        path: `/api/debates/${id}/messages`,
+        status: 200,
+        requestId: "req-bad-history",
+        type: "SyntaxError",
+        durationMs: expect.any(Number),
+    });
+});
+
+test("la perte du jeton avant la lecture renvoie un 401 sans redirection", async () => {
+    authenticated.mockResolvedValue(true);
+    token.mockResolvedValueOnce(null);
+    const result = await GET(new Request(url), { params });
+    expect(result.status).toBe(401);
+    expect(result.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await result.text()).toBe("");
+    expect(backend).not.toHaveBeenCalled();
+});
+
+test.each([
+    true,
+    false,
+])("une panne réseau reste un 502 (connecté : %s)", async (signedIn) => {
+    authenticated.mockResolvedValue(signedIn);
+    backend.mockRejectedValueOnce(new TypeError("private"));
+    const result = await GET(new Request(url), { params });
+    expect(result.status).toBe(502);
+    expect(await result.text()).toBe("");
+});
+
+test.each([
+    200, 500,
+])("une navigation interrompt la lecture authentifiée HTTP %i sans journalisation", async (status) => {
+    authenticated.mockResolvedValue(true);
+    const navigation = new AbortController();
+    const request = new Request(url, { signal: navigation.signal });
+    const body = new ReadableStream(
+        {
+            pull(controller) {
+                navigation.abort();
+                controller.error(request.signal.reason);
+            },
+        },
+        { highWaterMark: 0 },
+    );
+    backend.mockResolvedValueOnce(new Response(body, { status }));
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await GET(request, { params });
+    expect(request.signal.aborted).toBe(true);
+    expect(info).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
 });

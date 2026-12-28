@@ -2,7 +2,7 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { messageCursorSchema } from "@/features/debates/model/conversation";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
 import {
-    backendFetch,
+    getAuthenticatedJsonWithHeaders,
     getPublicJsonWithHeaders,
 } from "@/lib/apis/backend-fetch";
 import { copyRequestId, readFailure } from "../response-headers";
@@ -27,23 +27,19 @@ export async function GET(
     const path = `/api/debates/${id.data}/messages?${query}`;
     const headers = new Headers({ "Cache-Control": "private, no-store" });
     try {
-        if (await getKindeServerSession().isAuthenticated()) {
-            const response = await backendFetch(
-                path,
-                { signal: request.signal },
-                { redirectOnAuthError: false },
-            );
-            copyRequestId(headers, response.headers.get("X-Request-ID"));
-            if (!response.ok)
-                return new Response(null, { status: response.status, headers });
-            return Response.json(await response.json(), { headers });
+        const result = (await getKindeServerSession().isAuthenticated())
+            ? await getAuthenticatedJsonWithHeaders(
+                  path,
+                  { signal: request.signal },
+                  { redirectOnAuthError: false },
+              )
+            : await getPublicJsonWithHeaders(path, request.signal);
+        if ("error" in result) {
+            copyRequestId(headers, result.error.requestId);
+            return new Response(null, { status: result.error.status, headers });
         }
-        const { data, headers: upstream } = await getPublicJsonWithHeaders(
-            path,
-            request.signal,
-        );
-        copyRequestId(headers, upstream.get("X-Request-ID"));
-        return Response.json(data, { headers });
+        copyRequestId(headers, result.headers.get("X-Request-ID"));
+        return Response.json(result.data, { headers });
     } catch (error) {
         return readFailure(error, headers, request, "messages");
     }

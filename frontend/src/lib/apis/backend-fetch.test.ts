@@ -348,21 +348,57 @@ test("malformed public JSON produces one sanitized failure log with the upstream
     });
 });
 
-test("cancelling while reading the public body does not log a decoding failure", async () => {
+function interruptBody(status: number, reason: DOMException) {
     const controller = new AbortController();
-    const response = Response.json({});
+    const response = new Response("partial", {
+        status,
+        headers: { "X-Request-ID": "req-abort" },
+    });
     vi.spyOn(response, "json").mockImplementation(async () => {
-        controller.abort();
-        throw controller.signal.reason;
+        controller.abort(reason);
+        // Fetch may reject a timed-out body with AbortError instead of the signal's reason.
+        throw new DOMException("private body", "AbortError");
     });
     fetchMock.mockResolvedValueOnce(response);
+    return controller.signal;
+}
+
+test.each([
+    200, 500,
+])("navigation cancellation while reading HTTP %i is silent", async (status) => {
+    const reason = new DOMException("navigation", "AbortError");
+    const signal = interruptBody(status, reason);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    await expect(getPublicJson("/api/debates", signal)).rejects.toBe(reason);
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    expect(info).not.toHaveBeenCalled();
+});
+
+test.each([
+    200, 500,
+])("timeout while reading HTTP %i is logged once with the upstream ID", async (status) => {
+    const signal = interruptBody(
+        status,
+        new DOMException("private", "TimeoutError"),
+    );
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    await expect(
-        getPublicJson("/api/debates", controller.signal),
-    ).rejects.toMatchObject({ name: "AbortError" });
-    expect(error).not.toHaveBeenCalled();
+    await expect(getPublicJson("/api/debates", signal)).rejects.toMatchObject({
+        name: "ApiError",
+        requestId: "req-abort",
+    });
     expect(info).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledExactlyOnceWith("backend.invalid_response", {
+        method: "GET",
+        path: "/api/debates",
+        status,
+        durationMs: expect.any(Number),
+        type: "TimeoutError",
+        requestId: "req-abort",
+    });
 });
 
 test("a failed body stream keeps the reference without reporting a JSON syntax error", async () => {

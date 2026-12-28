@@ -18,20 +18,37 @@ export class ApiError extends Error {
 
     static fromResponse(
         response: Response,
-        { preserveBody = false }: { preserveBody?: boolean } = {},
+        {
+            preserveBody = false,
+            signal,
+        }: {
+            preserveBody?: boolean;
+            signal?: AbortSignal | null;
+        } = {},
     ): Promise<ApiError> {
         // Logging, redirects and the caller share one parse per response.
         const existing = ApiError.errors.get(response);
         if (existing) return existing;
         const error = ApiError.parseError(
             preserveBody ? response.clone() : response,
+            signal,
         );
         ApiError.errors.set(response, error);
         return error;
     }
 
-    private static async parseError(response: Response): Promise<ApiError> {
-        const body: unknown = await response.json().catch(() => null);
+    private static async parseError(
+        response: Response,
+        signal?: AbortSignal | null,
+    ): Promise<ApiError> {
+        let body: unknown;
+        try {
+            body = await response.json();
+        } catch (cause) {
+            // An empty or non-JSON error body still carries a usable HTTP status.
+            if (!(cause instanceof SyntaxError)) throw cause;
+        }
+        signal?.throwIfAborted();
         let code = "UNKNOWN_ERROR";
         if (
             typeof body === "object" &&

@@ -1,27 +1,39 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { backendFetch } from "@/lib/apis/backend-fetch";
 import { getCurrentProfile, requireOnboardedUser } from "./current-profile";
 
-vi.mock("@/lib/apis/backend-fetch", () => ({ backendFetch: vi.fn() }));
+vi.mock("@kinde-oss/kinde-auth-nextjs/server", () => ({
+    getKindeServerSession: () => ({
+        getAccessTokenRaw: async () => "test-token",
+    }),
+}));
 
 const { redirectMock } = vi.hoisted(() => ({ redirectMock: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
-const backendFetchMock = vi.mocked(backendFetch);
+const backendFetchMock = vi.fn<typeof fetch>();
 const profile = {
     id: "4c096978-0329-44ad-a9d3-730849304b88",
     username: "Camille",
 };
 
 beforeEach(() => {
+    vi.stubGlobal("fetch", backendFetchMock);
+    vi.stubEnv("BACKEND_URL", "http://localhost:8080");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "info").mockImplementation(() => {});
     // Like Next.js, the mock interrupts execution instead of returning.
     redirectMock.mockImplementation((path: string) => {
         throw new Error(`redirect:${path}`);
     });
 });
 
-afterEach(() => vi.resetAllMocks());
+afterEach(() => {
+    vi.resetAllMocks();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+});
 
 describe("getCurrentProfile", () => {
     test("returns a validated profile and lets the caller handle authentication states", async () => {
@@ -29,9 +41,12 @@ describe("getCurrentProfile", () => {
 
         expect(await getCurrentProfile()).toEqual({ status: "ready", profile });
         expect(backendFetchMock).toHaveBeenCalledExactlyOnceWith(
-            "/identity/me",
-            { cache: "no-store", signal: expect.any(AbortSignal) },
-            { redirectOnAuthError: false },
+            "http://localhost:8080/identity/me",
+            {
+                cache: "no-store",
+                signal: expect.any(AbortSignal),
+                headers: expect.any(Headers),
+            },
         );
         expect(redirectMock).not.toHaveBeenCalled();
     });
@@ -78,10 +93,23 @@ describe("getCurrentProfile", () => {
         200, 403,
     ])("handles malformed JSON with HTTP %i", async (status) => {
         backendFetchMock.mockResolvedValue(
-            new Response("not JSON", { status }),
+            new Response("not JSON", {
+                status,
+                headers: { "X-Request-ID": "req-profile" },
+            }),
         );
 
         expect(await getCurrentProfile()).toEqual({ status: "error" });
+        expect(console.info).not.toHaveBeenCalled();
+        if (status === 200) {
+            expect(console.error).toHaveBeenCalledExactlyOnceWith(
+                "backend.invalid_response",
+                expect.objectContaining({
+                    type: "SyntaxError",
+                    requestId: "req-profile",
+                }),
+            );
+        }
     });
 
     test("returns error when the backend is unreachable", async () => {

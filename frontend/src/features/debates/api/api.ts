@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/apis/api-error";
 import {
     backendFetch,
+    getAuthenticatedJsonWithHeaders,
     getPublicJson,
     getPublicJsonWithHeaders,
 } from "@/lib/apis/backend-fetch";
@@ -86,13 +87,16 @@ export async function setReadyStatus(
 export async function createDebate(
     input: CreateDebateInput,
 ): Promise<{ id: string }> {
-    const response = await backendFetch("/api/debates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
-    });
-    if (!response.ok) throw await ApiError.fromResponse(response);
-    return response.json();
+    const result = await getAuthenticatedJsonWithHeaders<{ id: string }>(
+        "/api/debates",
+        {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(input),
+        },
+    );
+    if ("error" in result) throw result.error;
+    return result.data;
 }
 
 export async function leaveDebate(debateId: string): Promise<void> {
