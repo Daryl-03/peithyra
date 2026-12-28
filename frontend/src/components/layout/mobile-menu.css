@@ -15,7 +15,7 @@
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: color-mix(in srgb, var(--foreground) 37%, transparent);
+    background: var(--overlay);
 }
 .mobile-menu-drawer {
     position: fixed;

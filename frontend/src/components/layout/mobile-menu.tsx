@@ -11,6 +11,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { AppearanceSelect } from "./appearance-select";
 import "./mobile-menu.css";
 
 export function MobileMenu({
@@ -63,6 +64,7 @@ export function MobileMenu({
                     >
                         {children}
                     </nav>
+                    <AppearanceSelect />
                     <div className="mobile-menu-account">{account}</div>
                 </BaseDialog.Popup>
             </DialogPortal>

@@ -66,7 +66,7 @@ export function LeaveDebateDialog({
                     <Button
                         disabled={isPending}
                         type="button"
-                        className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+                        className="h-11 rounded-xl bg-destructive px-4 text-destructive-foreground hover:bg-destructive/90"
                         onClick={() => execute({ debateId })}
                     >
                         {isPending

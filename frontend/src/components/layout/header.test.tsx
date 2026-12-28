@@ -162,9 +162,23 @@ test("sans accès au stockage, les liens et l’Agora restent utilisables", () =
 test("le pseudo du membre donne accès à la déconnexion", async () => {
     render(<Header authenticated username="Camille" />);
     const account = screen.getByRole("button", { name: "Camille" });
+    expect(screen.queryByRole("button", { name: "Apparence" })).toBeNull();
     expect(screen.queryByText("Se déconnecter")).toBeNull();
     fireEvent.click(account);
     expect(
+        await screen.findByRole("combobox", { name: "Apparence" }),
+    ).toBeTruthy();
+    expect(
         await screen.findByRole("link", { name: "Se déconnecter" }),
     ).toBeTruthy();
+});
+
+test("l’apparence reste accessible sans compte", async () => {
+    render(<Header authenticated={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Apparence" }));
+    const mode = await screen.findByRole("combobox", { name: "Apparence" });
+    expect(
+        Array.from(mode.querySelectorAll("option"), (option) => option.value),
+    ).toEqual(["system", "light", "dark"]);
+    expect(screen.queryByText("Se déconnecter")).toBeNull();
 });

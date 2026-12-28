@@ -43,13 +43,8 @@
     em {
         font-style: normal;
     }
-    img,
     svg {
         display: block;
-    }
-    img {
-        width: 100%;
-        height: auto;
     }
     .icon {
         width: 20px;
@@ -151,10 +146,10 @@
         align-self: center;
         transform: rotate(1.7deg);
     }
-    .duo {
+    html:not(.dark) & .duo {
         mix-blend-mode: multiply;
     }
-    .duo img,
+    .duo [data-ui="duo"],
     .peithyra-scene {
         filter: contrast(1.04);
     }

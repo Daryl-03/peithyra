@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { type Control, useWatch } from "react-hook-form";
+import { DebateIllustration } from "@/components/debate-illustration";
 import { cn } from "@/lib/utils";
 import {
     type CreateDebateInput,
@@ -29,15 +29,7 @@ export function DebatePreview({
             aria-label="Aperçu de la proposition"
             className="hidden min-w-0 flex-col items-center gap-6.5 rounded-[22px] border bg-card px-8 py-9.5 text-center lg:flex"
         >
-            <Image
-                unoptimized
-                loading="eager"
-                src="/peithyra/replique.webp"
-                width={246}
-                height={138}
-                className="h-34.5 w-61.5 object-contain"
-                alt=""
-            />
+            <DebateIllustration className="h-34.5 w-61.5 " />
             <h2
                 className={cn(
                     "max-w-85 font-heading text-[27px] leading-7.75 font-bold tracking-[-0.039em] text-balance wrap-anywhere",

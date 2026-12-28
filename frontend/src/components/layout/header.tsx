@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SignInLink } from "@/features/debates/components/creation/debate-login-link";
+import { AppearanceSelect } from "./appearance-select";
 import { MobileMenu } from "./mobile-menu";
 
 type HeaderProps = {
@@ -17,11 +18,11 @@ type HeaderProps = {
     children?: ReactNode;
 };
 
-function AccountMenu({ username }: { username: string }) {
+function HeaderMenu({ username }: { username?: string }) {
     return (
         <Popover.Root>
             <Popover.Trigger className="block max-w-[25vw] truncate rounded-md hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring">
-                {username}
+                {username ?? "Apparence"}
             </Popover.Trigger>
             <Popover.Portal>
                 <Popover.Positioner
@@ -30,12 +31,17 @@ function AccountMenu({ username }: { username: string }) {
                     className="z-50"
                 >
                     <Popover.Popup
-                        aria-label="Mon compte"
+                        aria-label={username ? "Mon compte" : "Apparence"}
                         className="rounded-xl border bg-card p-1 text-[15px] font-medium shadow-sm"
                     >
-                        <LogoutLink className="block rounded-lg px-4 py-3 hover:bg-secondary">
-                            Se déconnecter
-                        </LogoutLink>
+                        <div className="px-4">
+                            <AppearanceSelect />
+                        </div>
+                        {username && (
+                            <LogoutLink className="block rounded-lg px-4 py-3 hover:bg-secondary">
+                                Se déconnecter
+                            </LogoutLink>
+                        )}
                     </Popover.Popup>
                 </Popover.Positioner>
             </Popover.Portal>
@@ -122,15 +128,20 @@ export function Header({
                     className={
                         landing
                             ? "flex items-center gap-[clamp(26px,3vw,46px)] text-[15.5px]"
-                            : "ml-auto flex items-center gap-0.5 md:gap-8"
+                            : "ml-auto flex items-center gap-0.5 md:gap-5 lg:gap-8"
                     }
                 >
+                    {!(authenticated && username) && (
+                        <div className="hidden text-[15px] font-semibold md:block">
+                            <HeaderMenu />
+                        </div>
+                    )}
                     <div className="hidden text-[15px] md:block">
                         {contactLink}
                     </div>
                     <div className="hidden text-[15px] font-semibold md:block">
                         {authenticated && username ? (
-                            <AccountMenu username={username} />
+                            <HeaderMenu username={username} />
                         ) : (
                             account
                         )}
