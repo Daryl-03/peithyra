@@ -72,7 +72,9 @@ describe("createDebate", () => {
         const headers = fetchMock.mock.calls[0][1]?.headers as Headers;
         expect(headers.get("Content-Type")).toBe("application/json");
         expect(headers.get("Authorization")).toBe("Bearer test-token");
-        expect(redirect).toHaveBeenCalledExactlyOnceWith("/debates/debate-1");
+        expect(redirect).toHaveBeenCalledExactlyOnceWith(
+            "/fr/debates/debate-1",
+        );
         expect(revalidatePath).not.toHaveBeenCalled();
     });
 
@@ -99,7 +101,7 @@ describe("createDebate", () => {
 
     test.each([
         [401, "UNAUTHORIZED", "/api/auth/login"],
-        [403, "ONBOARDING_REQUIRED", "/onboarding"],
+        [403, "ONBOARDING_REQUIRED", "/fr/onboarding"],
     ] as const)("redirects on HTTP %i with %s", async (status, code, location) => {
         fetchMock.mockResolvedValueOnce(Response.json({ code }, { status }));
         await expect(createDebate(input)).rejects.toThrow("NEXT_REDIRECT");

@@ -1,6 +1,6 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { ParticipantDetails } from "../../model/debate-details";
-import { sideLabels } from "../../model/debate-side";
 import styles from "./debate-finale.module.css";
 
 export function FinalParticipants({
@@ -8,6 +8,8 @@ export function FinalParticipants({
 }: {
     participants: ParticipantDetails[];
 }) {
+    const t = useTranslations();
+
     return (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[15px] leading-5 lg:text-base">
             {(["FOR", "AGAINST"] as const).map((side) => {
@@ -29,7 +31,7 @@ export function FinalParticipants({
                         />
                         <strong className="min-w-0">{person.username}</strong>
                         <span className="shrink-0 text-sm text-muted-foreground">
-                            {sideLabels[side]}
+                            {t(`side.${side}`)}
                         </span>
                     </div>
                 );
@@ -47,23 +49,28 @@ export function DebateFinale({
     viewerId?: string;
     onReturn: () => void;
 }) {
+    const t = useTranslations();
+
     const member = participants.some((p) => p.id === viewerId);
     const opponent = participants.find((p) => p.id !== viewerId);
     const supporting = participants.find((p) => p.side === "FOR");
     const opposing = participants.find((p) => p.side === "AGAINST");
     const thanks = member
         ? opponent
-            ? `Merci d’avoir débattu avec ${opponent.username}.`
-            : "Merci d’avoir débattu."
+            ? t("viewer.thanksOpponent", { name: opponent.username })
+            : t("viewer.thanks")
         : supporting && opposing
-          ? `Merci d’avoir suivi l’échange entre ${supporting.username} et ${opposing.username}.`
-          : "Merci d’avoir suivi l’échange.";
+          ? t("viewer.watchedPair", {
+                first: supporting.username,
+                second: opposing.username,
+            })
+          : t("viewer.watched");
     return (
         <section className="shrink-0 pt-4 text-center">
             <div className={styles.salute} aria-hidden />
             <div aria-live="polite" aria-atomic="true">
                 <h2 className="font-heading text-[25px] leading-7 font-bold tracking-[-0.039em] lg:text-[30px] lg:leading-8.25">
-                    Le débat est terminé !
+                    {t("viewer.over")}
                 </h2>
                 <p className="mt-1.25 text-balance text-[15px] leading-5.5 text-muted-foreground lg:text-base">
                     {thanks}
@@ -74,7 +81,7 @@ export function DebateFinale({
                 onClick={onReturn}
                 className="mt-5.5 min-h-11 rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring lg:text-[15px]"
             >
-                {member ? "Retour à l’agora" : "Voir les autres débats"}
+                {member ? t("nav.backAgora") : t("viewer.others")}
             </button>
         </section>
     );

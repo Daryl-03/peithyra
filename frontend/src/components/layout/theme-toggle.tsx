@@ -1,9 +1,12 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
 export function ThemeToggle() {
+    const t = useTranslations();
+
     const { resolvedTheme, setTheme } = useTheme();
     return (
         <button
@@ -15,11 +18,11 @@ export function ThemeToggle() {
         >
             <span className="dark:hidden">
                 <Moon size={20} aria-hidden="true" />
-                <span className="sr-only">Passer au mode sombre</span>
+                <span className="sr-only">{t("nav.dark")}</span>
             </span>
             <span className="hidden dark:block">
                 <Sun size={20} aria-hidden="true" />
-                <span className="sr-only">Passer au mode clair</span>
+                <span className="sr-only">{t("nav.light")}</span>
             </span>
         </button>
     );

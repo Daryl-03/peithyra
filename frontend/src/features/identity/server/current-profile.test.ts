@@ -8,7 +8,10 @@ vi.mock("@kinde-oss/kinde-auth-nextjs/server", () => ({
 }));
 
 const { redirectMock } = vi.hoisted(() => ({ redirectMock: vi.fn() }));
-vi.mock("next/navigation", () => ({ redirect: redirectMock }));
+vi.mock("next/navigation", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("next/navigation")>()),
+    redirect: redirectMock,
+}));
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
 const backendFetchMock = vi.fn<typeof fetch>();

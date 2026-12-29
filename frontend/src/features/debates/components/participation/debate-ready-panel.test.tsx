@@ -2,11 +2,11 @@ import {
     act,
     cleanup,
     fireEvent,
-    render,
     screen,
     waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@/test/render";
 import type { DebateDetails } from "../../model/debate-details";
 import { DebateViewer } from "../viewer/debate-viewer";
 
@@ -18,7 +18,11 @@ const { ready, leave, refresh, listen } = vi.hoisted(() => ({
 }));
 vi.mock("../../actions/set-ready", () => ({ setReadyAction: ready }));
 vi.mock("../../actions/leave-debate", () => ({ leaveDebate: leave }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("next/navigation")>()),
+    useRouter: () => ({ refresh }),
+    usePathname: () => "/fr/agora",
+}));
 vi.mock("../../hooks/use-debate-events", () => ({ useDebateEvents: listen }));
 
 const debate: DebateDetails = {
@@ -57,7 +61,7 @@ test("l’ordre des camps est stable et la durée vient du débat", () => {
         screen
             .getByRole("link", { name: /retour à la proposition/ })
             .getAttribute("href"),
-    ).toBe(`/debates/${debate.id}`);
+    ).toBe(`/fr/debates/${debate.id}`);
 });
 
 test("confirmer, recevoir une mise à jour et changer d’avis sans recharger la salle", async () => {

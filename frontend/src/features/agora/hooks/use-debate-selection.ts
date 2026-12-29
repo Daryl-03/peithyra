@@ -1,7 +1,9 @@
+import { useLocale } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { reportReadFailure } from "@/features/debates/api/read-diagnostics";
 import type { DebateDetails } from "@/features/debates/model/debate-details";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
+import { getPathname } from "@/i18n/navigation";
 import type { AgoraData } from "../model/agora-data";
 
 type Selection =
@@ -12,6 +14,7 @@ export function useDebateSelection(
     initialData: AgoraData,
     onResult: (id: string, debate: DebateDetails | null) => void,
 ) {
+    const locale = useLocale();
     const initial = initialData.selectedDebate;
     const [selection, setSelection] = useState<Selection | null>(null);
     const pending = useRef<AbortController | null>(null);
@@ -62,7 +65,10 @@ export function useDebateSelection(
     }
 
     const restore = useEffectEvent(() => {
-        if (window.location.pathname !== "/agora") return;
+        if (
+            window.location.pathname !== getPathname({ locale, href: "/agora" })
+        )
+            return;
         const requested = new URLSearchParams(window.location.search).get(
             "debate",
         );

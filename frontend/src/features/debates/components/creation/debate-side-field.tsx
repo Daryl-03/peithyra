@@ -1,8 +1,9 @@
+import { useTranslations } from "next-intl";
 import { type Control, useController } from "react-hook-form";
 import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import type { CreateDebateInput } from "../../model/create-debate-schema";
-import { DebateSide, sideLabels } from "../../model/debate-side";
+import { DebateSide } from "../../model/debate-side";
 
 export function DebateSideField({
     control,
@@ -11,6 +12,8 @@ export function DebateSideField({
     control: Control<CreateDebateInput>;
     disabled: boolean;
 }) {
+    const t = useTranslations();
+
     const {
         field,
         fieldState: { error },
@@ -18,7 +21,7 @@ export function DebateSideField({
     return (
         <FieldSet className="min-w-0 gap-2" disabled={disabled}>
             <FieldLegend className="mb-2 leading-5.25 font-semibold data-[variant=legend]:text-[15px]">
-                Ta position
+                {t("create.side")}
             </FieldLegend>
             <div className="grid grid-cols-2 gap-3.5">
                 {[DebateSide.For, DebateSide.Against].map((side) => {
@@ -47,7 +50,7 @@ export function DebateSideField({
                                         : "rounded-[2px] bg-camp-against-strong",
                                 )}
                             />
-                            {sideLabels[side]}
+                            {t(`side.${side}`)}
                             <input
                                 type="radio"
                                 name={field.name}

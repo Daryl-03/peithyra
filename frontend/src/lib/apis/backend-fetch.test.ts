@@ -38,8 +38,9 @@ const { redirectMock } = vi.hoisted(() => ({
     redirectMock: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => {
+vi.mock("next/navigation", async (importOriginal) => {
     return {
+        ...(await importOriginal<typeof import("next/navigation")>()),
         redirect: redirectMock,
     };
 });
@@ -115,9 +116,9 @@ test("redirects to onboarding when the backend explicitly requires it", async ()
         Response.json({ code: "ONBOARDING_REQUIRED" }, { status: 403 }),
     );
     await expect(backendFetch("/identity/me")).rejects.toThrow(
-        "redirect:/onboarding",
+        "redirect:/fr/onboarding",
     );
-    expect(redirectMock).toHaveBeenCalledExactlyOnceWith("/onboarding");
+    expect(redirectMock).toHaveBeenCalledExactlyOnceWith("/fr/onboarding");
 });
 
 test.each([

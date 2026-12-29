@@ -1,9 +1,9 @@
 "use client";
-
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
 import { type ReactNode, useTransition } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { joinDebate } from "../../actions/join-debate";
 import type { DebateDetails } from "../../model/debate-details";
 import { freeSide } from "../../model/feed";
@@ -49,6 +49,8 @@ export function DebateParticipation({
     viewerId?: string;
     onRefresh: () => Promise<void>;
 }) {
+    const t = useTranslations();
+
     const { id, status, participants, creatorId } = debate;
     const participant = participants.some((person) => person.id === viewerId);
     const side = freeSide(debate);
@@ -65,15 +67,15 @@ export function DebateParticipation({
     if (status === "WAITING_FOR_OPPONENT" && participant) {
         return (
             <Invitation
-                title="En attente d’un adversaire"
-                description="La fiche se mettra à jour dès qu’une personne rejoindra l’autre camp."
+                title={t("participation.waiting")}
+                description={t("participation.auto")}
             >
                 <Button
                     className={actionClass}
                     disabled={refreshing}
                     onClick={() => startTransition(onRefresh)}
                 >
-                    {refreshing ? "Actualisation…" : "Actualiser"}
+                    {refreshing ? t("common.refreshing") : t("common.refresh")}
                 </Button>
                 {leave}
             </Invitation>
@@ -86,10 +88,10 @@ export function DebateParticipation({
                 <Invitation
                     title={
                         side === "AGAINST"
-                            ? "Tu souhaites contester cette idée ?"
-                            : "Tu souhaites défendre cette idée ?"
+                            ? t("participation.against")
+                            : t("participation.support")
                     }
-                    description="Le débat commence une fois les deux participants prêts."
+                    description={t("participation.starts")}
                 >
                     <Button
                         className={actionClass}
@@ -97,14 +99,13 @@ export function DebateParticipation({
                         onClick={() => execute({ debateId: id, side })}
                     >
                         {isPending
-                            ? "Connexion au débat…"
-                            : "Rejoindre le débat"}
+                            ? t("participation.joining")
+                            : t("participation.join")}
                     </Button>
                 </Invitation>
                 {(result.serverError || result.validationErrors) && (
                     <p role="alert" className="text-sm text-destructive">
-                        {result.serverError ??
-                            "Impossible de rejoindre le débat. Réessaie."}
+                        {result.serverError ?? t("participation.failed")}
                     </p>
                 )}
             </>
@@ -114,15 +115,15 @@ export function DebateParticipation({
     if (status === "WAITING_FOR_READY" && participant) {
         return (
             <Invitation
-                title="Ton partenaire est là."
-                description="Entre dans la salle pour confirmer ta présence."
+                title={t("participation.partner")}
+                description={t("participation.confirm")}
             >
                 <Link
                     prefetch={false}
                     href={`/debates/${id}/live`}
                     className={buttonVariants({ className: actionClass })}
                 >
-                    Entrer dans la salle
+                    {t("participation.enter")}
                 </Link>
                 {leave}
             </Invitation>
@@ -142,17 +143,17 @@ export function DebateParticipation({
             >
                 {status === "ONGOING"
                     ? participant
-                        ? "Entrer dans la salle"
-                        : "Voir le direct"
-                    : "Voir le débat terminé"}
+                        ? t("participation.enter")
+                        : t("participation.watch")
+                    : t("participation.review")}
             </Link>
         );
     }
 
     return (
         <Invitation
-            title="Le débat se prépare"
-            description="Le débat commencera quand les deux participants seront prêts."
+            title={t("participation.preparing")}
+            description={t("participation.waitingForBoth")}
         />
     );
 }

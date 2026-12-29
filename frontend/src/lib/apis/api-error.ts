@@ -1,5 +1,4 @@
-export const DEFAULT_API_ERROR_MESSAGE =
-    "Le service est momentanément indisponible. Veuillez réessayer.";
+export const DEFAULT_API_ERROR_MESSAGE = "Service unavailable";
 
 export class ApiError extends Error {
     private static readonly errors = new WeakMap<Response, Promise<ApiError>>();

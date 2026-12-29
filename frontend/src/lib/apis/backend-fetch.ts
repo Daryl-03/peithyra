@@ -1,6 +1,9 @@
 import "server-only";
+
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { getPathname } from "@/i18n/navigation";
 import { ApiError, DEFAULT_API_ERROR_MESSAGE } from "./api-error";
 import { failureType } from "./diagnostics";
 
@@ -140,7 +143,9 @@ async function sendAuthenticatedRequest(
         const { status, code } = result.error;
         if (status === 401) redirect("/api/auth/login");
         if (status === 403 && code === "ONBOARDING_REQUIRED")
-            redirect("/onboarding");
+            redirect(
+                getPathname({ href: "/onboarding", locale: await getLocale() }),
+            );
     }
     return result;
 }

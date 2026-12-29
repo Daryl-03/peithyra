@@ -54,7 +54,7 @@ describe("createProfile", () => {
         const body = fetchMock.mock.calls[0][1]?.body as URLSearchParams;
         expect(body.toString()).toBe("username=Camille");
         expect(revalidatePath).toHaveBeenCalledExactlyOnceWith("/", "layout");
-        expect(redirect).toHaveBeenCalledExactlyOnceWith("/agora");
+        expect(redirect).toHaveBeenCalledExactlyOnceWith("/fr/agora");
         expect(
             vi.mocked(revalidatePath).mock.invocationCallOrder[0],
         ).toBeLessThan(vi.mocked(redirect).mock.invocationCallOrder[0]);

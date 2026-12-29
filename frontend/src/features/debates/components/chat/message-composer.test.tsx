@@ -1,11 +1,6 @@
-import {
-    act,
-    cleanup,
-    fireEvent,
-    render,
-    screen,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { render } from "@/test/render";
 import { MessageComposer } from "./message-composer";
 
 const { sendMessage, endTurn } = vi.hoisted(() => ({

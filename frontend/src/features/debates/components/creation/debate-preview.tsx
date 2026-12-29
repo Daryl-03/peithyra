@@ -1,11 +1,13 @@
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 import { type Control, useWatch } from "react-hook-form";
 import { DebateIllustration } from "@/components/debate-illustration";
 import { cn } from "@/lib/utils";
 import {
     type CreateDebateInput,
-    createDebateFormSchema,
+    getCreateDebateFormSchema,
 } from "../../model/create-debate-schema";
-import { DebateSide, sideLabels } from "../../model/debate-side";
+import { DebateSide } from "../../model/debate-side";
 import { responseTimeLabel } from "../../model/response-time";
 
 export function DebatePreview({
@@ -15,6 +17,12 @@ export function DebatePreview({
     control: Control<CreateDebateInput>;
     username: string;
 }) {
+    const t = useTranslations();
+
+    const createDebateFormSchema = useMemo(
+        () => getCreateDebateFormSchema(t),
+        [t],
+    );
     const [proposition, side, seconds] = useWatch({
         control,
         name: ["proposition", "side", "turnTimeLimitSeconds"],
@@ -26,7 +34,7 @@ export function DebatePreview({
 
     return (
         <aside
-            aria-label="Aperçu de la proposition"
+            aria-label={t("create.preview")}
             className="hidden min-w-0 flex-col items-center gap-6.5 rounded-[22px] border bg-card px-8 py-9.5 text-center lg:flex"
         >
             <DebateIllustration className="h-34.5 w-61.5 " />
@@ -36,7 +44,7 @@ export function DebatePreview({
                     !proposition.trim() && "text-muted-foreground",
                 )}
             >
-                {proposition.trim() || "Ta proposition apparaîtra ici."}
+                {proposition.trim() || t("create.placeholder")}
             </h2>
             <div className="flex w-full flex-wrap justify-center gap-x-6.25 gap-y-2 text-[15px] leading-5.25 font-semibold">
                 {[DebateSide.For, DebateSide.Against].map((camp) => (
@@ -59,16 +67,16 @@ export function DebatePreview({
                             )}
                         />
                         {side === camp
-                            ? `${username} · ${sideLabels[camp]}`
-                            : "Place libre"}
+                            ? `${username} · ${t(`side.${camp}`)}`
+                            : t("debate.free")}
                     </span>
                 ))}
             </div>
             <hr className="w-full max-w-85 border-muted" />
             <p className="max-w-82.5 text-base leading-6 text-balance text-muted-foreground">
-                Le débat commencera quand vous serez tous les deux prêts.
+                {t("create.ready")}
                 {validTime &&
-                    ` Chacun aura ${responseTimeLabel(seconds)} pour répondre à chaque tour.`}
+                    ` ${t("create.time", { duration: responseTimeLabel(seconds, t) })}`}
             </p>
         </aside>
     );

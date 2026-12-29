@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
-
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import type { Translator } from "@/i18n/translator";
 import { cn } from "@/lib/utils";
 import { setReadyAction } from "../../actions/set-ready";
 import { speaker } from "../../model/active-turn";
@@ -14,33 +15,33 @@ import { DebateParticipants } from "../debate-participants";
 import { LeaveDebateDialog } from "./leave-debate-dialog";
 
 function readinessMessage(
+    t: Translator,
     mine: boolean | undefined,
     otherReady: boolean,
     opponent: string,
     seconds: number,
 ) {
-    const duration = `Chacun aura ${responseTimeLabel(seconds)} pour écrire son argument à chaque tour.`;
+    const time = t("room.time", { duration: responseTimeLabel(seconds, t) });
     if (mine === undefined)
         return {
-            title: "Le débat se prépare",
-            description:
-                "Le débat commencera dès que les deux participants seront prêts.",
+            title: t("participation.preparing"),
+            description: t("participation.waitingForBoth"),
         };
     if (mine && otherReady)
         return {
-            title: "Vous êtes prêts tous les deux",
-            description: `Le débat peut commencer. ${duration}`,
+            title: t("room.both"),
+            description: t("room.begin", { time }),
         };
     if (mine)
         return {
-            title: "Ta présence est confirmée",
-            description: `Il ne manque plus que la confirmation de ${opponent}. ${duration}`,
+            title: t("room.confirmed"),
+            description: t("room.wait", { name: opponent, time }),
         };
     return {
-        title: "Prêt à commencer ?",
+        title: t("room.prompt"),
         description: otherReady
-            ? `${opponent} a confirmé sa présence. ${duration}`
-            : `Confirme ta présence pour commencer le débat. ${duration}`,
+            ? t("room.otherReady", { name: opponent, time })
+            : t("room.confirm", { time }),
     };
 }
 
@@ -55,6 +56,8 @@ export function DebateReadyPanel({
     countdown: number;
     onReady: (id: string, ready: boolean) => void;
 }) {
+    const t = useTranslations();
+
     const { participants } = debate;
     const current = participants.find((person) => person.id === viewerId);
     const other = participants.find((person) => person.id !== viewerId);
@@ -67,13 +70,17 @@ export function DebateReadyPanel({
     const message =
         countdown > 0
             ? {
-                  title: `Début dans ${countdown} seconde${countdown > 1 ? "s" : ""}`,
-                  description: `${current ? "Vous êtes prêts tous les deux. " : ""}${speaker(debate)?.username ?? "Le camp Pour"} prend la parole en premier.`,
+                  title: t("room.countdown", { count: countdown }),
+                  description: t("room.first", {
+                      member: current ? "yes" : "no",
+                      name: speaker(debate)?.username ?? t("room.for"),
+                  }),
               }
             : readinessMessage(
+                  t,
                   current?.isReady,
                   other?.isReady ?? false,
-                  other?.username ?? "l’autre personne",
+                  other?.username ?? t("room.other"),
                   debate.format.turnTimeLimitSeconds,
               );
 
@@ -88,7 +95,7 @@ export function DebateReadyPanel({
             <Link
                 href={`/debates/${debate.id}`}
                 prefetch={false}
-                aria-label="Salle d’attente, retour à la proposition"
+                aria-label={t("room.back")}
                 className="inline-flex items-center gap-2 rounded-md text-base leading-5.5 font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
                 <Image
@@ -98,7 +105,7 @@ export function DebateReadyPanel({
                     height={18}
                     alt=""
                 />{" "}
-                Salle d’attente
+                {t("room.lobby")}
             </Link>
             <h1 className="w-full max-w-81.5 text-2xl leading-6.75 font-bold tracking-[-0.039em] text-balance wrap-anywhere md:max-w-180 md:text-[36px] md:leading-10">
                 {debate.proposition}
@@ -121,8 +128,7 @@ export function DebateReadyPanel({
                 <>
                     {(result.serverError || result.validationErrors) && (
                         <p role="alert" className="text-sm text-destructive">
-                            {result.serverError ??
-                                "Impossible de modifier ton état. Réessaie."}
+                            {result.serverError ?? t("room.updateError")}
                         </p>
                     )}
                     <Button
@@ -144,10 +150,10 @@ export function DebateReadyPanel({
                         )}
                     >
                         {isPending
-                            ? "Mise à jour…"
+                            ? t("room.updating")
                             : current.isReady
-                              ? "Je ne suis plus prêt"
-                              : "Je suis prêt"}
+                              ? t("room.unready")
+                              : t("room.ready")}
                     </Button>
                     <LeaveDebateDialog
                         debateId={debate.id}

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { DebateIllustration } from "@/components/debate-illustration";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
 
@@ -17,12 +18,14 @@ function Participant({ name }: { name?: string }) {
 }
 
 export function DebateViewerSkeleton({ debate }: { debate?: DebateSummary }) {
+    const t = useTranslations();
+
     const participant = (side: "FOR" | "AGAINST") =>
         debate?.participants.find((person) => person.side === side)?.username;
     return (
         <section
             aria-busy="true"
-            aria-label="Débat en cours de chargement"
+            aria-label={t("agora.loadingDetail")}
             className="w-full min-w-0 flex-1 bg-card px-4.5 py-4.5 md:mx-auto md:max-w-196.5 md:rounded-[24px] md:border md:border-muted md:px-6 lg:px-9 lg:py-6"
         >
             <div
@@ -59,9 +62,11 @@ export function DebateViewerSkeleton({ debate }: { debate?: DebateSummary }) {
 }
 
 export function AgoraSkeleton() {
+    const t = useTranslations();
+
     return (
         <main className="mx-auto flex w-full max-w-312 flex-1 flex-col md:px-6 lg:mt-5.5 lg:px-8">
-            <output className="sr-only">Chargement des débats…</output>
+            <output className="sr-only">{t("agora.loading")}</output>
             <div
                 aria-hidden="true"
                 className="flex h-11.5 items-center justify-center lg:hidden"
@@ -71,7 +76,7 @@ export function AgoraSkeleton() {
             <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[clamp(300px,25.74vw,350px)_minmax(0,1fr)] lg:items-start lg:gap-[clamp(24px,3.53vw,48px)]">
                 <div aria-hidden="true" className="hidden lg:block">
                     <h2 className="font-heading text-balance text-[30px] font-bold leading-9 tracking-[-0.039em]">
-                        Les débats
+                        {t("agora.title")}
                     </h2>
                     <div className="mt-6.5 flex gap-6 border-b border-border pb-4">
                         <span className="h-4 w-16.5 rounded bg-muted" />

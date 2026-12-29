@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 import { type Control, useController } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -12,31 +13,36 @@ import {
 import type { CreateDebateInput } from "../../model/create-debate-schema";
 import { responseTimeLabel } from "../../model/response-time";
 
-const options = {
-    numberOfTurns: Array.from({ length: 10 }, (_, i) => ({
-        label: String(i + 1),
-        value: String(i + 1),
-    })),
-    turnTimeLimitSeconds: [
-        ...[60, 180, 600].map((seconds) => ({
-            label: responseTimeLabel(seconds),
-            value: String(seconds),
-        })),
-        { label: "Personnalisé", value: "custom" },
-    ],
-};
-
 function FormatField({
     name,
     label,
     control,
     disabled,
 }: {
-    name: keyof typeof options;
+    name: "numberOfTurns" | "turnTimeLimitSeconds";
     label: string;
     control: Control<CreateDebateInput>;
     disabled: boolean;
 }) {
+    const t = useTranslations();
+
+    const options = useMemo(
+        () => ({
+            numberOfTurns: Array.from({ length: 10 }, (_, i) => ({
+                label: String(i + 1),
+                value: String(i + 1),
+            })),
+            turnTimeLimitSeconds: [
+                ...[60, 180, 600].map((seconds) => ({
+                    label: responseTimeLabel(seconds, t),
+                    value: String(seconds),
+                })),
+                { label: t("create.custom"), value: "custom" },
+            ],
+        }),
+        [t],
+    );
+
     const {
         field,
         fieldState: { error },
@@ -86,7 +92,7 @@ function FormatField({
             {custom && (
                 <>
                     <FieldLabel htmlFor="customSeconds">
-                        Durée en secondes
+                        {t("create.seconds")}
                     </FieldLabel>
                     <Input
                         {...field}
@@ -119,17 +125,19 @@ export function DebateFormatFields({
     control: Control<CreateDebateInput>;
     disabled: boolean;
 }) {
+    const t = useTranslations();
+
     return (
         <div className="grid min-w-0 grid-cols-2 items-start gap-3.5">
             <FormatField
                 name="numberOfTurns"
-                label="Nombre de tours"
+                label={t("debate.rounds")}
                 control={control}
                 disabled={disabled}
             />
             <FormatField
                 name="turnTimeLimitSeconds"
-                label="Temps par réponse"
+                label={t("debate.timeLimit")}
                 control={control}
                 disabled={disabled}
             />

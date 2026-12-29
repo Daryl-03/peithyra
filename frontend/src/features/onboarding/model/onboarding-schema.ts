@@ -1,9 +1,11 @@
 import { z } from "zod";
+import type { Translator } from "@/i18n/translator";
 
-export const onboardingFormSchema = z.object({
-    username: z
-        .string()
-        .trim()
-        .min(5, "Votre pseudo doit contenir au moins 5 caractères.")
-        .max(50, "Votre pseudo doit contenir au maximum 50 caractères."),
-});
+export const getOnboardingFormSchema = (t: Translator) =>
+    z.object({
+        username: z
+            .string()
+            .trim()
+            .min(5, t("validation.shortName"))
+            .max(50, t("validation.longName")),
+    });

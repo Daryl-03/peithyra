@@ -1,10 +1,11 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { ApiError, DEFAULT_API_ERROR_MESSAGE } from "@/lib/apis/api-error";
 import { failureType } from "@/lib/apis/diagnostics";
-import { type ContactInput, reasons } from "../model/contact";
+import type { ContactInput } from "../model/contact";
 
 // Bound both memory and outbound mail per process, without keeping email addresses.
 const attempts: { sender: string; at: number }[] = [];
@@ -46,6 +47,7 @@ export async function sendEmail({
         return "limited";
     }
 
+    const translateReason = await getTranslations("contact.reasons");
     const signal = AbortSignal.timeout(10000);
     try {
         const response = await fetch("https://api.resend.com/emails", {
@@ -59,7 +61,7 @@ export async function sendEmail({
                 from,
                 to: [to],
                 reply_to: email,
-                subject: `[Peithyra] ${reasons[reason]}`,
+                subject: `[Peithyra] ${translateReason(reason)}`,
                 text: message,
             }),
             signal,

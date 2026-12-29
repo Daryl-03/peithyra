@@ -1,13 +1,14 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Header } from "@/components/layout/header";
+import { Link } from "@/i18n/navigation";
 import { CreateDebateButton } from "../creation/create-debate-button";
 import { DebatesLink } from "../debates-link";
 
 export function DebateRoom({
     authenticated,
     username,
-    menu = <Link href="/agora">L’Agora</Link>,
+    menu,
     children,
 }: {
     authenticated: boolean;
@@ -15,12 +16,14 @@ export function DebateRoom({
     menu?: ReactNode;
     children: ReactNode;
 }) {
+    const t = useTranslations();
+
     return (
         <div className="flex min-h-dvh w-full flex-col bg-card tracking-[-0.006em] md:bg-background">
             <Header
                 authenticated={authenticated}
                 username={username}
-                menu={menu}
+                menu={menu ?? <Link href="/agora">{t("nav.agora")}</Link>}
             >
                 <CreateDebateButton authenticated={authenticated} />
             </Header>

@@ -1,12 +1,7 @@
-import {
-    cleanup,
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@/test/render";
 import { CreateDebateForm } from "./create-debate-form";
 import {
     clearCreationIntent,
@@ -98,5 +93,29 @@ test("les erreurs de saisie empêchent la publication et les erreurs serveur con
     );
     expect(
         screen.getByRole("link", { name: "Annuler" }).getAttribute("href"),
-    ).toBe("/agora");
+    ).toBe("/fr/agora");
+});
+
+test("English form validates in English and submits the original French input unchanged", async () => {
+    publish.mockResolvedValueOnce({ data: { id: "debate" } });
+    render(<CreateDebateForm username="Emma" />, "en");
+    const button = screen.getByRole("button", { name: "Publish proposal" });
+    fireEvent.click(button);
+    expect(await screen.findByText(/at least 15 characters/)).toBeTruthy();
+    expect(publish).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Proposition"), {
+        target: { value: proposition },
+    });
+    fireEvent.change(screen.getByLabelText("Context"), {
+        target: { value: description },
+    });
+    fireEvent.click(button);
+    await waitFor(() => expect(publish).toHaveBeenCalledTimes(1));
+    expect(publish.mock.calls[0][0]).toEqual({
+        proposition,
+        description,
+        side: "FOR",
+        numberOfTurns: 3,
+        turnTimeLimitSeconds: 180,
+    });
 });

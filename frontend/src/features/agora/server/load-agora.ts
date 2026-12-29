@@ -1,10 +1,18 @@
 import "server-only";
+
+import { getTranslations } from "next-intl/server";
 import { fetchDebate, getDebatesPage } from "@/features/debates/api/api";
 import { toDebateSummary } from "@/features/debates/api/debate-mapper";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
 import { mergeDebates, selectDebate } from "@/features/debates/model/feed";
 import { ApiError } from "@/lib/apis/api-error";
 import type { AgoraData } from "../model/agora-data";
+
+const notices = {
+    missing: "agora.requestedMissing",
+    canceled: "agora.requestedCanceled",
+    error: "agora.requestedError",
+} as const;
 
 // An unavailable debate must not prevent browsing the other debates.
 async function readDetail(id: string) {
@@ -17,12 +25,6 @@ async function readDetail(id: string) {
             : "error";
     }
 }
-
-const notices = {
-    missing: "Le débat demandé n'est plus disponible.",
-    canceled: "Le débat demandé n'est pas ouvert à la consultation.",
-    error: "Le débat demandé n'a pas pu être chargé.",
-};
 
 export async function loadAgora(
     preferredId?: string | null,
@@ -50,16 +52,17 @@ export async function loadAgora(
             selectedDebate = result;
             break;
         }
+        const t = await getTranslations();
         if (
             result === "error" &&
             index >= 0 &&
             feed[index].status !== "CANCELED"
         ) {
             selectedDebate = feed[index];
-            notice = "Le détail du débat n’a pas pu être chargé.";
+            notice = t("agora.detailError");
             break;
         }
-        notice = notices[result];
+        notice = t(notices[result]);
         if (index >= 0) feed.splice(index, 1);
         selectedId = selectDebate(feed, null)?.id ?? null;
     }

@@ -1,14 +1,16 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Scene } from "@/components/scene";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
+import { Link } from "@/i18n/navigation";
 import { hasFreeSeat } from "../model/feed";
 
 export function AvailableDebate({ seat }: { seat: DebateSummary }) {
+    const t = useTranslations();
+
     if (!hasFreeSeat(seat)) return null;
     const occupant = seat.participants[0];
     const occupantName = occupant.username;
-    const campWord = occupant.side === "FOR" ? "est pour" : "est contre";
     const markClass =
         occupant.side === "FOR"
             ? "h-2 w-2 rounded-full bg-camp-for-strong"
@@ -23,11 +25,14 @@ export function AvailableDebate({ seat }: { seat: DebateSummary }) {
                 <Scene name="chercher" className="w-29" />
                 <div className="min-w-0">
                     <h3 className="font-heading text-balance text-[23px] font-bold leading-6.5 tracking-[-0.039em]">
-                        Un avis contraire ?
+                        {t("debate.opposingView")}
                     </h3>
                     <p className="mt-2 flex min-w-0 items-center gap-2 text-[15px] font-medium leading-5.25 text-muted-foreground wrap-anywhere">
                         <span aria-hidden="true" className={markClass} />
-                        {occupantName} {campWord}
+                        {t("debate.stance", {
+                            name: occupantName,
+                            side: occupant.side,
+                        })}
                     </p>
                 </div>
             </div>
@@ -39,7 +44,7 @@ export function AvailableDebate({ seat }: { seat: DebateSummary }) {
                 href={`/debates/${seat.id}`}
                 className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold leading-5.25 text-accent-foreground"
             >
-                Voir la proposition
+                {t("debate.viewProposal")}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
         </div>

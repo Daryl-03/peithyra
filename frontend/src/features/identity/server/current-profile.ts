@@ -49,6 +49,8 @@ export async function requireOnboardedUser() {
     const result = await getCurrentProfile();
 
     if (result.status === "unauthorized") redirect("/api/auth/login");
+    // The Kinde completion endpoint has no locale prefix. Resolve the saved
+    // locale on the next page request just like the redirect to /agora.
     if (result.status === "missing") redirect("/onboarding");
     if (result.status === "ready") return result.profile;
 

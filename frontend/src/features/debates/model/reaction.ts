@@ -1,15 +1,15 @@
 import { z } from "zod";
 export const reactions = {
-    AGREE: ["👍", "D’accord"],
-    CONVINCING: ["👏", "Convaincant"],
-    GOOD_POINT: ["💡", "Bon argument"],
-    QUESTIONABLE: ["🤔", "Discutable"],
-    SURPRISED: ["😮", "Surpris"],
-    DISAGREE: ["👎", "Pas d’accord"],
-    SOURCE_NEEDED: ["🔎", "Une source ?"],
-    OFF_TOPIC: ["↪️", "Hors sujet"],
-    LOVE: ["❤️", "J’adore"],
-    LAUGH: ["😂", "Drôle"],
+    AGREE: "👍",
+    CONVINCING: "👏",
+    GOOD_POINT: "💡",
+    QUESTIONABLE: "🤔",
+    SURPRISED: "😮",
+    DISAGREE: "👎",
+    SOURCE_NEEDED: "🔎",
+    OFF_TOPIC: "↪️",
+    LOVE: "❤️",
+    LAUGH: "😂",
 } as const;
 export type Reaction = keyof typeof reactions;
 export const reactionTypes = Object.keys(reactions) as Reaction[];

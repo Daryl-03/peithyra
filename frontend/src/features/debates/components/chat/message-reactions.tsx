@@ -1,5 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,8 @@ export function MessageReactions({
     onSelected: (type: Reaction | null) => void;
     against: boolean;
 }) {
+    const t = useTranslations();
+
     const { counts, myReaction } = message.reactions;
     const [open, setOpen] = useState(false);
     const [more, setMore] = useState(false);
@@ -45,7 +48,7 @@ export function MessageReactions({
             if (!result?.data?.success) throw new Error();
             onSelected(type);
         } catch {
-            toast.error("Ta réaction n’a pas pu être enregistrée.");
+            toast.error(t("chat.reactionError"));
         } finally {
             setPending(false);
         }
@@ -81,13 +84,15 @@ export function MessageReactions({
                     myReaction && "border-accent-foreground bg-accent",
                 )}
                 aria-label={[
-                    "Réagir au message",
-                    ...used.map((t) => `${reactions[t][1]} ${counts[t]}`),
+                    t("chat.react"),
+                    ...used.map(
+                        (type) => `${t(`reaction.${type}`)} ${counts[type]}`,
+                    ),
                 ].join(", ")}
             >
                 {primary && total ? (
                     <>
-                        <span aria-hidden>{reactions[primary][0]}</span>
+                        <span aria-hidden>{reactions[primary]}</span>
                         {total}
                     </>
                 ) : (
@@ -110,7 +115,7 @@ export function MessageReactions({
                     className="z-50 data-[anchor-hidden]:invisible"
                 >
                     <Popover.Popup
-                        aria-label="Choisir une réaction"
+                        aria-label={t("chat.choose")}
                         className="max-w-[calc(100vw-1.5rem)] rounded-3xl border bg-popover px-2 py-1 text-popover-foreground shadow-md outline-none"
                     >
                         {authenticated ? (
@@ -123,7 +128,8 @@ export function MessageReactions({
                                 {reactionTypes
                                     .slice(0, more ? 10 : 5)
                                     .map((type) => {
-                                        const [emoji, label] = reactions[type];
+                                        const emoji = reactions[type];
+                                        const label = t(`reaction.${type}`);
                                         return (
                                             <button
                                                 type="button"
@@ -151,9 +157,7 @@ export function MessageReactions({
                                     type="button"
                                     aria-expanded={more}
                                     aria-label={
-                                        more
-                                            ? "Moins de réactions"
-                                            : "Plus de réactions"
+                                        more ? t("chat.less") : t("chat.more")
                                     }
                                     onClick={() => setMore(!more)}
                                     className={cn(
@@ -166,7 +170,7 @@ export function MessageReactions({
                             </div>
                         ) : (
                             <SignInLink className="block px-2 py-2 text-sm font-semibold text-accent-foreground">
-                                Se connecter pour réagir
+                                {t("chat.login")}
                             </SignInLink>
                         )}
                     </Popover.Popup>

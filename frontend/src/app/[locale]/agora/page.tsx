@@ -1,11 +1,9 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import type { Metadata } from "next";
 import { Agora } from "@/features/agora/components/agora";
 import { AgoraError } from "@/features/agora/components/agora-error";
 import { loadAgora } from "@/features/agora/server/load-agora";
 import { requireOnboardedUser } from "@/features/identity/server/current-profile";
-
-export const metadata: Metadata = { title: "Agora | Peithyra" };
+import { pageMetadata } from "@/i18n/metadata";
 
 export default async function AgoraPage({
     searchParams,
@@ -35,4 +33,8 @@ export default async function AgoraPage({
             )}
         </div>
     );
+}
+
+export function generateMetadata() {
+    return pageMetadata("agora");
 }

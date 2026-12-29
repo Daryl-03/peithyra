@@ -1,10 +1,15 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, test } from "vitest";
+import messages from "@/i18n/messages/fr.json";
 import {
-    createDebateFormSchema,
     defaultCreateDebateValues,
+    getCreateDebateFormSchema,
 } from "./create-debate-schema";
 import { DebateSide } from "./debate-side";
 
+const createDebateFormSchema = getCreateDebateFormSchema(
+    createTranslator({ locale: "fr", messages }),
+);
 const valid = {
     ...defaultCreateDebateValues,
     proposition: "Une proposition à débattre",

@@ -2,18 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { InferSafeActionFnResult } from "next-safe-action";
+import { getPathname } from "@/i18n/navigation";
 import { ApiError } from "@/lib/apis/api-error";
 import { backendFetch } from "@/lib/apis/backend-fetch";
 import { authedClient } from "@/lib/apis/safe-action";
-import { onboardingFormSchema } from "../model/onboarding-schema";
+import { getOnboardingFormSchema } from "../model/onboarding-schema";
 
 export type CreateProfileActionResult = InferSafeActionFnResult<
     typeof createProfile
 >;
 
 export const createProfile = authedClient
-    .inputSchema(onboardingFormSchema)
+    .inputSchema(async () => getOnboardingFormSchema(await getTranslations()))
     .action(async ({ parsedInput: { username } }) => {
         const response = await backendFetch("/identity/register", {
             method: "POST",
@@ -28,5 +30,5 @@ export const createProfile = authedClient
         if (!response.ok) throw await ApiError.fromResponse(response);
 
         revalidatePath("/", "layout");
-        redirect("/agora");
+        redirect(getPathname({ href: "/agora", locale: await getLocale() }));
     });

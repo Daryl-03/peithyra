@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { DebateFormat } from "../model/debate-details";
 import { responseTimeLabel } from "../model/response-time";
 
@@ -15,6 +16,8 @@ export function DebateRules({
     format?: DebateFormat;
     variant?: "proposal" | "invitation" | "dialog";
 }) {
+    const t = useTranslations();
+
     if (
         !format ||
         format.numberOfTurns <= 0 ||
@@ -26,22 +29,26 @@ export function DebateRules({
         return (
             <div>
                 <h3 className="text-[14px] font-bold leading-5 text-foreground">
-                    Les règles
+                    {t("debate.rules")}
                 </h3>
                 <ul className="mt-1.5 flex flex-col gap-1 text-[15px] leading-5.5 text-foreground">
-                    <li>Écrit, en alternance</li>
-                    <li>Nombre de tours : {format.numberOfTurns}</li>
-                    <li>Temps par réponse : {duration}</li>
+                    <li>{t("debate.written")}</li>
+                    <li>
+                        {t("debate.roundsDetail", {
+                            count: format.numberOfTurns,
+                        })}
+                    </li>
+                    <li>{t("debate.timeDetail", { duration })}</li>
                 </ul>
             </div>
         );
     const rules = [
-        ["Format", "Écrit, en alternance"],
-        ["Nombre de tours", format.numberOfTurns],
+        [t("debate.format"), t("debate.written")],
+        [t("debate.rounds"), format.numberOfTurns],
         [
-            "Temps par réponse",
+            t("debate.timeLimit"),
             variant === "proposal"
-                ? responseTimeLabel(format.turnTimeLimitSeconds)
+                ? responseTimeLabel(format.turnTimeLimitSeconds, t)
                 : duration,
         ],
     ];

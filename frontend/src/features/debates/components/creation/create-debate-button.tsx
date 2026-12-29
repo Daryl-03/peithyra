@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { Link, useRouter } from "@/i18n/navigation";
 import { readCreationIntent } from "./debate-creation-intent";
 import { CreateDebateLink } from "./debate-login-link";
 
@@ -39,6 +39,8 @@ export function NewDebateLink() {
 }
 
 function LaunchLabel() {
+    const t = useTranslations();
+
     return (
         <>
             <Image
@@ -48,8 +50,8 @@ function LaunchLabel() {
                 height={17}
                 alt=""
             />
-            <span className="hidden md:inline">Lancer un débat</span>
-            <span className="md:hidden">Lancer</span>
+            <span className="hidden md:inline">{t("nav.start")}</span>
+            <span className="md:hidden">{t("nav.shortStart")}</span>
         </>
     );
 }

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -10,11 +10,13 @@ import {
     consumeCreationIntent,
     saveCreationIntent,
 } from "@/features/debates/components/creation/debate-creation-intent";
+import { render } from "@/test/render";
 import { Header } from "./header";
 
 const replace = vi.hoisted(() => vi.fn());
-const pathname = vi.hoisted(() => vi.fn(() => "/agora"));
-vi.mock("next/navigation", () => ({
+const pathname = vi.hoisted(() => vi.fn(() => "/fr/agora"));
+vi.mock("next/navigation", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("next/navigation")>()),
     usePathname: pathname,
     useRouter: () => ({ replace }),
 }));
@@ -46,12 +48,12 @@ test("un membre dispose d’un lien vers la page de création", () => {
         screen
             .getByRole("link", { name: /^Lancer un débat/ })
             .getAttribute("href"),
-    ).toBe("/debates/new");
+    ).toBe("/fr/debates/new");
     expect(replace).not.toHaveBeenCalled();
 });
 
 test("sur la page d’aide, un membre peut lancer un débat sans redirection automatique", () => {
-    pathname.mockReturnValue("/contact");
+    pathname.mockReturnValue("/fr/contact");
     saveCreationIntent({ proposition: "Un sujet" });
     render(
         <Header authenticated username="Camille">
@@ -66,13 +68,13 @@ test("sur la page d’aide, un membre peut lancer un débat sans redirection aut
         screen
             .getByRole("link", { name: /^Lancer un débat/ })
             .getAttribute("href"),
-    ).toBe("/debates/new");
+    ).toBe("/fr/debates/new");
     expect(replace).not.toHaveBeenCalled();
     expect(consumeCreationIntent()?.proposition).toBe("Un sujet");
 });
 
 test("sur la page d’aide, un visiteur conserve la navigation publique", () => {
-    pathname.mockReturnValue("/contact");
+    pathname.mockReturnValue("/fr/contact");
     render(<Header variant="landing" authenticated={false} />);
     expect(
         screen.getByRole("link", { name: "Aide et contact", current: "page" }),
@@ -103,7 +105,7 @@ test("un visiteur retrouve la création après connexion dans le même onglet", 
     clickLink(/^Lancer un débat/);
     guest.unmount();
     render(<CreationHeader authenticated />);
-    expect(replace).toHaveBeenCalledWith("/debates/new");
+    expect(replace).toHaveBeenCalledWith("/fr/debates/new");
     expect(consumeCreationIntent()).toEqual({ proposition: "" });
 });
 
@@ -115,7 +117,7 @@ test("l’en-tête conserve la suggestion pour le formulaire sans l’inscrire d
             <CreationHeader authenticated />
         </StrictMode>,
     );
-    expect(replace).toHaveBeenCalledWith("/debates/new");
+    expect(replace).toHaveBeenCalledWith("/fr/debates/new");
     expect(consumeCreationIntent()).toEqual({ proposition });
     expect(consumeCreationIntent()).toBeNull();
 });
@@ -167,4 +169,32 @@ test("le pseudo du membre donne accès à la déconnexion", async () => {
     expect(
         await screen.findByRole("link", { name: "Se déconnecter" }),
     ).toBeTruthy();
+});
+
+test("English navigation localizes links and keeps the selected debate when changing language", async () => {
+    const route = "/en/agora?debate=123#chat";
+    window.history.replaceState(null, "", route);
+    pathname.mockReturnValue("/en/agora");
+    try {
+        render(<Header authenticated={false} />, "en");
+        expect(
+            screen
+                .getByRole("link", { name: "Help & contact" })
+                .getAttribute("href"),
+        ).toBe("/en/contact");
+        expect(
+            screen.getByRole("link", { name: "Sign in" }).getAttribute("href"),
+        ).toBe("/api/auth/login?lang=en");
+        fireEvent.click(
+            screen.getByRole("button", { name: /Change language/ }),
+        );
+        fireEvent.click(
+            await screen.findByRole("button", { name: "Français" }),
+        );
+        expect(replace).toHaveBeenCalledWith("/fr/agora?debate=123#chat", {
+            scroll: false,
+        });
+    } finally {
+        window.history.replaceState(null, "", "/");
+    }
 });

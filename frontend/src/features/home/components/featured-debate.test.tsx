@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { getDebatesPage } from "@/features/debates/api/api";
 import { consumeCreationIntent } from "@/features/debates/components/creation/debate-creation-intent";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
+import { render } from "@/test/render";
 import { FeaturedDebate } from "./featured-debate";
 
 vi.mock("@/features/debates/api/api", () => ({
@@ -55,7 +56,7 @@ test("shows one direct link for the most recent complete pair", async () => {
     expect(screen.getByText("Maël et Jeanne")).toBeTruthy();
     expect(
         screen.getByRole("link", { name: "Regarder" }).getAttribute("href"),
-    ).toBe(`/agora?debate=${live.id}`);
+    ).toBe(`/fr/agora?debate=${live.id}`);
 });
 
 test("offers an open seat before an archive and keeps participation on the protected route", async () => {
@@ -64,7 +65,7 @@ test("offers an open seat before an archive and keeps participation on the prote
         screen
             .getByRole("link", { name: "Rejoindre Maël" })
             .getAttribute("href"),
-    ).toBe(`/debates/${waiting.id}`);
+    ).toBe(`/fr/debates/${waiting.id}`);
 });
 test("links to a finished debate when there is no direct or seat", async () => {
     await show(done);
@@ -72,13 +73,13 @@ test("links to a finished debate when there is no direct or seat", async () => {
         screen
             .getByRole("link", { name: "Voir le débat" })
             .getAttribute("href"),
-    ).toBe(`/agora?debate=${done.id}`);
+    ).toBe(`/fr/agora?debate=${done.id}`);
 });
 test("offers a suggested topic without inventing a live debate", async () => {
     await show({ ...live, status: "CANCELED" });
     expect(screen.queryByText("En direct")).toBeNull();
     const link = screen.getByRole("link", { name: "Lancer ce débat" });
-    expect(link.getAttribute("href")).toMatch(/^\/api\/auth\/login\??$/);
+    expect(link.getAttribute("href")).toBe("/api/auth/login?lang=fr");
     expect(consumeCreationIntent()).toBeNull();
     document.addEventListener("click", (event) => event.preventDefault(), {
         once: true,
@@ -95,7 +96,7 @@ test("distinguishes an unavailable service from an empty feed", async () => {
         screen
             .getByRole("link", { name: "Réessayer dans l’Agora" })
             .getAttribute("href"),
-    ).toBe("/agora");
+    ).toBe("/fr/agora");
     expect(screen.queryByText("Une idée pour commencer")).toBeNull();
 });
 
@@ -107,5 +108,5 @@ test("a preparing pair is linked without suggesting the debate has started", asy
         screen
             .getByRole("link", { name: "Voir le débat" })
             .getAttribute("href"),
-    ).toBe(`/agora?debate=${live.id}`);
+    ).toBe(`/fr/agora?debate=${live.id}`);
 });

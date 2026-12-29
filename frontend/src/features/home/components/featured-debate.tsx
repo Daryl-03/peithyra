@@ -1,44 +1,41 @@
 import { Eye, Plus } from "lucide-react";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Scene } from "@/components/scene";
 import { getDebatesPage } from "@/features/debates/api/api";
 import { CreateDebateLink } from "@/features/debates/components/creation/debate-login-link";
 import { hasFreeSeat, selectDebate } from "@/features/debates/model/feed";
-
-const SUGGESTED_TOPIC = "Les musées devraient être gratuits.";
+import { Link } from "@/i18n/navigation";
 
 export async function FeaturedDebate() {
+    const t = await getTranslations();
+
     const sample = await getDebatesPage().catch(() => null);
     const debate = sample && selectDebate(sample.feed, null);
     if (!debate) {
         return (
-            <section className="spot wrap" aria-label="Dans l’Agora">
+            <section className="spot wrap" aria-label={t("home.featured")}>
                 <Scene name="ecrire" />
                 <div className="feature">
                     <p className="metadata">
                         <span className="status">
                             {sample
-                                ? "Une idée pour commencer"
-                                : "L’Agora est momentanément indisponible"}
+                                ? t("home.suggestion")
+                                : t("home.unavailable")}
                         </span>
                     </p>
-                    <h2>
-                        {sample
-                            ? SUGGESTED_TOPIC
-                            : "Les débats n’ont pas pu être chargés."}
-                    </h2>
+                    <h2>{sample ? t("home.example") : t("home.failed")}</h2>
                 </div>
                 {sample ? (
                     <CreateDebateLink
                         className="btn outlined"
-                        proposition={SUGGESTED_TOPIC}
+                        proposition={t("home.example")}
                     >
                         <Plus className="icon" aria-hidden="true" />
-                        Lancer ce débat
+                        {t("home.start")}
                     </CreateDebateLink>
                 ) : (
                     <Link className="btn outlined" href="/agora">
-                        Réessayer dans l’Agora
+                        {t("home.retry")}
                     </Link>
                 )}
             </section>
@@ -48,23 +45,28 @@ export async function FeaturedDebate() {
     const open = hasFreeSeat(debate);
     const preparing = debate.status === "WAITING_FOR_READY";
     const status = live
-        ? "En direct"
+        ? t("agora.tabs.live")
         : open
-          ? "Place libre"
+          ? t("debate.free")
           : preparing
-            ? "En préparation"
-            : "Débat terminé";
-    const [first] = debate.participants;
+            ? t("debate.preparing")
+            : t("debate.finished");
+    const [first, second] = debate.participants;
     const byline = open
-        ? `${first.username} est ${first.side === "FOR" ? "pour" : "contre"}`
-        : debate.participants.map((p) => p.username).join(" et ");
+        ? t("debate.stance", { name: first.username, side: first.side })
+        : first && second
+          ? t("home.participants", {
+                first: first.username,
+                second: second.username,
+            })
+          : first?.username;
     const joinLabel =
         open && first.username.length <= 15
-            ? `Rejoindre ${first.username}`
-            : "Rejoindre";
+            ? t("home.joinName", { name: first.username })
+            : t("home.join");
     const id = encodeURIComponent(debate.id);
     return (
-        <section className="spot wrap" aria-label="Dans l’Agora">
+        <section className="spot wrap" aria-label={t("home.featured")}>
             <Scene
                 name={
                     live ? "chercher" : open || preparing ? "attendre" : "rire"
@@ -90,7 +92,7 @@ export async function FeaturedDebate() {
                 prefetch={open ? false : null}
             >
                 {live && <Eye className="icon" aria-hidden="true" />}
-                {live ? "Regarder" : open ? joinLabel : "Voir le débat"}
+                {live ? t("home.watch") : open ? joinLabel : t("home.view")}
             </Link>
         </section>
     );
