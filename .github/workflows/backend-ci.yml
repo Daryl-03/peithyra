@@ -4,9 +4,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend-ci.yml"
 
   push:
     branches:
@@ -21,8 +18,33 @@ permissions:
   contents: read
 
 jobs:
+  detect-changes:
+    name: Detect changes in backend
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      contents: read
+    outputs:
+        backend: ${{ steps.changes.outputs.backend }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Detect changes in backend
+        uses: dorny/paths-filter@v4
+        id: changes
+        with:
+            filters: |
+                backend:
+                - 'backend/**'
+                - '.github/workflows/backend-ci.yml'
+
   build:
     name: Build and test backend
+    needs: detect-changes
+    if: ${{ !cancelled() && (needs.detect-changes.outputs.backend == 'true' || github.event_name != 'pull_request')  }}
     runs-on: ubuntu-latest
 
     defaults:
