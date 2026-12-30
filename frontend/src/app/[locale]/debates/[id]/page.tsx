@@ -1,19 +1,21 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import type { Metadata } from "next";
 import { notFound, redirect, unstable_rethrow } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getDebateById } from "@/features/debates/api/api";
 import { DebateProposal } from "@/features/debates/components/participation/debate-proposal";
 import { DebateRoom } from "@/features/debates/components/participation/debate-room";
 import { debateIdSchema } from "@/features/debates/model/debate-id";
 import { getCurrentProfile } from "@/features/identity/server/current-profile";
-
-export const metadata: Metadata = { title: "Proposition | Peithyra" };
+import { pageMetadata } from "@/i18n/metadata";
+import { getPathname } from "@/i18n/navigation";
 
 export default async function DebatePage({
     params,
 }: {
     params: Promise<{ id: string }>;
 }) {
+    const t = await getTranslations();
+
     const id = debateIdSchema.safeParse((await params).id);
     if (!id.success) notFound();
 
@@ -25,7 +27,8 @@ export default async function DebatePage({
             return null;
         }),
     ]);
-    if (debate?.status === "CANCELED") redirect("/agora");
+    if (debate?.status === "CANCELED")
+        redirect(getPathname({ href: "/agora", locale: await getLocale() }));
     const profile = state?.status === "ready" ? state.profile : null;
 
     return (
@@ -40,9 +43,13 @@ export default async function DebatePage({
                     role="alert"
                     className="w-full py-10 text-center text-muted-foreground"
                 >
-                    Impossible de charger le débat. Réessayez plus tard.
+                    {t("errors.debate")}
                 </p>
             )}
         </DebateRoom>
     );
+}
+
+export function generateMetadata() {
+    return pageMetadata("proposal");
 }

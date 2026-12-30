@@ -1,11 +1,6 @@
-import {
-    cleanup,
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@/test/render";
 import type { DebateDetails } from "../../model/debate-details";
 import { DebateProposal } from "./debate-proposal";
 
@@ -19,7 +14,11 @@ vi.mock("../../hooks/use-debate-events", () => ({
 }));
 vi.mock("../../actions/join-debate", () => ({ joinDebate: join }));
 vi.mock("../../actions/leave-debate", () => ({ leaveDebate: leave }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("next/navigation")>()),
+    useRouter: () => ({ refresh }),
+    usePathname: () => "/fr/agora",
+}));
 
 const open: DebateDetails = {
     id: "00000000-0000-4000-8000-000000000001",
@@ -85,7 +84,7 @@ test("le créateur attend puis entre dans la salle sans confirmer sa présence",
         screen
             .getByRole("link", { name: "Entrer dans la salle" })
             .getAttribute("href"),
-    ).toBe(`/debates/${pair.id}/live`);
+    ).toBe(`/fr/debates/${pair.id}/live`);
     expect(screen.queryByText("Je suis prêt")).toBeNull();
     const quit = screen.getByRole("button", { name: "Quitter le débat" });
     await waitFor(() => expect(quit).toHaveProperty("disabled", false));
@@ -111,8 +110,8 @@ test.each([
     render(<DebateProposal debate={{ ...pair, status }} viewerId="bob" />);
     expect(screen.getByRole("link").getAttribute("href")).toBe(
         status === "ONGOING"
-            ? `/debates/${pair.id}/live`
-            : `/agora?debate=${pair.id}`,
+            ? `/fr/debates/${pair.id}/live`
+            : `/fr/agora?debate=${pair.id}`,
     );
     expect(screen.queryByRole("button")).toBeNull();
 });

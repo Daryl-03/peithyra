@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import {
     Dialog,
     DialogClose,
@@ -7,10 +8,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-    type DebateSide,
-    sideLabels,
-} from "@/features/debates/model/debate-side";
+import type { DebateSide } from "@/features/debates/model/debate-side";
 import { cn } from "@/lib/utils";
 import type { DebateDetails } from "../../model/debate-details";
 import type { DebateSummary } from "../../model/debate-summary";
@@ -31,9 +29,11 @@ export function DebateInfoDialog({
     details: DebateDetails | null;
     statusLabel: string;
 }) {
+    const t = useTranslations();
+
     const { status } = debate;
     const contextLabel =
-        status === "ONGOING" ? "Contexte du direct" : "Contexte du débat";
+        status === "ONGOING" ? t("viewer.liveInfo") : t("viewer.info");
     return (
         <Dialog>
             <DialogTrigger
@@ -57,7 +57,7 @@ export function DebateInfoDialog({
                     render={
                         <button
                             type="button"
-                            aria-label="Fermer"
+                            aria-label={t("common.close")}
                             className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >
                             <X aria-hidden="true" className="h-4 w-4" />
@@ -79,7 +79,7 @@ export function DebateInfoDialog({
                 </div>
                 <div>
                     <h3 className="text-[14px] font-bold leading-5 text-foreground">
-                        Les camps
+                        {t("viewer.sides")}
                     </h3>
                     <ul className="mt-1.5 flex flex-col gap-1">
                         {debate.participants.map((participant) => (
@@ -93,7 +93,7 @@ export function DebateInfoDialog({
                                 />
                                 {participant.username}
                                 <span className="text-muted-foreground">
-                                    — {sideLabels[participant.side]}
+                                    — {t(`side.${participant.side}`)}
                                 </span>
                             </li>
                         ))}

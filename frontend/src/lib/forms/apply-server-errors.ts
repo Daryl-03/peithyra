@@ -13,6 +13,7 @@ export function applyServerErrors<T extends FieldValues>(
     setError: UseFormSetError<T>,
     fields: readonly FieldPath<T>[],
     error: ServerFormError<T>,
+    fallback: string,
 ) {
     if (error.validationErrors) {
         const errors = error.validationErrors;
@@ -38,8 +39,6 @@ export function applyServerErrors<T extends FieldValues>(
 
     setError("root.server", {
         type: "server",
-        message:
-            error.serverError ??
-            "Impossible de joindre le serveur. Veuillez réessayer.",
+        message: error.serverError ?? fallback,
     });
 }

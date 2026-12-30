@@ -1,6 +1,8 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useLanguageDraft } from "@/i18n/language-draft";
 import { cn } from "@/lib/utils";
 import { endTurn, sendMessage } from "../../actions/live-debate";
 import type { ActiveTurn } from "../../model/active-turn";
@@ -24,6 +26,8 @@ export function MessageComposer({
     onSent,
     onHandover,
 }: Props) {
+    const t = useTranslations();
+
     const [draft, setDraft] = useState("");
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
@@ -33,6 +37,19 @@ export function MessageComposer({
     const content = draft.trim();
     const isFor = turn.interventionNumber % 2 === 1;
 
+    useLanguageDraft(
+        `message:${debateId}:${turn.turnNumber}:${turn.interventionNumber}`,
+        () => (busy.current ? null : { draft, attempted: attempted.current }),
+        (saved) => {
+            if (!saved || expired || Date.now() + offset >= deadline) return;
+            setDraft(saved.draft);
+            // A failed manual send may have reached the server. Never retry
+            // it automatically just because the composer was remounted.
+            attempted.current = saved.attempted;
+            if (saved.attempted) setError(t("chat.uncertainSend"));
+        },
+    );
+
     async function send(automatic = false) {
         const now = Date.now() + offset;
         if (!content || busy.current || (automatic && attempted.current))
@@ -41,8 +58,7 @@ export function MessageComposer({
         // Never retry a draft in a later slot. The server accepts the last
         // message only in the first 500ms after the deadline.
         if (automatic ? now >= deadline + 500 : now >= deadline) {
-            if (automatic)
-                toast.error("Temps écoulé. Ton brouillon n’a pas été envoyé.");
+            if (automatic) toast.error(t("chat.missed"));
             return;
         }
         busy.current = true;
@@ -55,13 +71,8 @@ export function MessageComposer({
             onSent();
         } catch {
             if (automatic || Date.now() + offset >= deadline)
-                toast.error(
-                    "Envoi du brouillon non confirmé. Vérifie la discussion.",
-                );
-            else
-                setError(
-                    "Envoi non confirmé. Vérifie la discussion avant de réessayer.",
-                );
+                toast.error(t("chat.uncertainDraft"));
+            else setError(t("chat.uncertainSend"));
         } finally {
             busy.current = false;
             setPending(false);
@@ -70,7 +81,7 @@ export function MessageComposer({
     }
 
     const submitDraft = useEffectEvent(() => void send(true));
-    useEffect(() => {
+    useLayoutEffect(() => {
         const timer = window.setTimeout(
             () => submitDraft(),
             Math.max(0, deadline - offset - Date.now()),
@@ -93,7 +104,7 @@ export function MessageComposer({
             if (!result?.data?.success) throw new Error();
             onHandover();
         } catch {
-            setError("Impossible de passer la parole. Réessaie.");
+            setError(t("chat.passError"));
         } finally {
             setPending(false);
             busy.current = false;
@@ -127,7 +138,7 @@ export function MessageComposer({
                                 : "rounded-xs bg-camp-against-strong",
                         )}
                     />
-                    {expired ? "Temps écoulé" : "À toi de répondre"}
+                    {expired ? t("chat.timeout") : t("chat.yourTurn")}
                 </label>
                 <button
                     type="button"
@@ -135,7 +146,7 @@ export function MessageComposer({
                     disabled={pending || !!content || expired}
                     onClick={pass}
                 >
-                    Passer la parole
+                    {t("chat.pass")}
                 </button>
             </div>
             <div className="mt-2.5 rounded-2xl border px-4 py-3.5 focus-within:border-muted-foreground">
@@ -143,7 +154,7 @@ export function MessageComposer({
                     id="debate-message"
                     ref={input}
                     rows={2}
-                    placeholder="Écris ta réponse…"
+                    placeholder={t("chat.placeholder")}
                     value={draft}
                     maxLength={500}
                     aria-describedby="draft-hint"
@@ -173,15 +184,13 @@ export function MessageComposer({
                     >
                         {content ? (
                             <>
-                                {error
-                                    ? "Brouillon"
-                                    : "Envoi automatique à 0:00"}{" "}
+                                {error ? t("chat.draft") : t("chat.auto")}{" "}
                                 <span className="whitespace-nowrap">
                                     · {draft.length}/500
                                 </span>
                             </>
                         ) : (
-                            "Brouillon"
+                            t("chat.draft")
                         )}
                     </p>
                     <Button
@@ -189,7 +198,7 @@ export function MessageComposer({
                         disabled={!content || pending || expired}
                         className="h-10.5 rounded-xl px-3 text-sm font-semibold shadow-none lg:h-11.5 lg:px-4.5 lg:text-[15px]"
                     >
-                        Envoyer
+                        {t("chat.send")}
                     </Button>
                 </div>
             </div>

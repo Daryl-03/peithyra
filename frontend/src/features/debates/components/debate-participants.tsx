@@ -1,9 +1,7 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { DebateIllustration } from "@/components/debate-illustration";
-import {
-    type DebateSide,
-    sideLabels,
-} from "@/features/debates/model/debate-side";
+import type { DebateSide } from "@/features/debates/model/debate-side";
 import { cn } from "@/lib/utils";
 import type { DebateSummary } from "../model/debate-summary";
 import { freeSide } from "../model/feed";
@@ -17,6 +15,8 @@ function Participant({
     side: DebateSide;
     ready?: boolean;
 }) {
+    const t = useTranslations();
+
     const participant = debate.participants.find((p) => p.side === side);
     const available = !participant && freeSide(debate) === side;
     return (
@@ -33,7 +33,7 @@ function Participant({
                 )}
             >
                 {participant?.username ??
-                    (available ? "Place libre" : "Participant")}
+                    (available ? t("debate.free") : t("common.participant"))}
             </p>
             <p
                 className={cn(
@@ -43,7 +43,7 @@ function Participant({
                         : "text-camp-against-foreground",
                 )}
             >
-                {sideLabels[side]}
+                {t(`side.${side}`)}
             </p>
             {ready !== undefined && (
                 <p
@@ -62,7 +62,7 @@ function Participant({
                             className="shrink-0 dark:brightness-180"
                         />
                     )}
-                    {ready ? "Prêt" : "En attente"}
+                    {ready ? t("debate.ready") : t("debate.waiting")}
                 </p>
             )}
         </div>

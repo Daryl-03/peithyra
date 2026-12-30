@@ -1,18 +1,12 @@
 import { Minimize2 } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { remainingTime, speaker } from "../../model/active-turn";
 import type { DebateDetails } from "../../model/debate-details";
 import type { DebateStatus, DebateSummary } from "../../model/debate-summary";
 import { DebateInfoDialog } from "./debate-info-dialog";
 
-const statusLabels: Record<DebateStatus, string> = {
-    ONGOING: "En direct",
-    WAITING_FOR_OPPONENT: "En attente d'un adversaire",
-    WAITING_FOR_READY: "En préparation",
-    DONE: "Débat terminé",
-    CANCELED: "Annulé",
-};
 export function DebateToolbar({
     debate,
     details,
@@ -28,6 +22,15 @@ export function DebateToolbar({
     expanded?: boolean;
     onToggleExpand?: () => void;
 }) {
+    const t = useTranslations();
+
+    const statusLabels: Record<DebateStatus, string> = {
+        ONGOING: t("agora.tabs.live"),
+        WAITING_FOR_OPPONENT: t("participation.waiting"),
+        WAITING_FOR_READY: t("debate.preparing"),
+        DONE: t("debate.finished"),
+        CANCELED: t("debate.canceled"),
+    };
     const { status } = debate;
     const done = status === "DONE";
     const user = details && speaker(details);
@@ -55,8 +58,11 @@ export function DebateToolbar({
                     <span className="flex gap-2 text-muted-foreground md:gap-3">
                         {!finale && <span aria-hidden>·</span>}
                         {done
-                            ? `${turns} tour${turns > 1 ? "s" : ""}`
-                            : `Tour ${current} sur ${turns}`}
+                            ? t("debate.roundCount", { count: turns })
+                            : t("debate.round", {
+                                  current: current ?? 0,
+                                  total: turns,
+                              })}
                     </span>
                 ) : null}
                 <div className="-my-0.5 ml-auto flex items-center gap-3 lg:gap-4.5">
@@ -64,7 +70,7 @@ export function DebateToolbar({
                         <span
                             className="flex items-center gap-1.5 text-[15px] font-bold tabular-nums lg:text-base"
                             role="timer"
-                            aria-label="Temps restant"
+                            aria-label={t("viewer.timeLeft")}
                         >
                             <Image
                                 className="monochrome-icon"
@@ -87,8 +93,8 @@ export function DebateToolbar({
                             aria-pressed={expanded}
                             aria-label={
                                 expanded
-                                    ? "Réduire le débat"
-                                    : "Agrandir le débat"
+                                    ? t("viewer.minimize")
+                                    : t("viewer.expand")
                             }
                             onClick={onToggleExpand}
                             className="hidden size-6 place-items-center rounded-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring lg:grid"

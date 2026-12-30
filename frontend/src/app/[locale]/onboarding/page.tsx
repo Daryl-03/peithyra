@@ -1,16 +1,20 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Header } from "@/components/layout/header";
 import { getCurrentProfile } from "@/features/identity/server/current-profile";
 import { OnboardingForm } from "@/features/onboarding/components/onboarding-form";
+import { pageMetadata } from "@/i18n/metadata";
+import { getPathname } from "@/i18n/navigation";
 
-export const metadata: Metadata = { title: "Votre profil | Peithyra" };
 export const dynamic = "force-dynamic";
 
 export default async function OnboardingPage() {
+    const t = await getTranslations();
+
     const { status: profileState } = await getCurrentProfile();
     if (profileState === "unauthorized") redirect("/api/auth/login");
-    if (profileState === "ready") redirect("/agora");
+    if (profileState === "ready")
+        redirect(getPathname({ href: "/agora", locale: await getLocale() }));
 
     return (
         <>
@@ -21,31 +25,32 @@ export default async function OnboardingPage() {
                     aria-labelledby="onboarding-title"
                 >
                     <p className="mb-4 text-xs font-medium uppercase tracking-[0.18em] text-secondary-foreground">
-                        Bienvenue sur Peithyra
+                        {t("profile.welcome")}
                     </p>
                     <h1
                         id="onboarding-title"
                         className="text-3xl font-medium tracking-tight sm:text-4xl"
                     >
-                        Une voix. Votre pseudo.
+                        {t("profile.title")}
                     </h1>
                     <p className="mt-4 leading-relaxed text-muted-foreground">
-                        Choisissez le nom qui accompagnera vos arguments. Il
-                        sera visible par les autres participants.
+                        {t("profile.description")}
                     </p>
                     {profileState === "missing" ? (
                         <OnboardingForm />
                     ) : (
                         <div className="mt-8 rounded-lg border bg-card p-6">
                             <p role="alert" className="text-sm">
-                                Impossible de charger votre profil pour le
-                                moment. Réessayez dans quelques instants.
+                                {t("profile.failed")}
                             </p>
                             <a
-                                href="/onboarding"
+                                href={getPathname({
+                                    locale: await getLocale(),
+                                    href: "/onboarding",
+                                })}
                                 className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
                             >
-                                Réessayer
+                                {t("common.retry")}
                             </a>
                         </div>
                     )}
@@ -53,4 +58,8 @@ export default async function OnboardingPage() {
             </main>
         </>
     );
+}
+
+export function generateMetadata() {
+    return pageMetadata("onboarding");
 }

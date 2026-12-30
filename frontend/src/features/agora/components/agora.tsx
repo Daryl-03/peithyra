@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, List, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Header } from "@/components/layout/header";
 import { DialogClose } from "@/components/ui/dialog";
@@ -28,6 +29,8 @@ export function Agora({
     username?: string;
     viewerId?: string;
 }) {
+    const t = useTranslations();
+
     const { selected, selection, list, hasLiveOrPreparing } =
         useDebateList(initialData);
     const [expanded, setExpanded] = useState(false);
@@ -76,7 +79,7 @@ export function Agora({
                 authenticated={authenticated}
                 menu={
                     <DialogClose onClick={openSearch}>
-                        Rechercher dans les débats
+                        {t("agora.search")}
                     </DialogClose>
                 }
             >
@@ -90,7 +93,7 @@ export function Agora({
                     className="flex h-11.5 w-full flex-none items-center justify-center gap-2 rounded-md text-[16px] font-medium leading-5.5 text-foreground hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
                 >
                     <List aria-hidden="true" className="h-4 w-4" />
-                    Tous les débats
+                    {t("nav.all")}
                     <ChevronDown aria-hidden="true" className="h-4 w-4" />
                 </button>
 
@@ -113,13 +116,13 @@ export function Agora({
                                 role="alert"
                                 className="flex items-center justify-center gap-3 p-3 text-sm"
                             >
-                                Le détail du débat n’a pas pu être chargé.
+                                {t("agora.detailError")}
                                 <button
                                     type="button"
                                     className="font-semibold underline"
                                     onClick={selection.retry}
                                 >
-                                    Réessayer
+                                    {t("common.retry")}
                                 </button>
                             </p>
                         )}
@@ -130,7 +133,7 @@ export function Agora({
                                 role="alert"
                                 className="p-8 text-center text-muted-foreground"
                             >
-                                Ce débat n’est plus disponible.
+                                {t("agora.missing")}
                             </p>
                         ) : selected ? (
                             <DebateViewer
@@ -159,7 +162,7 @@ export function Agora({
                                 className="rounded-none border-0 bg-card px-4.5 py-16 md:rounded-[24px] md:border md:border-muted md:px-6 lg:px-9"
                             >
                                 <p className="text-center text-[15px] leading-5.25 text-muted-foreground">
-                                    Aucun débat à regarder pour le moment.
+                                    {t("agora.empty")}
                                 </p>
                             </section>
                         )}
@@ -171,18 +174,18 @@ export function Agora({
                 <div
                     role="dialog"
                     aria-modal="true"
-                    aria-label="Les débats"
+                    aria-label={t("agora.title")}
                     data-sheet="true"
                     className="fixed inset-0 z-40 flex flex-col bg-card px-4.5 pt-17 pb-4.5 lg:hidden"
                 >
                     <div className="flex h-17 flex-none items-center justify-between">
                         <h2 className="font-heading text-balance text-[30px] font-bold leading-8.5 tracking-[-0.039em]">
-                            Les débats
+                            {t("agora.title")}
                         </h2>
                         <button
                             ref={sheetCloseRef}
                             type="button"
-                            aria-label="Fermer la liste"
+                            aria-label={t("agora.close")}
                             onClick={() => setListOpen(false)}
                             className="grid h-11 w-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >

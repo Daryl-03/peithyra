@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useDebateSession } from "../../hooks/use-debate-session";
 import type { DebateDetails } from "../../model/debate-details";
 import { DebateParticipants } from "../debate-participants";
@@ -12,11 +13,13 @@ export function DebateProposal({
     debate: DebateDetails;
     viewerId?: string;
 }) {
+    const t = useTranslations();
+
     const { debate, reload, failed } = useDebateSession(initial, false);
     if (debate.status === "CANCELED")
         return (
             <p aria-live="polite" className="py-8">
-                Ce débat a été annulé.
+                {t("debate.canceledBody")}
             </p>
         );
     return (
@@ -40,11 +43,11 @@ export function DebateProposal({
             />
             {failed && (
                 <p role="alert" className="text-sm text-destructive">
-                    Actualisation du débat impossible.
+                    {t("participation.refreshError")}
                 </p>
             )}
             <p className="max-w-81.5 text-sm leading-5 font-medium text-muted-foreground md:max-w-178">
-                Discute les idées et respecte ton interlocuteur.
+                {t("participation.respect")}
             </p>
         </section>
     );

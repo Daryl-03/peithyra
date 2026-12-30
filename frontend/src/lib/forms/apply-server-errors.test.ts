@@ -1,5 +1,6 @@
 import type { UseFormSetError } from "react-hook-form";
 import { describe, expect, test, vi } from "vitest";
+import fr from "@/i18n/messages/fr.json";
 import { applyServerErrors } from "./apply-server-errors";
 
 type Values = { proposition: string; description: string };
@@ -8,12 +9,19 @@ const fields = ["proposition", "description"] as const;
 describe("applyServerErrors", () => {
     test("uses the first message per field and focuses only the first invalid field", () => {
         const setError = vi.fn<UseFormSetError<Values>>();
-        applyServerErrors<Values>(setError, fields, {
-            validationErrors: {
-                proposition: { _errors: ["Titre invalide", "Autre erreur"] },
-                description: { _errors: ["Description invalide"] },
+        applyServerErrors<Values>(
+            setError,
+            fields,
+            {
+                validationErrors: {
+                    proposition: {
+                        _errors: ["Titre invalide", "Autre erreur"],
+                    },
+                    description: { _errors: ["Description invalide"] },
+                },
             },
-        });
+            fr.errors.network,
+        );
         expect(setError.mock.calls).toEqual([
             [
                 "proposition",
@@ -30,13 +38,18 @@ describe("applyServerErrors", () => {
 
     test("skips fields without errors and preserves focus for the first actual error", () => {
         const setError = vi.fn<UseFormSetError<Values>>();
-        applyServerErrors<Values>(setError, fields, {
-            validationErrors: {
-                proposition: { _errors: [] },
-                description: { _errors: ["Description invalide"] },
-                _errors: ["Erreur globale"],
+        applyServerErrors<Values>(
+            setError,
+            fields,
+            {
+                validationErrors: {
+                    proposition: { _errors: [] },
+                    description: { _errors: ["Description invalide"] },
+                    _errors: ["Erreur globale"],
+                },
             },
-        });
+            fr.errors.network,
+        );
         expect(setError.mock.calls).toEqual([
             [
                 "description",
@@ -49,7 +62,12 @@ describe("applyServerErrors", () => {
 
     test("does not invent a global error for an empty validation result", () => {
         const setError = vi.fn<UseFormSetError<Values>>();
-        applyServerErrors<Values>(setError, fields, { validationErrors: {} });
+        applyServerErrors<Values>(
+            setError,
+            fields,
+            { validationErrors: {} },
+            fr.errors.network,
+        );
         expect(setError).not.toHaveBeenCalled();
     });
 
@@ -67,7 +85,7 @@ describe("applyServerErrors", () => {
         message,
     }) => {
         const setError = vi.fn<UseFormSetError<Values>>();
-        applyServerErrors<Values>(setError, fields, error);
+        applyServerErrors<Values>(setError, fields, error, fr.errors.network);
         expect(setError).toHaveBeenCalledExactlyOnceWith("root.server", {
             type: "server",
             message,

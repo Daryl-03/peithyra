@@ -1,8 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export function DebatesLink({ className }: { className?: string }) {
+    const t = useTranslations();
+
     return (
         <Link
             href="/agora"
@@ -19,7 +22,7 @@ export function DebatesLink({ className }: { className?: string }) {
                 width={18}
                 height={18}
             />
-            Tous les débats
+            {t("nav.all")}
             <Image
                 src="/peithyra/icons/down.svg"
                 alt=""

@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { backendFetch } from "@/lib/apis/backend-fetch";
+import { inLocale } from "@/test/intl";
 import { createProfile } from "./create-profile";
 
 vi.mock("@/lib/apis/backend-fetch", () => ({ backendFetch: vi.fn() }));
@@ -33,10 +34,13 @@ afterEach(() => {
 });
 
 describe("createProfile", () => {
-    test("posts the trimmed username, revalidates the layout and redirects on success", async () => {
+    test.each([
+        "en",
+        "fr",
+    ] as const)("posts the trimmed username, revalidates the layout and redirects in %s", async (locale) => {
         fetchMock.mockResolvedValue(new Response(null, { status: 201 }));
         await expect(
-            createProfile({ username: "  Camille  " }),
+            inLocale(locale, () => createProfile({ username: "  Camille  " })),
         ).rejects.toThrow("NEXT_REDIRECT");
 
         expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
@@ -54,7 +58,7 @@ describe("createProfile", () => {
         const body = fetchMock.mock.calls[0][1]?.body as URLSearchParams;
         expect(body.toString()).toBe("username=Camille");
         expect(revalidatePath).toHaveBeenCalledExactlyOnceWith("/", "layout");
-        expect(redirect).toHaveBeenCalledExactlyOnceWith("/agora");
+        expect(redirect).toHaveBeenCalledExactlyOnceWith(`/${locale}/agora`);
         expect(
             vi.mocked(revalidatePath).mock.invocationCallOrder[0],
         ).toBeLessThan(vi.mocked(redirect).mock.invocationCallOrder[0]);
@@ -70,13 +74,22 @@ describe("createProfile", () => {
         expect(redirect).not.toHaveBeenCalled();
     });
 
-    test("exposes the intended conflict message without redirecting", async () => {
+    test.each([
+        "en",
+        "fr",
+    ] as const)("shows the profile conflict in %s without redirecting", async (locale) => {
         fetchMock.mockResolvedValue(
             Response.json({ code: "PROFILE_CONFLICT" }, { status: 409 }),
         );
-        expect(await createProfile({ username: "Camille" })).toEqual({
+        expect(
+            await inLocale(locale, () =>
+                createProfile({ username: "Camille" }),
+            ),
+        ).toEqual({
             serverError:
-                "Ce pseudo ou ce compte est déjà enregistré. Essayez un autre pseudo ou revenez aux débats.",
+                locale === "en"
+                    ? "This username or account is already registered. Try another name or go back to the debates."
+                    : "Ce pseudo ou ce compte est déjà enregistré. Essayez un autre pseudo ou revenez aux débats.",
         });
         expect(revalidatePath).not.toHaveBeenCalled();
         expect(redirect).not.toHaveBeenCalled();

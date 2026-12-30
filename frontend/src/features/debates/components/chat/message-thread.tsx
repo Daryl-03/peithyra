@@ -1,15 +1,12 @@
+import { useFormatter, useTranslations } from "next-intl";
 import { memo, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { DebateSession } from "../../hooks/use-debate-session";
 import type { Message } from "../../model/conversation";
 import type { ParticipantDetails } from "../../model/debate-details";
-import { sideLabels } from "../../model/debate-side";
 import { MessageReactions } from "./message-reactions";
 
-const clock = new Intl.DateTimeFormat("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit",
-});
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function MessageThread({
     session,
@@ -22,6 +19,8 @@ export function MessageThread({
     composing: boolean;
     children?: ReactNode;
 }) {
+    const t = useTranslations();
+
     const { debate, history } = session;
     const { messages, loading, error, loadOlder } = history;
     const list = useRef<HTMLDivElement>(null);
@@ -84,7 +83,7 @@ export function MessageThread({
             <div
                 ref={list}
                 role="log"
-                aria-label="Discussion"
+                aria-label={t("chat.thread")}
                 aria-live={done ? "off" : "polite"}
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to scroll the transcript.
                 tabIndex={0}
@@ -112,13 +111,13 @@ export function MessageThread({
                         role="alert"
                         className="text-center text-sm text-muted-foreground"
                     >
-                        Chargement des messages impossible.{" "}
+                        {t("chat.failed")}{" "}
                         <button
                             type="button"
                             className="font-semibold underline"
                             onClick={() => void history.retry()}
                         >
-                            Réessayer
+                            {t("common.retry")}
                         </button>
                     </p>
                 ) : (
@@ -129,17 +128,17 @@ export function MessageThread({
                             disabled={loading}
                             onClick={previous}
                         >
-                            {loading ? "Chargement…" : "Messages précédents"}
+                            {loading ? t("common.loading") : t("chat.previous")}
                         </button>
                     )
                 )}
                 {!messages.length && !error && (
                     <p className="py-8 text-center text-sm text-muted-foreground">
                         {loading
-                            ? "Chargement des messages…"
+                            ? t("chat.loading")
                             : done
-                              ? "Aucun message dans ce débat."
-                              : "La discussion va commencer."}
+                              ? t("chat.empty")
+                              : t("chat.starting")}
                     </p>
                 )}
                 {messages.map((message) => (
@@ -167,7 +166,7 @@ export function MessageThread({
                         setUnread(false);
                     }}
                 >
-                    {done ? "Fin du débat ↓" : "Nouveaux messages ↓"}
+                    {done ? t("chat.end") : t("chat.latest")}
                 </button>
             )}
         </div>
@@ -190,6 +189,9 @@ const MessageRow = memo(function MessageRow({
     connected: boolean;
     onSelect: DebateSession["history"]["select"];
 }) {
+    const t = useTranslations();
+
+    const format = useFormatter();
     const against = user?.side === "AGAINST";
     const bubble = (
         <div
@@ -209,18 +211,22 @@ const MessageRow = memo(function MessageRow({
                 )}
             >
                 <strong className="min-w-0 tracking-[-0.014em] lg:text-[15px]">
-                    {user?.username ?? "Participant"}
+                    {user?.username ?? t("common.participant")}
                 </strong>
                 {user && (
                     <span className="shrink-0 text-[13px] lg:text-sm">
-                        {sideLabels[user.side]}
+                        {t(`side.${user.side}`)}
                     </span>
                 )}
                 <time
                     dateTime={message.createdAt}
                     className="ml-auto shrink-0 pl-1 text-xs text-muted-foreground lg:text-[13px]"
                 >
-                    {clock.format(new Date(message.createdAt))}
+                    {format.dateTime(new Date(message.createdAt), {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        timeZone,
+                    })}
                 </time>
             </div>
             <p

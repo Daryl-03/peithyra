@@ -3,6 +3,8 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
+import { getPathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { ApiError } from "@/lib/apis/api-error";
 import { getAuthenticatedJsonWithHeaders } from "@/lib/apis/backend-fetch";
 import { logUnexpected } from "@/lib/apis/diagnostics";
@@ -43,13 +45,20 @@ export async function getCurrentProfile(): Promise<ProfileState> {
     }
 }
 
-export async function requireOnboardedUser() {
+export async function requireOnboardedUser(locale?: Locale) {
     await connection();
 
     const result = await getCurrentProfile();
 
     if (result.status === "unauthorized") redirect("/api/auth/login");
-    if (result.status === "missing") redirect("/onboarding");
+    if (result.status === "missing") {
+        // /api/auth/complete has no locale. Let the proxy resolve it there.
+        redirect(
+            locale
+                ? getPathname({ href: "/onboarding", locale })
+                : "/onboarding",
+        );
+    }
     if (result.status === "ready") return result.profile;
 
     throw new Error("Unable to load the current profile");

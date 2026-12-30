@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
-import { type DebateOpinion, recallLabel } from "../../model/opinions";
+import { useTranslations } from "next-intl";
+import type { DebateOpinion } from "../../model/opinions";
 import { OpinionChoices } from "./opinion-dialog";
 
 export function DebateResult({
@@ -11,16 +12,18 @@ export function DebateResult({
     onOpinionChange: (opinion: DebateOpinion) => void;
     onReturn?: () => void;
 }) {
+    const t = useTranslations();
+
     if (!onReturn && !opinion.initial) return null;
     return (
         <div data-ui="status" className="mt-4 lg:mt-4.75">
             {opinion.initial ? (
                 <>
                     <h2 className="text-[20px] font-bold leading-6.5 tracking-[-0.01em] text-foreground lg:text-[22px] lg:leading-7">
-                        Et maintenant ?
+                        {t("opinion.now")}
                     </h2>
                     <p className="mt-1.5 text-[15px] leading-5.5 text-muted-foreground">
-                        {recallLabel(opinion.initial)}
+                        {t(`recall.${opinion.initial}`)}
                     </p>
                     <OpinionChoices
                         value={opinion.final}
@@ -30,7 +33,7 @@ export function DebateResult({
                                 final,
                             })
                         }
-                        label="Ton avis en fin de débat"
+                        label={t("opinion.final")}
                         variant="final"
                         className="mt-3"
                     />
@@ -39,21 +42,21 @@ export function DebateResult({
                             aria-hidden="true"
                             className="h-3.5 w-3.5 flex-none"
                         />
-                        Visible uniquement par toi
+                        {t("opinion.private")}
                     </p>
                 </>
             ) : null}
             {onReturn && (
                 <div className="flex items-center justify-between gap-4">
                     <p className="text-[16px] font-bold leading-5.5 text-foreground">
-                        Fin du débat
+                        {t("opinion.end")}
                     </p>
                     <button
                         type="button"
                         onClick={onReturn}
                         className="-my-2.5 min-h-11 rounded-lg text-[16px] font-semibold leading-5.5 text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                        Retour aux débats
+                        {t("opinion.back")}
                     </button>
                 </div>
             )}

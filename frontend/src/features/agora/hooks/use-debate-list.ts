@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { toDebateSummary } from "@/features/debates/api/debate-mapper";
 import {
@@ -16,6 +17,8 @@ import { useDebateSelection } from "./use-debate-selection";
 const TABS: DebateTab[] = ["live", "join", "done"];
 
 export function useDebateList(initialData: AgoraData) {
+    const t = useTranslations();
+
     const [feed, setFeed] = useState(initialData.debates);
     const [nextPage, setNextPage] = useState(initialData.nextPageIndex);
     useEffect(() => {
@@ -59,12 +62,15 @@ export function useDebateList(initialData: AgoraData) {
     const notices: string[] = [];
     if (selection.notice && !selection.retry) notices.push(selection.notice);
     if (nextPage !== null) {
-        notices.push(`${feed.length} débats sur ${initialData.total} chargés.`);
-        if (query?.trim())
-            notices.push("La recherche porte sur les débats chargés.");
+        notices.push(
+            t("agora.progress", {
+                count: feed.length,
+                total: initialData.total,
+            }),
+        );
+        if (query?.trim()) notices.push(t("agora.scope"));
     }
-    if (loading === "error")
-        notices.push("Le chargement de la suite a échoué. Réessayez.");
+    if (loading === "error") notices.push(t("agora.moreError"));
 
     async function loadMore() {
         if (nextPage === null || loading === "loading") return;

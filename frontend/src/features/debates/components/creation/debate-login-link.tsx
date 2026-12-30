@@ -1,6 +1,7 @@
 "use client";
 
 import { LoginLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { useLocale } from "next-intl";
 import type { MouseEvent, ReactNode } from "react";
 import {
     clearCreationIntent,
@@ -24,8 +25,10 @@ export function CreateDebateLink({
     proposition,
     ...props
 }: LinkProps & { proposition?: string }) {
+    const locale = useLocale();
     return (
         <LoginLink
+            authUrlParams={{ lang: locale }}
             {...props}
             onClick={(event) => {
                 if (sameTab(event)) saveCreationIntent({ proposition });
@@ -35,8 +38,10 @@ export function CreateDebateLink({
 }
 
 export function SignInLink(props: LinkProps) {
+    const locale = useLocale();
     return (
         <LoginLink
+            authUrlParams={{ lang: locale }}
             {...props}
             onClick={(event) => {
                 // An ordinary sign-in cancels an abandoned creation attempt.

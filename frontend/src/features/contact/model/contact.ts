@@ -1,28 +1,25 @@
 import { z } from "zod";
+import type { Translator } from "@/i18n/translator";
 
-export const reasons = {
-    question: "Poser une question",
-    bug: "Signaler un bug",
-    idea: "Proposer une idée",
-    other: "Autre",
-} as const;
+export const reasons = ["question", "bug", "idea", "other"] as const;
 
-export const contactSchema = z.object({
-    reason: z.enum(["question", "bug", "idea", "other"], "Choisis un motif."),
-    email: z
-        .string()
-        .trim()
-        .pipe(
-            z
-                .email("Indique une adresse e-mail valide.")
-                .max(254, "Cette adresse e-mail est trop longue."),
-        ),
-    message: z
-        .string()
-        .trim()
-        .min(1, "Écris ton message avant de l’envoyer.")
-        .max(4000, "Ton message doit faire 4 000 caractères au maximum."),
-    website: z.string().max(0),
-});
+export const getContactSchema = (t: Translator) =>
+    z.object({
+        reason: z.enum(reasons, t("validation.reason")),
+        email: z
+            .string()
+            .trim()
+            .pipe(
+                z
+                    .email(t("validation.email"))
+                    .max(254, t("validation.longEmail")),
+            ),
+        message: z
+            .string()
+            .trim()
+            .min(1, t("validation.message"))
+            .max(4000, t("validation.longMessage")),
+        website: z.string().max(0),
+    });
 
-export type ContactInput = z.infer<typeof contactSchema>;
+export type ContactInput = z.infer<ReturnType<typeof getContactSchema>>;

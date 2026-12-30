@@ -1,11 +1,8 @@
-import {
-    act,
-    cleanup,
-    fireEvent,
-    render,
-    screen,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { beginLanguageChange } from "@/i18n/language-draft";
+import type { Locale } from "@/i18n/routing";
+import { render } from "@/test/render";
 import { MessageComposer } from "./message-composer";
 
 const { sendMessage, endTurn } = vi.hoisted(() => ({
@@ -14,24 +11,37 @@ const { sendMessage, endTurn } = vi.hoisted(() => ({
 }));
 vi.mock("../../actions/live-debate", () => ({ sendMessage, endTurn }));
 
-function setup() {
+function setup({
+    locale = "fr",
+    debateId = "id",
+    turnNumber = 2,
+    interventionNumber = 2,
+    deadline = Date.now() + 1000,
+}: {
+    locale?: Locale;
+    debateId?: string;
+    turnNumber?: number;
+    interventionNumber?: number;
+    deadline?: number;
+} = {}) {
     const turn = {
-        turnNumber: 2,
-        interventionNumber: 2,
+        turnNumber,
+        interventionNumber,
         startedAt: new Date().toISOString(),
     };
     const onHandover = vi.fn();
     const onSent = vi.fn();
     const view = render(
         <MessageComposer
-            debateId="id"
+            debateId={debateId}
             turn={turn}
-            deadline={Date.now() + 1000}
+            deadline={deadline}
             offset={0}
-            expired={false}
+            expired={deadline <= Date.now()}
             onSent={onSent}
             onHandover={onHandover}
         />,
+        locale,
     );
     return {
         ...view,
@@ -41,8 +51,12 @@ function setup() {
             fireEvent.change(screen.getByRole("textbox"), {
                 target: { value },
             }),
-        pass: screen.getByRole("button", { name: "Passer la parole" }),
-        send: screen.getByRole("button", { name: "Envoyer" }),
+        pass: screen.getByRole("button", {
+            name: locale === "fr" ? "Passer la parole" : "Pass the turn",
+        }),
+        send: screen.getByRole("button", {
+            name: locale === "fr" ? "Envoyer" : "Send",
+        }),
     };
 }
 beforeEach(() => {
@@ -116,6 +130,75 @@ test("une tentative manuelle non confirmée n’est pas répétée à l’éché
         fireEvent.click(send);
     });
     expect(screen.getByRole("alert").textContent).toContain("non confirmé");
+    await act(() => vi.advanceTimersByTimeAsync(1200));
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+});
+
+test("le changement de langue conserve la dernière saisie et une seule échéance", async () => {
+    const deadline = Date.now() + 1000;
+    const source = setup({ deadline });
+    source.write("Début");
+    beginLanguageChange("en");
+    source.write("Début de réponse…");
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    source.unmount();
+    setup({ locale: "en", deadline });
+    expect(screen.getByRole("textbox")).toHaveProperty(
+        "value",
+        "Début de réponse…",
+    );
+    await act(() => vi.advanceTimersByTimeAsync(599));
+    expect(sendMessage).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    expect(sendMessage).toHaveBeenCalledExactlyOnceWith({
+        debateId: "id",
+        content: "Début de réponse…",
+    });
+    expect(screen.getByRole("textbox")).toHaveProperty("value", "");
+});
+
+test.each([
+    { debateId: "different" },
+    { turnNumber: 3 },
+    { interventionNumber: 4 },
+    { deadline: 0 },
+])("aucun brouillon ni envoi hors du créneau initial %j", async (change) => {
+    const source = setup();
+    source.write("Ce texte doit rester privé");
+    beginLanguageChange("en");
+    source.unmount();
+    setup({ locale: "en", ...change });
+    expect(screen.getByRole("textbox")).toHaveProperty("value", "");
+    await act(() => vi.advanceTimersByTimeAsync(1200));
+    expect(sendMessage).not.toHaveBeenCalled();
+});
+
+test("une tentative non confirmée reste éditable sans renvoi automatique après traduction", async () => {
+    sendMessage.mockRejectedValueOnce(new Error("network"));
+    const source = setup();
+    source.write("Réponse");
+    await act(async () => {
+        fireEvent.click(source.send);
+    });
+    beginLanguageChange("en");
+    source.unmount();
+    setup({ locale: "en" });
+    expect(screen.getByRole("textbox")).toHaveProperty("value", "Réponse");
+    expect(screen.getByRole("alert")).toBeTruthy();
+    await act(() => vi.advanceTimersByTimeAsync(1200));
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+});
+
+test("un message envoyé pendant la navigation ne réapparaît pas", async () => {
+    const source = setup();
+    source.write("Réponse");
+    beginLanguageChange("en");
+    await act(async () => {
+        fireEvent.click(source.send);
+    });
+    source.unmount();
+    setup({ locale: "en" });
+    expect(screen.getByRole("textbox")).toHaveProperty("value", "");
     await act(() => vi.advanceTimersByTimeAsync(1200));
     expect(sendMessage).toHaveBeenCalledTimes(1);
 });

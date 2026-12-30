@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useDebateSession } from "../../hooks/use-debate-session";
 import { useTurnClock } from "../../hooks/use-turn-clock";
@@ -83,6 +83,8 @@ function Session({
     viewerId?: string;
     agora?: AgoraControls;
 }) {
+    const t = useTranslations();
+
     const router = useRouter();
     const session = useDebateSession(initial);
     const { debate, history } = session;
@@ -125,7 +127,7 @@ function Session({
     if (status === "CANCELED")
         return (
             <p aria-live="polite" className="p-8 text-center">
-                Ce débat a été annulé.
+                {t("debate.canceledBody")}
             </p>
         );
     if (
@@ -166,13 +168,13 @@ function Session({
                     role="alert"
                     className="mt-3 text-center text-sm text-muted-foreground"
                 >
-                    Actualisation impossible.{" "}
+                    {t("viewer.refreshError")}{" "}
                     <button
                         className="underline"
                         type="button"
                         onClick={() => void session.reload()}
                     >
-                        Réessayer
+                        {t("common.retry")}
                     </button>
                 </p>
             )}
@@ -184,8 +186,7 @@ function Session({
                     {status === "WAITING_FOR_READY" && (
                         <div className="mt-4 text-center">
                             <p className="py-6 text-sm text-muted-foreground">
-                                Le débat commencera quand les deux participants
-                                seront prêts.
+                                {t("participation.waitingForBoth")}
                             </p>
                             <Link
                                 prefetch={false}
@@ -197,8 +198,8 @@ function Session({
                                 className="inline-flex min-h-11 items-center rounded-[10px] border px-4 text-sm font-semibold hover:border-muted-foreground"
                             >
                                 {member
-                                    ? "Entrer dans la salle"
-                                    : "Voir la fiche du débat"}
+                                    ? t("participation.enter")
+                                    : t("viewer.detail")}
                             </Link>
                         </div>
                     )}
@@ -264,15 +265,17 @@ function Session({
                                         />
                                     )}
                                     {seconds === 0
-                                        ? "Passage de parole…"
+                                        ? t("viewer.passing")
                                         : user
-                                          ? `${user.username} a la parole`
-                                          : "En attente du tour…"}
+                                          ? t("viewer.speaking", {
+                                                name: user.username,
+                                            })
+                                          : t("viewer.waiting")}
                                 </span>
                                 {agora && !member && (
                                     <button
                                         type="button"
-                                        aria-label="Donner mon avis sur ce direct"
+                                        aria-label={t("opinion.prompt")}
                                         onClick={() => setOpinionOpen(true)}
                                         className="inline-flex shrink-0 items-center gap-1.5 font-bold text-foreground"
                                     >
@@ -283,7 +286,7 @@ function Session({
                                             height={15}
                                             alt=""
                                         />
-                                        Mon avis
+                                        {t("opinion.mine")}
                                     </button>
                                 )}
                             </div>

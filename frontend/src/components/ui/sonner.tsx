@@ -7,14 +7,17 @@ import {
     OctagonXIcon,
     TriangleAlertIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
+    const t = useTranslations();
     const { theme = "system" } = useTheme();
 
     return (
         <Sonner
+            containerAriaLabel={t("common.notifications")}
             theme={theme as ToasterProps["theme"]}
             className="toaster group"
             icons={{

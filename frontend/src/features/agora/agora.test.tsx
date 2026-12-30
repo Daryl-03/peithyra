@@ -2,14 +2,14 @@ import {
     act,
     cleanup,
     fireEvent,
-    render,
     screen,
     within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import AgoraLoading from "@/app/agora/loading";
+import AgoraLoading from "@/app/[locale]/agora/loading";
 import type { DebateDetails } from "@/features/debates/model/debate-details";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
+import { render } from "@/test/render";
 import { loadDebatesPage } from "./actions/load-debates-page";
 import { Agora } from "./components/agora";
 import { AgoraError } from "./components/agora-error";
@@ -28,7 +28,8 @@ vi.mock("@/features/debates/hooks/use-message-history", () => ({
 }));
 const navigate = vi.hoisted(() => vi.fn());
 const refresh = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("next/navigation")>()),
     usePathname: () => "/",
     useSearchParams: () => new URLSearchParams(),
     useRouter: () => ({ refresh, push: navigate, replace: navigate }),
@@ -50,7 +51,7 @@ test("Chargement de l’Agora — le retour à l’accueil reste accessible et l
         screen
             .getByRole("link", { name: "Peithyra, accueil" })
             .getAttribute("href"),
-    ).toBe("/");
+    ).toBe("/fr");
     const main = within(screen.getByRole("main"));
     expect(main.getByRole("status").textContent).toMatch(
         /Chargement des débats/,
@@ -89,7 +90,7 @@ function detail(row: DebateSummary): DebateDetails {
 
 const fetchDetail = vi.fn<typeof fetch>();
 beforeEach(() => {
-    window.history.replaceState(null, "", "/agora");
+    window.history.replaceState(null, "", "/fr/agora");
     vi.stubGlobal("fetch", fetchDetail.mockReset());
 });
 
@@ -124,7 +125,7 @@ test("une place libre affiche le temps par réponse et un lien vers la fiche", (
         screen
             .getByRole("link", { name: "Voir la proposition" })
             .getAttribute("href"),
-    ).toBe(`/debates/${first.id}`);
+    ).toBe(`/fr/debates/${first.id}`);
 });
 
 test("une fiche sans détail ne présente aucun format inventé", () => {
@@ -263,7 +264,7 @@ test("l’historique restaure le choix initial sans ajouter une entrée", async 
     render(<Agora authenticated={false} initialData={view} />);
     clickRow(second);
     await screen.findByText("Mon avis");
-    window.history.replaceState(null, "", "/agora");
+    window.history.replaceState(null, "", "/fr/agora");
     fireEvent(window, new PopStateEvent("popstate"));
     await screen.findByText("Mon avis");
     expect(fetchDetail).toHaveBeenLastCalledWith(
@@ -274,7 +275,7 @@ test("l’historique restaure le choix initial sans ajouter une entrée", async 
 });
 
 test("revenir d’une autre page restaure le choix qui a suivi le rendu serveur", async () => {
-    window.history.replaceState(null, "", `/agora?debate=${second.id}`);
+    window.history.replaceState(null, "", `/fr/agora?debate=${second.id}`);
     fetchDetail.mockResolvedValueOnce(Response.json(detail(second)));
     render(<Agora authenticated={false} initialData={view} />);
     await screen.findByText("Mon avis");
@@ -288,7 +289,7 @@ test("revenir d’une autre page restaure le choix qui a suivi le rendu serveur"
 });
 
 test("l’hydratation conserve le repli du serveur pour un lien indisponible", () => {
-    window.history.replaceState(null, "", `/agora?debate=${second.id}`);
+    window.history.replaceState(null, "", `/fr/agora?debate=${second.id}`);
     render(
         <Agora
             authenticated={false}
@@ -369,7 +370,7 @@ test("un débat en préparation est visible et consultable dans En direct", () =
         screen
             .getByRole("link", { name: "Voir la fiche du débat" })
             .getAttribute("href"),
-    ).toBe(`/debates/${ready.id}`);
+    ).toBe(`/fr/debates/${ready.id}`);
     expect(screen.queryByText(/Aucun débat/)).toBeNull();
     expect(screen.queryByText("Mon avis")).toBeNull();
     expect(screen.getByText("Lancer un débat")).toBeTruthy();

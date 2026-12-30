@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
-
 import { ArrowRight, LoaderCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
+import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -15,16 +16,26 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useLanguageDraft } from "@/i18n/language-draft";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import { createProfile } from "../actions/create-profile";
-import { onboardingFormSchema } from "../model/onboarding-schema";
+import { getOnboardingFormSchema } from "../model/onboarding-schema";
 
 export function OnboardingForm() {
+    const t = useTranslations();
+
+    const onboardingFormSchema = useMemo(() => getOnboardingFormSchema(t), [t]);
     const form = useForm<z.infer<typeof onboardingFormSchema>>({
         resolver: zodResolver(onboardingFormSchema),
         defaultValues: { username: "" },
         mode: "onBlur",
     });
+    useLanguageDraft(
+        "onboarding",
+        () => form.getValues(),
+        (values) => form.reset(values),
+    );
+    const locale = useLocale();
     const username = form.watch("username");
     const { executeAsync, isPending } = useAction(createProfile, {
         onError: ({ error }) => {
@@ -32,6 +43,7 @@ export function OnboardingForm() {
                 form.setError,
                 onboardingFormSchema.keyof().options,
                 error,
+                t("errors.network"),
             );
         },
     });
@@ -53,14 +65,14 @@ export function OnboardingForm() {
                     aria-hidden="true"
                     className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-medium text-secondary-foreground"
                 >
-                    {username.slice(0, 2).toLocaleUpperCase("fr") || "P"}
+                    {username.slice(0, 2).toLocaleUpperCase(locale) || "P"}
                 </div>
                 <div className="min-w-0">
                     <p className="wrap-break-word text-sm font-medium">
-                        {username || "Votre pseudo"}
+                        {username || t("profile.name")}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                        Votre identité dans les débats
+                        {t("profile.identity")}
                     </p>
                 </div>
             </div>
@@ -73,7 +85,7 @@ export function OnboardingForm() {
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor="username">
-                                    Votre pseudo
+                                    {t("profile.name")}
                                 </FieldLabel>
                                 <Input
                                     {...field}
@@ -86,7 +98,7 @@ export function OnboardingForm() {
                                             : undefined
                                     }
                                     readOnly={pending}
-                                    placeholder="ex. Camille"
+                                    placeholder={t("profile.example")}
                                     autoComplete="off"
                                     required
                                 />
@@ -123,19 +135,19 @@ export function OnboardingForm() {
                             aria-hidden="true"
                             className="animate-spin"
                         />
-                        Création du profil…
+                        {t("profile.creating")}
                     </>
                 ) : (
                     <>
-                        Rejoindre Peithyra
+                        {t("profile.join")}
                         <ArrowRight aria-hidden="true" />
                     </>
                 )}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
-                Ce n’est pas votre compte ?{" "}
+                {t("profile.wrongAccount")}{" "}
                 <LogoutLink className="text-foreground underline underline-offset-4">
-                    Se déconnecter
+                    {t("nav.logout")}
                 </LogoutLink>
             </p>
         </form>

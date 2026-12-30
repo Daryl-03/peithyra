@@ -1,8 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { inLocale } from "@/test/intl";
 import { DebateSide } from "../model/debate-side";
 import { createDebate } from "./create-debate";
+import { joinDebate } from "./join-debate";
+import { leaveDebate } from "./leave-debate";
 
 const getAccessTokenRaw = vi.hoisted(() => vi.fn());
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -49,15 +52,20 @@ afterEach(() => {
 });
 
 describe("createDebate", () => {
-    test("posts validated JSON and redirects to the created debate", async () => {
+    test.each([
+        "en",
+        "fr",
+    ] as const)("posts validated JSON and redirects to the created debate in %s", async (locale) => {
         const debate = { id: "debate-1", ...input };
         fetchMock.mockResolvedValue(Response.json(debate));
 
         await expect(
-            createDebate({
-                ...input,
-                proposition: `  ${input.proposition}  `,
-            }),
+            inLocale(locale, () =>
+                createDebate({
+                    ...input,
+                    proposition: `  ${input.proposition}  `,
+                }),
+            ),
         ).rejects.toThrow("NEXT_REDIRECT");
 
         expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
@@ -72,7 +80,25 @@ describe("createDebate", () => {
         const headers = fetchMock.mock.calls[0][1]?.headers as Headers;
         expect(headers.get("Content-Type")).toBe("application/json");
         expect(headers.get("Authorization")).toBe("Bearer test-token");
-        expect(redirect).toHaveBeenCalledExactlyOnceWith("/debates/debate-1");
+        expect(redirect).toHaveBeenCalledExactlyOnceWith(
+            `/${locale}/debates/debate-1`,
+        );
+        expect(revalidatePath).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        "en",
+        "fr",
+    ] as const)("keeps the %s prefix when onboarding is required", async (locale) => {
+        fetchMock.mockResolvedValueOnce(
+            Response.json({ code: "ONBOARDING_REQUIRED" }, { status: 403 }),
+        );
+        await expect(
+            inLocale(locale, () => createDebate(input)),
+        ).rejects.toThrow("NEXT_REDIRECT");
+        expect(redirect).toHaveBeenCalledExactlyOnceWith(
+            `/${locale}/onboarding`,
+        );
         expect(revalidatePath).not.toHaveBeenCalled();
     });
 
@@ -97,13 +123,12 @@ describe("createDebate", () => {
         expect(revalidatePath).not.toHaveBeenCalled();
     });
 
-    test.each([
-        [401, "UNAUTHORIZED", "/api/auth/login"],
-        [403, "ONBOARDING_REQUIRED", "/onboarding"],
-    ] as const)("redirects on HTTP %i with %s", async (status, code, location) => {
-        fetchMock.mockResolvedValueOnce(Response.json({ code }, { status }));
+    test("redirects to login on HTTP 401", async () => {
+        fetchMock.mockResolvedValueOnce(
+            Response.json({ code: "UNAUTHORIZED" }, { status: 401 }),
+        );
         await expect(createDebate(input)).rejects.toThrow("NEXT_REDIRECT");
-        expect(redirect).toHaveBeenCalledExactlyOnceWith(location);
+        expect(redirect).toHaveBeenCalledExactlyOnceWith("/api/auth/login");
         expect(revalidatePath).not.toHaveBeenCalled();
     });
 
@@ -155,5 +180,39 @@ describe("createDebate", () => {
             }),
         );
         expect(revalidatePath).not.toHaveBeenCalled();
+    });
+});
+
+describe.each(["en", "fr"] as const)("debate actions in %s", (locale) => {
+    const debateId = "00000000-0000-4000-8000-000000000001";
+    const join = () => joinDebate({ debateId, side: DebateSide.Against });
+
+    test("joining opens the live room", async () => {
+        fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+        await expect(inLocale(locale, join)).rejects.toThrow("NEXT_REDIRECT");
+        expect(redirect).toHaveBeenCalledExactlyOnceWith(
+            `/${locale}/debates/${debateId}/live`,
+        );
+    });
+
+    test("leaving returns to the Agora", async () => {
+        fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+        await expect(
+            inLocale(locale, () => leaveDebate({ debateId })),
+        ).rejects.toThrow("NEXT_REDIRECT");
+        expect(redirect).toHaveBeenCalledExactlyOnceWith(`/${locale}/agora`);
+    });
+
+    test("an ongoing debate produces a localized message without redirecting", async () => {
+        fetchMock.mockResolvedValueOnce(
+            Response.json({ code: "DEBATE_ALREADY_ONGOING" }, { status: 409 }),
+        );
+        expect(await inLocale(locale, join)).toEqual({
+            serverError:
+                locale === "en"
+                    ? "You’re already in a debate. Finish it before starting another."
+                    : "Tu participes déjà à un débat. Termine-le avant d’en lancer un autre.",
+        });
+        expect(redirect).not.toHaveBeenCalled();
     });
 });

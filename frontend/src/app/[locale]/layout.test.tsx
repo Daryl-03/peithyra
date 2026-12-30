@@ -9,6 +9,12 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Header } from "@/components/layout/header";
 import RootLayout from "./layout";
 
+vi.mock("next/navigation", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("next/navigation")>()),
+    usePathname: () => "/fr",
+    useRouter: () => ({}),
+}));
+
 function mockSystemTheme(initial: "light" | "dark") {
     const media = new EventTarget();
     const query = Object.assign(media, {
@@ -27,14 +33,17 @@ function mockSystemTheme(initial: "light" | "dark") {
     };
 }
 
-function mountPage(authenticated = false) {
+async function mountPage(authenticated = false) {
     render(
-        <RootLayout>
-            <Header
-                authenticated={authenticated}
-                username={authenticated ? "Camille" : undefined}
-            />
-        </RootLayout>,
+        await RootLayout({
+            params: Promise.resolve({ locale: "fr" }),
+            children: (
+                <Header
+                    authenticated={authenticated}
+                    username={authenticated ? "Camille" : undefined}
+                />
+            ),
+        }),
         { container: document },
     );
 }
@@ -64,13 +73,13 @@ function expectTheme(theme: "dark" | "light") {
 test.each([
     { authenticated: false, system: "dark", expected: "light" },
     { authenticated: true, system: "light", expected: "dark" },
-] as const)("le bouton change le thème dans les deux sens (membre : $authenticated)", ({
+] as const)("le bouton change le thème dans les deux sens (membre : $authenticated)", async ({
     authenticated,
     system,
     expected,
 }) => {
     mockSystemTheme(system);
-    mountPage(authenticated);
+    await mountPage(authenticated);
     expectTheme(system);
     expect(screen.queryByRole("combobox")).toBeNull();
     toggleTheme();
@@ -81,20 +90,20 @@ test.each([
     expect(localStorage.getItem("theme")).toBe(system);
 });
 
-test("le thème choisi est rétabli au rechargement même si le système reste clair", () => {
+test("le thème choisi est rétabli au rechargement même si le système reste clair", async () => {
     mockSystemTheme("light");
-    mountPage();
+    await mountPage();
     expectTheme("light");
     toggleTheme();
     expectTheme("dark");
     unmountPage();
-    mountPage();
+    await mountPage();
     expectTheme("dark");
 });
 
-test("sans choix manuel, le thème suit le système sans enregistrer de préférence", () => {
+test("sans choix manuel, le thème suit le système sans enregistrer de préférence", async () => {
     const changeSystemTheme = mockSystemTheme("light");
-    mountPage();
+    await mountPage();
     changeSystemTheme("dark");
     expectTheme("dark");
     changeSystemTheme("light");
@@ -102,9 +111,9 @@ test("sans choix manuel, le thème suit le système sans enregistrer de préfér
     expect(localStorage.getItem("theme")).toBeNull();
 });
 
-test("les changements du système ne remplacent pas le choix manuel", () => {
+test("les changements du système ne remplacent pas le choix manuel", async () => {
     const changeSystemTheme = mockSystemTheme("dark");
-    mountPage();
+    await mountPage();
     toggleTheme();
     expectTheme("light");
     changeSystemTheme("light");

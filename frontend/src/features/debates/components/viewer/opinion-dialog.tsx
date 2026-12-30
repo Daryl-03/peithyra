@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
     Dialog,
@@ -62,17 +63,17 @@ export function OpinionChoices({
     variant: "initial" | "final";
     className?: string;
 }) {
+    const t = useTranslations();
+
     const move = (direction: number) => {
-        const current = value
-            ? OPINION_CHOICES.findIndex((choice) => choice.id === value)
-            : -1;
+        const current = value ? OPINION_CHOICES.indexOf(value) : -1;
         const next =
             OPINION_CHOICES[
                 (current + direction + OPINION_CHOICES.length) %
                     OPINION_CHOICES.length
             ];
-        onChange(next.id);
-        return next.id;
+        onChange(next);
+        return next;
     };
     return (
         <div
@@ -94,35 +95,33 @@ export function OpinionChoices({
                     event.currentTarget.querySelectorAll<HTMLButtonElement>(
                         '[role="radio"]',
                     );
-                radios[
-                    OPINION_CHOICES.findIndex((c) => c.id === nextId)
-                ]?.focus();
+                radios[OPINION_CHOICES.indexOf(nextId)]?.focus();
             }}
         >
             {OPINION_CHOICES.map((choice) => {
-                const selected = value === choice.id;
+                const selected = value === choice;
                 return (
                     /* biome-ignore lint/a11y/useSemanticElements: the "radiogroup" pattern follows the APG (role=radio buttons, roaming tabindex, arrow keys handled); input[type=radio] would force restructuring the rendering measured and validated in steps A–C */
                     <button
-                        key={choice.id}
+                        key={choice}
                         type="button"
                         role="radio"
                         aria-checked={selected}
                         tabIndex={
-                            selected || (!value && choice.id === "FOR") ? 0 : -1
+                            selected || (!value && choice === "FOR") ? 0 : -1
                         }
-                        onClick={() => onChange(choice.id)}
+                        onClick={() => onChange(choice)}
                         className={cn(
                             "inline-flex min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] px-4 text-[15px] font-semibold leading-5 focus-visible:outline-2 focus-visible:outline-ring",
                             selected
                                 ? variant === "initial"
-                                    ? SELECTED_INITIAL[choice.id]
+                                    ? SELECTED_INITIAL[choice]
                                     : SELECTED_FINAL
                                 : "border-border bg-card text-foreground hover:border-muted-foreground",
                         )}
                     >
-                        <ChoiceMark choice={choice.id} />
-                        {choice.label}
+                        <ChoiceMark choice={choice} />
+                        {t(`side.${choice}`)}
                     </button>
                 );
             })}
@@ -151,6 +150,8 @@ export function OpinionDialog({
     onSave: (choice: OpinionChoice) => void;
     onErase: () => void;
 }) {
+    const t = useTranslations();
+
     const [draft, setDraft] = useState<OpinionChoice | null>(null);
 
     // On open, the saved choice is viewed, not edited in place.
@@ -168,7 +169,7 @@ export function OpinionDialog({
                     render={
                         <button
                             type="button"
-                            aria-label="Fermer"
+                            aria-label={t("common.close")}
                             className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >
                             <X aria-hidden="true" className="h-4 w-4" />
@@ -177,7 +178,7 @@ export function OpinionDialog({
                 />
                 <div>
                     <DialogTitle className="pr-10 text-[20px] font-bold leading-6.5 tracking-[-0.01em]">
-                        Et toi, tu en penses quoi ?
+                        {t("opinion.question")}
                     </DialogTitle>
                     <p className="mt-2 text-[15px] leading-5.5 text-muted-foreground">
                         {proposition}
@@ -186,7 +187,7 @@ export function OpinionDialog({
                 <OpinionChoices
                     value={draft}
                     onChange={setDraft}
-                    label="Ton avis sur la proposition"
+                    label={t("opinion.initial")}
                     variant="initial"
                 />
                 <div className="flex flex-col gap-1.5">
@@ -195,14 +196,14 @@ export function OpinionDialog({
                             aria-hidden="true"
                             className="h-3.5 w-3.5 flex-none"
                         />
-                        Avis privé · à revoir à la fin du débat
+                        {t("opinion.reminder")}
                     </p>
                     <p className="flex items-center gap-1.5 text-[13px] leading-4.5 text-muted-foreground">
                         <Lock
                             aria-hidden="true"
                             className="h-3.5 w-3.5 flex-none"
                         />
-                        Un rechargement de la page efface cet avis.
+                        {t("opinion.reload")}
                     </p>
                     {opinion.initial ? (
                         <p className="flex items-center gap-1.5 text-[13px] leading-4.5 text-muted-foreground">
@@ -210,7 +211,7 @@ export function OpinionDialog({
                                 aria-hidden="true"
                                 className="h-3.5 w-3.5 flex-none"
                             />
-                            La page doit rester ouverte pour comparer.
+                            {t("opinion.stay")}
                         </p>
                     ) : null}
                 </div>
@@ -224,7 +225,7 @@ export function OpinionDialog({
                             }}
                             className="min-h-11 rounded-[10px] px-3 text-[14px] font-semibold leading-5 text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:self-auto"
                         >
-                            Effacer mon avis
+                            {t("opinion.clear")}
                         </button>
                     ) : null}
                     <button
@@ -237,7 +238,7 @@ export function OpinionDialog({
                         }}
                         className="min-h-11 w-full rounded-[10px] bg-primary px-5 text-[15px] font-semibold leading-5 text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 lg:w-auto"
                     >
-                        Enregistrer mon avis
+                        {t("opinion.save")}
                     </button>
                 </div>
             </DialogContent>

@@ -1,55 +1,66 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { type Control, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import { useLanguageDraft } from "@/i18n/language-draft";
+import { Link } from "@/i18n/navigation";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import { cn } from "@/lib/utils";
 import { createDebate } from "../../actions/create-debate";
 import {
     type CreateDebateInput,
-    createDebateFormSchema,
     defaultCreateDebateValues,
+    getCreateDebateFormSchema,
 } from "../../model/create-debate-schema";
-import { DebateSide, sideLabels } from "../../model/debate-side";
+import { DebateSide } from "../../model/debate-side";
 import { consumeCreationIntent } from "./debate-creation-intent";
 import { DebateFormatFields } from "./debate-format-fields";
 import { DebatePreview } from "./debate-preview";
 import { DebateSideField } from "./debate-side-field";
 
 function MobileSummary({ control }: { control: Control<CreateDebateInput> }) {
+    const t = useTranslations();
+
     const selected = useWatch({ control, name: "side" });
     const available =
         selected === DebateSide.For ? DebateSide.Against : DebateSide.For;
     return (
         <p className="text-sm leading-5 text-muted-foreground lg:hidden">
-            La place « {sideLabels[available]} » sera ouverte. Le débat
-            commencera quand vous serez tous les deux prêts.
+            {t("create.free", { side: t(`side.${available}`) })}
         </p>
     );
 }
 
-const textFields = [
-    {
-        name: "proposition",
-        label: "Proposition",
-        placeholder: "L’idée que tu veux mettre en débat.",
-    },
-    {
-        name: "description",
-        label: "Contexte",
-        placeholder: "Explique en quelques phrases ce qui fait débat.",
-    },
-] as const;
-
 export function CreateDebateForm({ username }: { username: string }) {
+    const t = useTranslations();
+
+    const createDebateFormSchema = useMemo(
+        () => getCreateDebateFormSchema(t),
+        [t],
+    );
+    const textFields = [
+        {
+            name: "proposition",
+            label: t("create.topic"),
+            placeholder: t("create.topicHint"),
+        },
+        {
+            name: "description",
+            label: t("create.context"),
+            placeholder: t("create.contextHint"),
+        },
+    ] as const;
+
     const {
         register,
+        getValues,
+        reset,
         control,
         handleSubmit,
         setValue,
@@ -62,6 +73,12 @@ export function CreateDebateForm({ username }: { username: string }) {
         mode: "onBlur",
     });
 
+    useLanguageDraft(
+        `create:${username}`,
+        () => getValues(),
+        (values) => reset(values),
+    );
+
     useEffect(() => {
         const intent = consumeCreationIntent();
         if (intent?.proposition) setValue("proposition", intent.proposition);
@@ -73,6 +90,7 @@ export function CreateDebateForm({ username }: { username: string }) {
                 setError,
                 createDebateFormSchema.keyof().options,
                 error,
+                t("errors.network"),
             ),
     });
     const pending = isSubmitting || isPending;
@@ -90,7 +108,7 @@ export function CreateDebateForm({ username }: { username: string }) {
                 aria-busy={pending}
             >
                 <h1 className="text-[29px] leading-8.25 font-bold tracking-[-0.039em] lg:text-[36px] lg:leading-10.25">
-                    Lancer un débat
+                    {t("nav.start")}
                 </h1>
                 {textFields.map(({ name, label, placeholder }) => (
                     <Field
@@ -150,14 +168,14 @@ export function CreateDebateForm({ username }: { username: string }) {
                         }}
                         className="inline-flex min-h-10.5 items-center text-[15px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                        Annuler
+                        {t("common.cancel")}
                     </Link>
                     <Button
                         type="submit"
                         disabled={pending}
                         className="h-10.5 min-w-43 rounded-xl border-0 px-3 text-sm leading-5.25 font-semibold lg:h-11.5 lg:min-w-48.75 lg:px-4.5 lg:text-[15px]"
                     >
-                        {pending ? "Publication…" : "Publier la proposition"}
+                        {pending ? t("create.publishing") : t("create.publish")}
                     </Button>
                 </div>
             </form>
