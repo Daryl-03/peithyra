@@ -4,9 +4,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "frontend/**"
-      - ".github/workflows/frontend-ci.yml"
 
   push:
     branches:
@@ -21,8 +18,33 @@ permissions:
   contents: read
 
 jobs:
+  detect-changes:
+    name: Detect changes in frontend
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      contents: read
+    outputs:
+        frontend: ${{ steps.changes.outputs.frontend }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Detect changes in frontend
+        uses: dorny/paths-filter@v4
+        id: changes
+        with:
+            filters: |
+                frontend:
+                - 'frontend/**'
+                - '.github/workflows/frontend-ci.yml'
+
   build:
     name: Lint and build frontend
+    needs: detect-changes
+    if: ${{ !cancelled() && (needs.detect-changes.outputs.frontend == 'true' || github.event_name != 'pull_request')  }}
     runs-on: ubuntu-latest
 
     defaults:
