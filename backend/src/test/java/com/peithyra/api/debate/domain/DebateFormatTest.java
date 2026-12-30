@@ -16,4 +16,9 @@ public class DebateFormatTest {
     void shouldntAllowLowerThanMinimumSecondTimeLimit() {
         assertThrows(IllegalArgumentException.class, () -> new DebateFormat(3, 0));
     }
+
+    @Test
+    void shouldRejectZeroParticipantsPerSide() {
+        assertThrows(IllegalArgumentException.class, () -> new DebateFormat(3, 60, 0));
+    }
 }
