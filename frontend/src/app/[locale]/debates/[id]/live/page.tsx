@@ -13,12 +13,12 @@ export default async function DebateRoomPage({
 }: {
     params: Promise<{ id: string }>;
 }) {
-    const t = await getTranslations();
+    const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
 
     const id = debateIdSchema.safeParse((await params).id);
     if (!id.success) notFound();
     const [profile, debate] = await Promise.all([
-        requireOnboardedUser(),
+        requireOnboardedUser(locale),
         getDebateById(id.data).catch((error) => {
             unstable_rethrow(error);
             return null;
@@ -28,11 +28,11 @@ export default async function DebateRoomPage({
         redirect(
             getPathname({
                 href: `/debates/${id.data}`,
-                locale: await getLocale(),
+                locale,
             }),
         );
     if (debate?.status === "CANCELED")
-        redirect(getPathname({ href: "/agora", locale: await getLocale() }));
+        redirect(getPathname({ href: "/agora", locale }));
 
     return (
         <DebateRoom

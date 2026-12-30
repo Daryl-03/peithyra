@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Header } from "@/components/layout/header";
 import { CreateDebateForm } from "@/features/debates/components/creation/create-debate-form";
 import { DebatesLink } from "@/features/debates/components/debates-link";
@@ -7,9 +7,10 @@ import { pageMetadata } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 
 export default async function NewDebatePage() {
-    const t = await getTranslations();
-
-    const profile = await requireOnboardedUser();
+    const [t, profile] = await Promise.all([
+        getTranslations(),
+        getLocale().then(requireOnboardedUser),
+    ]);
     return (
         <div className="flex min-h-dvh w-full flex-col bg-card tracking-[-0.006em] md:bg-background">
             <Header

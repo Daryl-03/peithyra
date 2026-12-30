@@ -16,6 +16,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useLanguageDraft } from "@/i18n/language-draft";
 import { sendContact } from "../actions/send-contact";
 import { type ContactInput, getContactSchema, reasons } from "../model/contact";
 
@@ -34,6 +35,8 @@ export function ContactForm({ onSent }: { onSent: (email: string) => void }) {
     }));
     const {
         register,
+        getValues,
+        reset,
         handleSubmit,
         control,
         formState: { errors, isSubmitting },
@@ -43,6 +46,15 @@ export function ContactForm({ onSent }: { onSent: (email: string) => void }) {
     });
     const [failure, setFailure] = useState<"failed" | "limited" | null>(null);
     const lastAttempt = useRef<{ payload: string; id: string } | null>(null);
+    useLanguageDraft(
+        "contact",
+        () => ({ values: getValues(), attempt: lastAttempt.current }),
+        ({ values, attempt }) => {
+            reset(values);
+            lastAttempt.current = attempt;
+        },
+    );
+
     async function submit(input: ContactInput) {
         try {
             // Reuse the key if a response was lost and the visitor retries unchanged.

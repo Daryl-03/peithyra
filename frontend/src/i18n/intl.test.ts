@@ -1,8 +1,9 @@
 import { createTranslator } from "next-intl";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { getContactSchema } from "@/features/contact/model/contact";
 import { responseTimeLabel } from "@/features/debates/model/response-time";
 import { getOnboardingFormSchema } from "@/features/onboarding/model/onboarding-schema";
+import { inLocale } from "@/test/intl";
 import en from "./messages/en.json";
 import fr from "./messages/fr.json";
 import { pageMetadata } from "./metadata";
@@ -55,21 +56,25 @@ test("contact and profile validation use the chosen language", () => {
     ).toBe("Your username must be at least 5 characters long.");
 });
 
-test.each([
-    ["home", ""],
-    ["agora", "/agora"],
-    ["contact", "/contact"],
-] as const)("public metadata for %s uses absolute language URLs", async (page, path) => {
-    const origin = "https://peithyra.example";
-    vi.stubEnv("KINDE_SITE_URL", origin);
-    const metadata = await pageMetadata(page);
-    expect(metadata.alternates?.canonical?.toString()).toBe(
-        `${origin}/fr${path}`,
-    );
-    expect(metadata.alternates?.languages).toEqual({
-        fr: new URL(`/fr${path}`, origin),
-        en: new URL(`/en${path}`, origin),
-        "x-default": new URL(path || "/", origin),
+describe.each(["en", "fr"] as const)("metadata in %s", (locale) => {
+    const messages = { en, fr }[locale].metadata;
+    test.each([
+        ["home", ""],
+        ["agora", "/agora"],
+        ["contact", "/contact"],
+    ] as const)("provides a self-canonical URL and reciprocal links for %s", async (page, path) => {
+        const origin = "https://peithyra.example";
+        vi.stubEnv("KINDE_SITE_URL", origin);
+        const metadata = await inLocale(locale, () => pageMetadata(page));
+        expect(metadata.title).toBe(messages[page]);
+        expect(metadata.description).toBe(messages[`${page}Description`]);
+        expect(metadata.alternates?.canonical?.toString()).toBe(
+            `${origin}/${locale}${path}`,
+        );
+        expect(metadata.alternates?.languages).toEqual({
+            fr: new URL(`/fr${path}`, origin),
+            en: new URL(`/en${path}`, origin),
+            "x-default": new URL(path || "/", origin),
+        });
     });
-    expect(metadata.description).toBeTruthy();
 });

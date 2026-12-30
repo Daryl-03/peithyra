@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
+import { beginLanguageChange } from "@/i18n/language-draft";
 import { render } from "@/test/render";
 import { CreateDebateForm } from "./create-debate-form";
 import {
@@ -118,4 +119,41 @@ test("English form validates in English and submits the original French input un
         numberOfTurns: 3,
         turnTimeLimitSeconds: 180,
     });
+});
+
+test("changer de langue conserve la proposition, le contexte et le camp une seule fois", () => {
+    const source = render(<CreateDebateForm username="Emma" />);
+    fireEvent.change(screen.getByLabelText("Proposition"), {
+        target: { value: proposition },
+    });
+    fireEvent.change(screen.getByLabelText("Contexte"), {
+        target: { value: description },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "Contre" }));
+    beginLanguageChange("en");
+    source.unmount();
+
+    const target = render(
+        <StrictMode>
+            <CreateDebateForm username="Emma" />
+        </StrictMode>,
+        "en",
+    );
+    expect(screen.getByLabelText("Proposition")).toHaveProperty(
+        "value",
+        proposition,
+    );
+    expect(screen.getByLabelText("Context")).toHaveProperty(
+        "value",
+        description,
+    );
+    expect(screen.getByRole("radio", { name: "Against" })).toHaveProperty(
+        "checked",
+        true,
+    );
+    expect(publish).not.toHaveBeenCalled();
+    target.unmount();
+
+    render(<CreateDebateForm username="Emma" />, "en");
+    expect(screen.getByLabelText("Proposition")).toHaveProperty("value", "");
 });

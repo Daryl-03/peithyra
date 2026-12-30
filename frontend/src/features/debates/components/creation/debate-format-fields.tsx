@@ -10,6 +10,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { useLanguageDraft } from "@/i18n/language-draft";
 import type { CreateDebateInput } from "../../model/create-debate-schema";
 import { responseTimeLabel } from "../../model/response-time";
 
@@ -51,6 +52,8 @@ function FormatField({
     const [custom, setCustom] = useState(
         !items.some((item) => item.value === String(field.value)),
     );
+    // A custom duration can also be equal to a preset or temporarily empty.
+    useLanguageDraft(`format:${name}`, () => custom, setCustom);
     const errorId = error ? `${name}-error` : undefined;
 
     return (

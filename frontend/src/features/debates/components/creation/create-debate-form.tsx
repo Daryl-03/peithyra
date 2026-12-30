@@ -8,6 +8,7 @@ import { type Control, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import { useLanguageDraft } from "@/i18n/language-draft";
 import { Link } from "@/i18n/navigation";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import { cn } from "@/lib/utils";
@@ -58,6 +59,8 @@ export function CreateDebateForm({ username }: { username: string }) {
 
     const {
         register,
+        getValues,
+        reset,
         control,
         handleSubmit,
         setValue,
@@ -69,6 +72,12 @@ export function CreateDebateForm({ username }: { username: string }) {
         defaultValues: defaultCreateDebateValues,
         mode: "onBlur",
     });
+
+    useLanguageDraft(
+        `create:${username}`,
+        () => getValues(),
+        (values) => reset(values),
+    );
 
     useEffect(() => {
         const intent = consumeCreationIntent();

@@ -16,6 +16,7 @@ import {
     FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useLanguageDraft } from "@/i18n/language-draft";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
 import { createProfile } from "../actions/create-profile";
 import { getOnboardingFormSchema } from "../model/onboarding-schema";
@@ -29,6 +30,11 @@ export function OnboardingForm() {
         defaultValues: { username: "" },
         mode: "onBlur",
     });
+    useLanguageDraft(
+        "onboarding",
+        () => form.getValues(),
+        (values) => form.reset(values),
+    );
     const locale = useLocale();
     const username = form.watch("username");
     const { executeAsync, isPending } = useAction(createProfile, {

@@ -3,6 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { Check, Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { beginLanguageChange } from "@/i18n/language-draft";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { languageNames, routing } from "@/i18n/routing";
 
@@ -42,6 +43,7 @@ export function LanguageMenu() {
                                 onClick={() => {
                                     if (lang === locale) return;
                                     const { search, hash } = window.location;
+                                    beginLanguageChange(lang);
                                     router.replace(path + search + hash, {
                                         locale: lang,
                                         scroll: false,

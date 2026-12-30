@@ -141,15 +141,19 @@ describe("requireOnboardedUser", () => {
         expect(redirectMock).toHaveBeenCalledExactlyOnceWith("/api/auth/login");
     });
 
-    test("redirects a user without a profile to onboarding", async () => {
+    test.each([
+        ["fr", "/fr/onboarding"],
+        ["en", "/en/onboarding"],
+        [undefined, "/onboarding"],
+    ] as const)("redirects directly to onboarding with locale %s", async (locale, target) => {
         backendFetchMock.mockResolvedValue(
             Response.json({ code: "ONBOARDING_REQUIRED" }, { status: 403 }),
         );
 
-        await expect(requireOnboardedUser()).rejects.toThrow(
-            "redirect:/onboarding",
+        await expect(requireOnboardedUser(locale)).rejects.toThrow(
+            `redirect:${target}`,
         );
-        expect(redirectMock).toHaveBeenCalledExactlyOnceWith("/onboarding");
+        expect(redirectMock).toHaveBeenCalledExactlyOnceWith(target);
     });
 
     test("throws without redirecting when the backend is unavailable", async () => {

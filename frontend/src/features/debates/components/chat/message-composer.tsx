@@ -1,7 +1,8 @@
 import { useTranslations } from "next-intl";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useLanguageDraft } from "@/i18n/language-draft";
 import { cn } from "@/lib/utils";
 import { endTurn, sendMessage } from "../../actions/live-debate";
 import type { ActiveTurn } from "../../model/active-turn";
@@ -36,6 +37,19 @@ export function MessageComposer({
     const content = draft.trim();
     const isFor = turn.interventionNumber % 2 === 1;
 
+    useLanguageDraft(
+        `message:${debateId}:${turn.turnNumber}:${turn.interventionNumber}`,
+        () => (busy.current ? null : { draft, attempted: attempted.current }),
+        (saved) => {
+            if (!saved || expired || Date.now() + offset >= deadline) return;
+            setDraft(saved.draft);
+            // A failed manual send may have reached the server. Never retry
+            // it automatically just because the composer was remounted.
+            attempted.current = saved.attempted;
+            if (saved.attempted) setError(t("chat.uncertainSend"));
+        },
+    );
+
     async function send(automatic = false) {
         const now = Date.now() + offset;
         if (!content || busy.current || (automatic && attempted.current))
@@ -67,7 +81,7 @@ export function MessageComposer({
     }
 
     const submitDraft = useEffectEvent(() => void send(true));
-    useEffect(() => {
+    useLayoutEffect(() => {
         const timer = window.setTimeout(
             () => submitDraft(),
             Math.max(0, deadline - offset - Date.now()),
