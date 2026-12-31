@@ -166,6 +166,49 @@ test("un avis reste privé et peut être effacé tant que la page reste ouverte"
     expect(navigate).not.toHaveBeenCalled();
 });
 
+test("la loupe de l’en-tête ouvre la recherche mobile et récupère le focus à la fermeture", () => {
+    vi.stubGlobal("innerWidth", 390);
+    render(<Agora authenticated={false} initialData={view} />);
+    const search = within(screen.getByRole("banner")).getByRole("button", {
+        name: "Rechercher dans les débats",
+    });
+    fireEvent.click(search);
+    const dialog = within(screen.getByRole("dialog"));
+    const input = dialog.getByRole("searchbox");
+    expect(document.activeElement).toBe(input);
+    fireEvent.change(input, { target: { value: "transports" } });
+    expect(dialog.getByText(second.proposition)).toBeTruthy();
+    expect(dialog.queryByText(first.proposition)).toBeNull();
+
+    fireEvent.click(dialog.getByRole("button", { name: "Fermer la liste" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(search);
+});
+
+test("la recherche est accessible quand la liste est déjà ouverte", () => {
+    vi.stubGlobal("innerWidth", 390);
+    render(<Agora authenticated={false} initialData={view} />);
+    const list = screen.getByRole("button", { name: "Tous les débats" });
+    fireEvent.click(list);
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(
+        screen.getByRole("button", { name: "Rechercher dans les débats" }),
+    );
+    const input = dialog.getByRole("searchbox");
+    expect(document.activeElement).toBe(input);
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(dialog.queryByRole("searchbox")).toBeNull();
+    expect(document.activeElement).toBe(
+        dialog.getByRole("button", { name: "Fermer la liste" }),
+    );
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(list);
+    fireEvent.click(screen.getByRole("button", { name: "Fermer la liste" }));
+    expect(document.activeElement).toBe(list);
+});
+
 test("Recherche — la fermer ne cache pas le filtre en conservant une liste vide", () => {
     render(<Agora authenticated={false} initialData={view} />);
     fireEvent.click(

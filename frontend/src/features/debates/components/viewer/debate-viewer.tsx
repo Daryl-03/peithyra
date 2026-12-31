@@ -144,7 +144,14 @@ function Session({
         );
     }
     return (
-        <section data-ui="stage" className={cn(stage, !agora && "lg:mt-2.75")}>
+        <section
+            data-ui="stage"
+            className={cn(
+                stage,
+                !agora && "lg:mt-2.75",
+                agora && ongoing && "max-lg:flex max-lg:flex-col",
+            )}
+        >
             {!seat && (
                 <DebateToolbar
                     debate={debate}
@@ -208,6 +215,7 @@ function Session({
                             session={session}
                             viewerId={viewerId}
                             composing={composing}
+                            fillMobileSpace={!!agora && ongoing}
                         >
                             {finale && (
                                 <DebateFinale

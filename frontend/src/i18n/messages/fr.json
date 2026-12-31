@@ -114,6 +114,7 @@
             "done": "Voir les débats terminés"
         },
         "closeSearch": "Fermer la recherche",
+        "mobilePlaceholder": "Proposition ou pseudo",
         "searchList": "Rechercher dans la liste",
         "placeholder": "Rechercher une proposition ou un nom",
         "clear": "Effacer la saisie",

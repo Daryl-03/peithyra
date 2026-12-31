@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export function useMobileDebateList({
     suggestSeats,
@@ -11,8 +11,9 @@ export function useMobileDebateList({
 }) {
     const searchOpen = query !== null;
     const [listOpen, setListOpen] = useState(false);
-    const focusSearchOnOpen = useRef(false);
+    const openedFromSearch = useRef(false);
 
+    const searchTriggerRef = useRef<HTMLButtonElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const sheetCloseRef = useRef<HTMLButtonElement>(null);
     const sheetWasOpenRef = useRef(false);
@@ -28,37 +29,39 @@ export function useMobileDebateList({
         }
     }, [suggestSeats]);
 
-    // Return focus to the button that opened the list on mobile.
-    useEffect(() => {
-        if (listOpen && !sheetWasOpenRef.current) {
-            if (focusSearchOnOpen.current) {
-                requestAnimationFrame(() => {
-                    searchRef.current?.focus();
-                });
+    useLayoutEffect(() => {
+        if (listOpen) {
+            if (openedFromSearch.current && searchOpen) {
+                searchRef.current?.focus({ preventScroll: true });
             } else {
-                sheetCloseRef.current?.focus();
+                sheetCloseRef.current?.focus({ preventScroll: true });
             }
-            focusSearchOnOpen.current = false;
-        }
-        if (!listOpen && sheetWasOpenRef.current) {
-            triggerRef.current?.focus();
+        } else if (sheetWasOpenRef.current) {
+            const trigger = openedFromSearch.current
+                ? searchTriggerRef
+                : triggerRef;
+            trigger.current?.focus({ preventScroll: true });
+            openedFromSearch.current = false;
         }
         sheetWasOpenRef.current = listOpen;
-    }, [listOpen]);
+    }, [listOpen, searchOpen]);
 
     useEffect(() => {
         if (!listOpen) return;
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "Escape") return;
-            if (searchOpen) return;
+            if (event.key !== "Escape" || event.defaultPrevented) return;
             setListOpen(false);
         };
         document.addEventListener("keydown", onKeyDown);
         return () => document.removeEventListener("keydown", onKeyDown);
-    }, [listOpen, searchOpen]);
+    }, [listOpen]);
 
     const openSearch = () => {
-        focusSearchOnOpen.current = true;
+        openedFromSearch.current = true;
+        if (searchRef.current) {
+            searchRef.current.focus({ preventScroll: true });
+            return;
+        }
         onQueryChange(query ?? "");
         setListOpen(true);
     };
@@ -68,6 +71,7 @@ export function useMobileDebateList({
         setListOpen,
         openSearch,
         triggerRef,
+        searchTriggerRef,
         sheetCloseRef,
         searchRef,
     };

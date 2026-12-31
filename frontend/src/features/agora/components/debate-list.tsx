@@ -217,21 +217,28 @@ export function DebateList({
                         onChange={(event) => onQueryChange(event.target.value)}
                         onKeyDown={(event) => {
                             if (event.key === "Escape") {
+                                event.preventDefault();
                                 onQueryChange(null);
                             }
                         }}
-                        placeholder={t("agora.placeholder")}
+                        placeholder={
+                            variant === "sheet"
+                                ? t("agora.mobilePlaceholder")
+                                : t("agora.placeholder")
+                        }
                         aria-label={t("agora.placeholder")}
-                        className="h-10 w-full rounded-xl border-[1.5px] border-border bg-card px-3 text-[14px] leading-5 placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-11 min-w-0 flex-1 rounded-xl border-[1.5px] border-border bg-card px-3 text-base leading-5 placeholder:text-muted-foreground lg:h-10 lg:text-[14px] focus-visible:outline-2 focus-visible:outline-ring max-lg:focus-visible:-outline-offset-2 [&::-webkit-search-cancel-button]:hidden"
                     />
-                    <button
-                        type="button"
-                        aria-label={t("agora.clear")}
-                        onClick={() => onQueryChange("")}
-                        className="grid h-10 w-10 flex-none place-items-center rounded-xl text-muted-foreground hover:text-foreground"
-                    >
-                        <X aria-hidden="true" className="h-4 w-4" />
-                    </button>
+                    {(variant === "rail" || query) && (
+                        <button
+                            type="button"
+                            aria-label={t("agora.clear")}
+                            onClick={() => onQueryChange("")}
+                            className="grid size-11 flex-none place-items-center rounded-xl text-muted-foreground hover:text-foreground lg:size-10"
+                        >
+                            <X aria-hidden="true" className="h-4 w-4" />
+                        </button>
+                    )}
                 </div>
             ) : null}
 

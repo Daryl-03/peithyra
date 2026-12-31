@@ -1,10 +1,9 @@
 "use client";
 
-import { ChevronDown, List, X } from "lucide-react";
+import { ChevronDown, List, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Header } from "@/components/layout/header";
-import { DialogClose } from "@/components/ui/dialog";
 import { CreateDebateButton } from "@/features/debates/components/creation/create-debate-button";
 import { DebateViewer } from "@/features/debates/components/viewer/debate-viewer";
 import {
@@ -40,6 +39,7 @@ export function Agora({
         setListOpen,
         openSearch,
         triggerRef,
+        searchTriggerRef,
         sheetCloseRef,
         searchRef,
     } = useMobileDebateList({
@@ -74,21 +74,28 @@ export function Agora({
 
     return (
         <>
-            <Header
-                username={username}
-                authenticated={authenticated}
-                menu={
-                    <DialogClose onClick={openSearch}>
-                        {t("agora.search")}
-                    </DialogClose>
-                }
-            >
-                <CreateDebateButton authenticated={authenticated} />
-            </Header>
+            <div className="@container/header bg-inherit max-lg:sticky max-lg:top-0 max-lg:z-50">
+                <Header username={username} authenticated={authenticated}>
+                    <button
+                        ref={searchTriggerRef}
+                        type="button"
+                        aria-label={t("agora.search")}
+                        aria-haspopup="dialog"
+                        aria-expanded={listOpen && list.query !== null}
+                        onClick={openSearch}
+                        className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
+                    >
+                        <Search aria-hidden size={21} />
+                    </button>
+                    <CreateDebateButton authenticated={authenticated} />
+                </Header>
+            </div>
             <main className="mx-auto flex w-full max-w-312 flex-1 flex-col px-0 md:px-6 lg:mt-5.5 lg:px-8">
                 <button
                     ref={triggerRef}
                     type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={listOpen}
                     onClick={() => setListOpen(true)}
                     className="flex h-11.5 w-full flex-none items-center justify-center gap-2 rounded-md text-[16px] font-medium leading-5.5 text-foreground hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
                 >
@@ -176,7 +183,7 @@ export function Agora({
                     aria-modal="true"
                     aria-label={t("agora.title")}
                     data-sheet="true"
-                    className="fixed inset-0 z-40 flex flex-col bg-card px-4.5 pt-17 pb-4.5 lg:hidden"
+                    className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-y-contain bg-card px-4.5 pt-17 pb-4.5 lg:hidden"
                 >
                     <div className="flex h-17 flex-none items-center justify-between">
                         <h2 className="font-heading text-balance text-[30px] font-bold leading-8.5 tracking-[-0.039em]">
@@ -196,7 +203,7 @@ export function Agora({
                         variant="sheet"
                         searchRef={searchRef}
                         {...listProps}
-                        className="min-h-0 flex-1 overflow-y-auto"
+                        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
                     />
                 </div>
             ) : null}
