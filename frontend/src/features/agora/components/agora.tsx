@@ -1,9 +1,11 @@
 "use client";
 
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { ArrowLeft, ChevronDown, List } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Header } from "@/components/layout/header";
+import { Dialog, DialogClose, DialogPortal } from "@/components/ui/dialog";
 import { CreateDebateButton } from "@/features/debates/components/creation/create-debate-button";
 import { DebateViewer } from "@/features/debates/components/viewer/debate-viewer";
 import {
@@ -12,7 +14,10 @@ import {
 } from "@/features/debates/model/opinions";
 import { cn } from "@/lib/utils";
 import { useDebateList } from "../hooks/use-debate-list";
-import { useMobileDebateList } from "../hooks/use-mobile-debate-list";
+import {
+    isAgoraDesktop,
+    useMobileDebateList,
+} from "../hooks/use-mobile-debate-list";
 import type { AgoraData } from "../model/agora-data";
 import { DebateViewerSkeleton } from "./agora-skeleton";
 import { DebateList } from "./debate-list";
@@ -34,12 +39,11 @@ export function Agora({
         useDebateList(initialData);
     const [expanded, setExpanded] = useState(false);
     const [opinions, setOpinions] = useState<Record<string, DebateOpinion>>({});
-    const { listOpen, openList, closeList, triggerRef, backRef } =
+    const { listOpen, openList, closeList, triggerRef, backRef, finalFocus } =
         useMobileDebateList({
             suggestSeats:
                 !hasLiveOrPreparing &&
                 selected?.status === "WAITING_FOR_OPPONENT",
-            searchOpen: list.query !== null,
             onQueryChange: list.onQueryChange,
         });
 
@@ -54,7 +58,7 @@ export function Agora({
     };
 
     const handleReturn = () => {
-        if (window.innerWidth < 1024) {
+        if (!isAgoraDesktop()) {
             openList();
         } else {
             setExpanded(false);
@@ -72,7 +76,10 @@ export function Agora({
 
     return (
         <>
-            <div className="bg-inherit max-lg:sticky max-lg:top-0 max-lg:z-50">
+            <div
+                inert={listOpen}
+                className="bg-inherit max-lg:sticky max-lg:top-0 max-lg:z-50"
+            >
                 <Header username={username} authenticated={authenticated}>
                     <CreateDebateButton authenticated={authenticated} />
                 </Header>
@@ -164,32 +171,48 @@ export function Agora({
                 </div>
             </main>
 
-            {listOpen ? (
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={t("agora.title")}
-                    data-sheet="true"
-                    className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-y-contain bg-card pt-17 pb-4.5 lg:hidden"
-                >
-                    <DebateList
-                        variant="sheet"
-                        backButton={
-                            <button
-                                ref={backRef}
-                                type="button"
-                                aria-label={t("agora.back")}
-                                onClick={closeList}
-                                className="grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                            >
-                                <ArrowLeft aria-hidden size={22} />
-                            </button>
-                        }
-                        {...listProps}
-                        className="flex-1 overflow-y-auto overscroll-y-contain px-4.5"
-                    />
-                </div>
-            ) : null}
+            <Dialog
+                open={listOpen}
+                disablePointerDismissal
+                onOpenChange={(open, details) => {
+                    if (open) return;
+                    if (
+                        details.reason === "escape-key" &&
+                        list.query !== null
+                    ) {
+                        details.cancel();
+                        list.onQueryChange(null);
+                        return;
+                    }
+                    closeList();
+                }}
+            >
+                <DialogPortal>
+                    <BaseDialog.Popup
+                        aria-label={t("agora.title")}
+                        aria-modal="true"
+                        initialFocus={backRef}
+                        finalFocus={finalFocus}
+                        data-sheet="true"
+                        className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-y-contain bg-card pt-17 pb-4.5 lg:hidden"
+                    >
+                        <DebateList
+                            variant="sheet"
+                            backButton={
+                                <DialogClose
+                                    ref={backRef}
+                                    aria-label={t("agora.back")}
+                                    className="grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                                >
+                                    <ArrowLeft aria-hidden size={22} />
+                                </DialogClose>
+                            }
+                            {...listProps}
+                            className="flex-1 overflow-y-auto overscroll-y-contain px-4.5"
+                        />
+                    </BaseDialog.Popup>
+                </DialogPortal>
+            </Dialog>
         </>
     );
 }

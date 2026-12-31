@@ -143,22 +143,22 @@ export function DebateList({
     const searchOpen = query !== null;
     const searchRef = useRef<HTMLInputElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
-    const openedHere = useRef(false);
+    const ownsSearchFocus = useRef(variant === "sheet" && searchOpen);
     const listId = `agora-list-${variant}`;
 
     // The hidden desktop rail shares the query with the mobile sheet.
     useLayoutEffect(() => {
-        if (!openedHere.current) return;
+        if (!ownsSearchFocus.current) return;
         if (searchOpen) {
             searchRef.current?.focus({ preventScroll: true });
         } else {
             toggleRef.current?.focus({ preventScroll: true });
-            openedHere.current = false;
+            ownsSearchFocus.current = false;
         }
     }, [searchOpen]);
 
     function toggleSearch() {
-        if (!searchOpen) openedHere.current = true;
+        if (!searchOpen) ownsSearchFocus.current = true;
         onQueryChange(searchOpen ? null : "");
     }
 
@@ -243,9 +243,12 @@ export function DebateList({
                         ref={searchRef}
                         type="search"
                         value={query}
+                        onFocus={() => {
+                            ownsSearchFocus.current = true;
+                        }}
                         onChange={(event) => onQueryChange(event.target.value)}
                         onKeyDown={(event) => {
-                            if (event.key === "Escape") {
+                            if (variant === "rail" && event.key === "Escape") {
                                 event.preventDefault();
                                 onQueryChange(null);
                             }

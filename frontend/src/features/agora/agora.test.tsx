@@ -3,6 +3,7 @@ import {
     cleanup,
     fireEvent,
     screen,
+    waitFor,
     within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -88,8 +89,22 @@ function detail(row: DebateSummary): DebateDetails {
     };
 }
 
+function mockViewport(width: number) {
+    const desktop = Object.assign(new EventTarget(), {
+        matches: width >= 1024,
+    });
+    vi.stubGlobal("matchMedia", () => desktop);
+    return (next: number) => {
+        act(() => {
+            desktop.matches = next >= 1024;
+            desktop.dispatchEvent(new Event("change"));
+        });
+    };
+}
+
 const fetchDetail = vi.fn<typeof fetch>();
 beforeEach(() => {
+    mockViewport(1360);
     window.history.replaceState(null, "", "/fr/agora");
     vi.stubGlobal("fetch", fetchDetail.mockReset());
 });
@@ -166,27 +181,71 @@ test("un avis reste privé et peut être effacé tant que la page reste ouverte"
     expect(navigate).not.toHaveBeenCalled();
 });
 
-function openMobileList() {
-    vi.stubGlobal("innerWidth", 390);
+async function openMobileList() {
+    const resize = mockViewport(390);
     render(<Agora authenticated={false} initialData={view} />);
     const opener = screen.getByRole("button", { name: "Tous les débats" });
+    const header = screen.getByRole("banner");
     fireEvent.click(opener);
-    const dialog = within(screen.getByRole("dialog", { name: "Les débats" }));
+    const dialog = within(
+        await screen.findByRole("dialog", { name: "Les débats" }),
+    );
     const back = dialog.getByRole("button", { name: "Retour au débat" });
     const search = dialog.getByRole("button", {
         name: "Rechercher dans les débats",
     });
-    return { opener, dialog, back, search };
+    await waitFor(() => expect(document.activeElement).toBe(back));
+    return { opener, dialog, back, search, resize, header };
 }
 
-test("sur mobile, effacer la saisie garde le champ ouvert et fermer la recherche garde la liste", () => {
-    const { dialog, back, search } = openMobileList();
+test("passer sur desktop transfère le filtre à la colonne et le garde après la sélection", async () => {
+    fetchDetail.mockResolvedValueOnce(Response.json(detail(second)));
+    const { dialog, search, resize } = await openMobileList();
+    fireEvent.click(search);
+    fireEvent.change(dialog.getByRole("searchbox"), {
+        target: { value: "transports" },
+    });
+    resize(1024);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const desktopField = screen.getByRole("searchbox");
+    expect(screen.getByDisplayValue("transports")).toBe(desktopField);
+    expect(document.activeElement).toBe(desktopField);
+    clickRow(second);
+    await screen.findByText("Mon avis");
+    expect(screen.getByDisplayValue("transports")).toBe(desktopField);
     expect(
-        within(screen.getByRole("banner")).queryByRole("button", {
-            name: /Rechercher/,
-        }),
+        within(screen.getByRole("tabpanel")).queryByText(first.proposition),
     ).toBeNull();
-    expect(document.activeElement).toBe(back);
+    desktopField.focus();
+    fireEvent.keyDown(desktopField, { key: "Escape" });
+    expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Rechercher dans la liste" }),
+    );
+    resize(390);
+    expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("la modale isole la liste du reste de l’Agora jusqu’au retour au débat", async () => {
+    const { back, opener, header } = await openMobileList();
+    expect(header.closest("[inert]")).not.toBeNull();
+    const opinion = { name: "Donner mon avis sur ce direct" };
+    expect(screen.queryByRole("button", opinion)).toBeNull();
+    expect(
+        screen.queryByRole("button", { name: "Tous les débats" }),
+    ).toBeNull();
+    expect(screen.queryByRole("banner")).toBeNull();
+    fireEvent.click(back);
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+    expect(screen.getByRole("button", opinion)).toBeTruthy();
+    expect(screen.getByRole("banner")).toBe(header);
+    expect(header.closest("[inert]")).toBeNull();
+    expect(
+        within(header).queryByRole("button", { name: /Rechercher/ }),
+    ).toBeNull();
+});
+
+test("sur mobile, effacer la saisie garde le champ ouvert et fermer la recherche garde la liste", async () => {
+    const { dialog, search } = await openMobileList();
     expect(dialog.queryByRole("searchbox")).toBeNull();
     const url = window.location.href;
     const historyLength = window.history.length;
@@ -224,8 +283,8 @@ test("sur mobile, effacer la saisie garde le champ ouvert et fermer la recherche
     expect(dialog.getByDisplayValue("")).toBe(dialog.getByRole("searchbox"));
 });
 
-test("sur mobile, la recherche suit les onglets et Échap ferme d’abord la recherche puis la liste", () => {
-    const { opener, dialog, search } = openMobileList();
+test("sur mobile, la recherche suit les onglets et Échap ferme d’abord la recherche puis la liste", async () => {
+    const { opener, dialog, search } = await openMobileList();
     fireEvent.click(search);
     fireEvent.change(dialog.getByRole("searchbox"), {
         target: { value: "transports" },
@@ -238,12 +297,12 @@ test("sur mobile, la recherche suit les onglets et Échap ferme d’abord la rec
     expect(dialog.getByRole("tab", { selected: true })).toBe(tab);
     expect(document.activeElement).toBe(search);
     fireEvent.keyDown(search, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(opener);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(opener));
 });
 
-test("la flèche revient au débat sans changer la sélection ni conserver le filtre mobile", () => {
-    const { opener, dialog, search, back } = openMobileList();
+test("la flèche revient au débat sans changer la sélection ni conserver le filtre mobile", async () => {
+    const { opener, dialog, search, back } = await openMobileList();
     fireEvent.click(search);
     const input = dialog.getByRole("searchbox");
     fireEvent.keyDown(input, { key: "Escape" });
@@ -253,20 +312,20 @@ test("la flèche revient au débat sans changer la sélection ni conserver le fi
         target: { value: "transports" },
     });
     fireEvent.click(back);
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(opener);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(opener));
     expect(window.location.search).toBe("");
     expect(fetchDetail).not.toHaveBeenCalled();
     fireEvent.click(opener);
-    const reopened = within(screen.getByRole("dialog"));
+    const reopened = within(await screen.findByRole("dialog"));
     expect(reopened.queryByRole("searchbox")).toBeNull();
     expect(
         reopened.getByRole("button", { current: true }).textContent,
     ).toContain(first.proposition);
 });
 
-test("depuis la fin d’une archive, revenir sans changer de débat conserve la position de lecture", () => {
-    vi.stubGlobal("innerWidth", 390);
+test("depuis la fin d’une archive, revenir sans changer de débat conserve la position de lecture", async () => {
+    mockViewport(390);
     vi.stubGlobal("scrollY", 500);
     const scrollTo = vi.fn();
     vi.stubGlobal("scrollTo", scrollTo);
@@ -284,14 +343,16 @@ test("depuis la fin d’une archive, revenir sans changer de débat conserve la 
     const opener = screen.getByRole("button", { name: "Retour aux débats" });
     opener.focus();
     fireEvent.click(opener);
-    fireEvent.click(screen.getByRole("button", { name: "Retour au débat" }));
+    fireEvent.click(
+        await screen.findByRole("button", { name: "Retour au débat" }),
+    );
     expect(scrollTo).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(opener);
+    await waitFor(() => expect(document.activeElement).toBe(opener));
 });
 
 test("choisir un résultat mobile ouvre le débat et réinitialise la recherche", async () => {
     fetchDetail.mockResolvedValueOnce(Response.json(detail(second)));
-    const { opener, dialog, search } = openMobileList();
+    const { opener, dialog, search } = await openMobileList();
     vi.stubGlobal("scrollY", 500);
     const scrollTo = vi.fn();
     vi.stubGlobal("scrollTo", scrollTo);
@@ -301,11 +362,11 @@ test("choisir un résultat mobile ouvre le débat et réinitialise la recherche"
     });
     fireEvent.click(dialog.getByText(second.proposition));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(window.location.search).toBe(`?debate=${second.id}`);
     await screen.findByText("Mon avis");
     fireEvent.click(opener);
-    const reopened = within(screen.getByRole("dialog"));
+    const reopened = within(await screen.findByRole("dialog"));
     expect(reopened.queryByRole("searchbox")).toBeNull();
     expect(reopened.getByText(first.proposition)).toBeTruthy();
     expect(

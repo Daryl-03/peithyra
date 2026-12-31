@@ -1,12 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+// Keep this in sync with Tailwind's lg breakpoint.
+const DESKTOP = "(min-width: 64rem)";
+
+export function isAgoraDesktop() {
+    return window.matchMedia(DESKTOP).matches;
+}
 
 export function useMobileDebateList({
     suggestSeats,
-    searchOpen,
     onQueryChange,
 }: {
     suggestSeats: boolean;
-    searchOpen: boolean;
     onQueryChange: (query: string | null) => void;
 }) {
     const [listOpen, setListOpen] = useState(false);
@@ -19,49 +24,47 @@ export function useMobileDebateList({
     useEffect(() => {
         if (autoOpenedRef.current) return;
         autoOpenedRef.current = true;
-        if (window.innerWidth < 1024 && suggestSeats) {
+        if (suggestSeats && !isAgoraDesktop()) {
             setListOpen(true);
         }
     }, [suggestSeats]);
 
-    useLayoutEffect(() => {
-        if (listOpen) {
-            // The list can also be opened from the end of an archived debate.
-            returnFocusRef.current =
-                document.activeElement instanceof HTMLButtonElement
-                    ? document.activeElement
-                    : triggerRef.current;
-            backRef.current?.focus({ preventScroll: true });
-        } else if (returnFocusRef.current) {
-            const trigger = returnFocusRef.current.isConnected
-                ? returnFocusRef.current
-                : triggerRef.current;
-            trigger?.focus({ preventScroll: true });
-            returnFocusRef.current = null;
-        }
-    }, [listOpen]);
-
     useEffect(() => {
         if (!listOpen) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "Escape" || event.defaultPrevented) return;
-            if (searchOpen) onQueryChange(null);
-            else setListOpen(false);
+        const desktop = window.matchMedia(DESKTOP);
+        const dismissOnDesktop = () => {
+            // The desktop rail takes over the current tab and query.
+            if (desktop.matches) setListOpen(false);
         };
-        document.addEventListener("keydown", onKeyDown);
-        return () => document.removeEventListener("keydown", onKeyDown);
-    }, [listOpen, searchOpen, onQueryChange]);
+        dismissOnDesktop();
+        desktop.addEventListener("change", dismissOnDesktop);
+        return () => desktop.removeEventListener("change", dismissOnDesktop);
+    }, [listOpen]);
+
+    function openList() {
+        // The list can also be opened from the end of an archived debate.
+        returnFocusRef.current =
+            document.activeElement instanceof HTMLButtonElement
+                ? document.activeElement
+                : triggerRef.current;
+        setListOpen(true);
+    }
 
     function closeList() {
         onQueryChange(null);
         setListOpen(false);
     }
 
-    return {
-        listOpen,
-        openList: () => setListOpen(true),
-        closeList,
-        triggerRef,
-        backRef,
-    };
+    function finalFocus() {
+        if (isAgoraDesktop()) {
+            return document.querySelector<HTMLElement>(
+                '[data-ui="rail"] input[type="search"], [data-ui="rail"] [aria-selected="true"]',
+            );
+        }
+        return returnFocusRef.current?.isConnected
+            ? returnFocusRef.current
+            : triggerRef.current;
+    }
+
+    return { listOpen, openList, closeList, triggerRef, backRef, finalFocus };
 }
