@@ -94,7 +94,7 @@
         "loading": "Chargement des débats…",
         "loadingDetail": "Débat en cours de chargement",
         "search": "Rechercher dans les débats",
-        "close": "Fermer la liste",
+        "back": "Retour au débat",
         "missing": "Ce débat n’est plus disponible.",
         "detailError": "Le détail du débat n’a pas pu être chargé.",
         "empty": "Aucun débat à regarder pour le moment.",

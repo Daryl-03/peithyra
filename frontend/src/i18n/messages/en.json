@@ -94,7 +94,7 @@
         "loading": "Loading debates…",
         "loadingDetail": "Loading debate",
         "search": "Search debates",
-        "close": "Close debate list",
+        "back": "Back to debate",
         "missing": "This debate is no longer available.",
         "detailError": "Couldn’t load the debate details.",
         "empty": "There are no debates to watch right now.",

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, List, Search, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, List } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Header } from "@/components/layout/header";
@@ -34,30 +34,28 @@ export function Agora({
         useDebateList(initialData);
     const [expanded, setExpanded] = useState(false);
     const [opinions, setOpinions] = useState<Record<string, DebateOpinion>>({});
-    const {
-        listOpen,
-        setListOpen,
-        openSearch,
-        triggerRef,
-        searchTriggerRef,
-        sheetCloseRef,
-        searchRef,
-    } = useMobileDebateList({
-        suggestSeats:
-            !hasLiveOrPreparing && selected?.status === "WAITING_FOR_OPPONENT",
-        query: list.query,
-        onQueryChange: list.onQueryChange,
-    });
+    const { listOpen, openList, closeList, triggerRef, backRef } =
+        useMobileDebateList({
+            suggestSeats:
+                !hasLiveOrPreparing &&
+                selected?.status === "WAITING_FOR_OPPONENT",
+            searchOpen: list.query !== null,
+            onQueryChange: list.onQueryChange,
+        });
 
     const handleSelect = (id: string) => {
         selection.select(id);
-        setListOpen(false);
+        if (listOpen) {
+            if (id !== selection.selectedId && window.scrollY > 0) {
+                window.scrollTo({ top: 0 });
+            }
+            closeList();
+        }
     };
 
     const handleReturn = () => {
         if (window.innerWidth < 1024) {
-            window.scrollTo({ top: 0 });
-            setListOpen(true);
+            openList();
         } else {
             setExpanded(false);
             requestAnimationFrame(() => {
@@ -74,19 +72,8 @@ export function Agora({
 
     return (
         <>
-            <div className="@container/header bg-inherit max-lg:sticky max-lg:top-0 max-lg:z-50">
+            <div className="bg-inherit max-lg:sticky max-lg:top-0 max-lg:z-50">
                 <Header username={username} authenticated={authenticated}>
-                    <button
-                        ref={searchTriggerRef}
-                        type="button"
-                        aria-label={t("agora.search")}
-                        aria-haspopup="dialog"
-                        aria-expanded={listOpen && list.query !== null}
-                        onClick={openSearch}
-                        className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
-                    >
-                        <Search aria-hidden size={21} />
-                    </button>
                     <CreateDebateButton authenticated={authenticated} />
                 </Header>
             </div>
@@ -96,7 +83,7 @@ export function Agora({
                     type="button"
                     aria-haspopup="dialog"
                     aria-expanded={listOpen}
-                    onClick={() => setListOpen(true)}
+                    onClick={openList}
                     className="flex h-11.5 w-full flex-none items-center justify-center gap-2 rounded-md text-[16px] font-medium leading-5.5 text-foreground hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
                 >
                     <List aria-hidden="true" className="h-4 w-4" />
@@ -183,27 +170,23 @@ export function Agora({
                     aria-modal="true"
                     aria-label={t("agora.title")}
                     data-sheet="true"
-                    className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-y-contain bg-card px-4.5 pt-17 pb-4.5 lg:hidden"
+                    className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-y-contain bg-card pt-17 pb-4.5 lg:hidden"
                 >
-                    <div className="flex h-17 flex-none items-center justify-between">
-                        <h2 className="font-heading text-balance text-[30px] font-bold leading-8.5 tracking-[-0.039em]">
-                            {t("agora.title")}
-                        </h2>
-                        <button
-                            ref={sheetCloseRef}
-                            type="button"
-                            aria-label={t("agora.close")}
-                            onClick={() => setListOpen(false)}
-                            className="grid h-11 w-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                        >
-                            <X aria-hidden="true" className="h-5 w-5" />
-                        </button>
-                    </div>
                     <DebateList
                         variant="sheet"
-                        searchRef={searchRef}
+                        backButton={
+                            <button
+                                ref={backRef}
+                                type="button"
+                                aria-label={t("agora.back")}
+                                onClick={closeList}
+                                className="grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                            >
+                                <ArrowLeft aria-hidden size={22} />
+                            </button>
+                        }
                         {...listProps}
-                        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
+                        className="flex-1 overflow-y-auto overscroll-y-contain px-4.5"
                     />
                 </div>
             ) : null}

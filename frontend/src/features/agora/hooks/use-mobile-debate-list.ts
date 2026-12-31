@@ -2,22 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export function useMobileDebateList({
     suggestSeats,
-    query,
+    searchOpen,
     onQueryChange,
 }: {
     suggestSeats: boolean;
-    query: string | null;
-    onQueryChange: (query: string) => void;
+    searchOpen: boolean;
+    onQueryChange: (query: string | null) => void;
 }) {
-    const searchOpen = query !== null;
     const [listOpen, setListOpen] = useState(false);
-    const openedFromSearch = useRef(false);
-
-    const searchTriggerRef = useRef<HTMLButtonElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
-    const sheetCloseRef = useRef<HTMLButtonElement>(null);
-    const sheetWasOpenRef = useRef(false);
-    const searchRef = useRef<HTMLInputElement>(null);
+    const backRef = useRef<HTMLButtonElement>(null);
+    const returnFocusRef = useRef<HTMLButtonElement | null>(null);
 
     // Suggest open seats on mobile only when there is no pair to watch.
     const autoOpenedRef = useRef(false);
@@ -31,48 +26,42 @@ export function useMobileDebateList({
 
     useLayoutEffect(() => {
         if (listOpen) {
-            if (openedFromSearch.current && searchOpen) {
-                searchRef.current?.focus({ preventScroll: true });
-            } else {
-                sheetCloseRef.current?.focus({ preventScroll: true });
-            }
-        } else if (sheetWasOpenRef.current) {
-            const trigger = openedFromSearch.current
-                ? searchTriggerRef
-                : triggerRef;
-            trigger.current?.focus({ preventScroll: true });
-            openedFromSearch.current = false;
+            // The list can also be opened from the end of an archived debate.
+            returnFocusRef.current =
+                document.activeElement instanceof HTMLButtonElement
+                    ? document.activeElement
+                    : triggerRef.current;
+            backRef.current?.focus({ preventScroll: true });
+        } else if (returnFocusRef.current) {
+            const trigger = returnFocusRef.current.isConnected
+                ? returnFocusRef.current
+                : triggerRef.current;
+            trigger?.focus({ preventScroll: true });
+            returnFocusRef.current = null;
         }
-        sheetWasOpenRef.current = listOpen;
-    }, [listOpen, searchOpen]);
+    }, [listOpen]);
 
     useEffect(() => {
         if (!listOpen) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key !== "Escape" || event.defaultPrevented) return;
-            setListOpen(false);
+            if (searchOpen) onQueryChange(null);
+            else setListOpen(false);
         };
         document.addEventListener("keydown", onKeyDown);
         return () => document.removeEventListener("keydown", onKeyDown);
-    }, [listOpen]);
+    }, [listOpen, searchOpen, onQueryChange]);
 
-    const openSearch = () => {
-        openedFromSearch.current = true;
-        if (searchRef.current) {
-            searchRef.current.focus({ preventScroll: true });
-            return;
-        }
-        onQueryChange(query ?? "");
-        setListOpen(true);
-    };
+    function closeList() {
+        onQueryChange(null);
+        setListOpen(false);
+    }
 
     return {
         listOpen,
-        setListOpen,
-        openSearch,
+        openList: () => setListOpen(true),
+        closeList,
         triggerRef,
-        searchTriggerRef,
-        sheetCloseRef,
-        searchRef,
+        backRef,
     };
 }

@@ -166,47 +166,151 @@ test("un avis reste privé et peut être effacé tant que la page reste ouverte"
     expect(navigate).not.toHaveBeenCalled();
 });
 
-test("la loupe de l’en-tête ouvre la recherche mobile et récupère le focus à la fermeture", () => {
+function openMobileList() {
     vi.stubGlobal("innerWidth", 390);
     render(<Agora authenticated={false} initialData={view} />);
-    const search = within(screen.getByRole("banner")).getByRole("button", {
+    const opener = screen.getByRole("button", { name: "Tous les débats" });
+    fireEvent.click(opener);
+    const dialog = within(screen.getByRole("dialog", { name: "Les débats" }));
+    const back = dialog.getByRole("button", { name: "Retour au débat" });
+    const search = dialog.getByRole("button", {
         name: "Rechercher dans les débats",
     });
+    return { opener, dialog, back, search };
+}
+
+test("sur mobile, effacer la saisie garde le champ ouvert et fermer la recherche garde la liste", () => {
+    const { dialog, back, search } = openMobileList();
+    expect(
+        within(screen.getByRole("banner")).queryByRole("button", {
+            name: /Rechercher/,
+        }),
+    ).toBeNull();
+    expect(document.activeElement).toBe(back);
+    expect(dialog.queryByRole("searchbox")).toBeNull();
+    const url = window.location.href;
+    const historyLength = window.history.length;
+
     fireEvent.click(search);
-    const dialog = within(screen.getByRole("dialog"));
     const input = dialog.getByRole("searchbox");
     expect(document.activeElement).toBe(input);
     fireEvent.change(input, { target: { value: "transports" } });
     expect(dialog.getByText(second.proposition)).toBeTruthy();
     expect(dialog.queryByText(first.proposition)).toBeNull();
 
-    fireEvent.click(dialog.getByRole("button", { name: "Fermer la liste" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    const clear = dialog.getByRole("button", { name: "Effacer la saisie" });
+    clear.focus();
+    fireEvent.click(clear);
+    expect(document.activeElement).toBe(input);
+    expect(dialog.getByDisplayValue("")).toBe(input);
+    expect(dialog.getByText(first.proposition)).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: "transports" } });
+    fireEvent.click(
+        dialog.getByRole("button", { name: "Fermer la recherche" }),
+    );
+    expect(dialog.queryByRole("searchbox")).toBeNull();
     expect(document.activeElement).toBe(search);
+    expect(dialog.getByRole("button", { current: true }).textContent).toContain(
+        first.proposition,
+    );
+    expect(dialog.getByText(second.proposition)).toBeTruthy();
+    expect(window.location.href).toBe(url);
+    expect(window.history.length).toBe(historyLength);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(fetchDetail).not.toHaveBeenCalled();
+
+    fireEvent.click(search);
+    expect(dialog.getByDisplayValue("")).toBe(dialog.getByRole("searchbox"));
 });
 
-test("la recherche est accessible quand la liste est déjà ouverte", () => {
-    vi.stubGlobal("innerWidth", 390);
-    render(<Agora authenticated={false} initialData={view} />);
-    const list = screen.getByRole("button", { name: "Tous les débats" });
-    fireEvent.click(list);
-    const dialog = within(screen.getByRole("dialog"));
+test("sur mobile, la recherche suit les onglets et Échap ferme d’abord la recherche puis la liste", () => {
+    const { opener, dialog, search } = openMobileList();
+    fireEvent.click(search);
+    fireEvent.change(dialog.getByRole("searchbox"), {
+        target: { value: "transports" },
+    });
+    const tab = dialog.getByRole("tab", { name: "Terminés" });
+    fireEvent.click(tab);
+    expect(dialog.getByDisplayValue("transports")).toBeTruthy();
+    fireEvent.keyDown(tab, { key: "Escape" });
     expect(dialog.queryByRole("searchbox")).toBeNull();
-    fireEvent.click(
-        screen.getByRole("button", { name: "Rechercher dans les débats" }),
-    );
-    const input = dialog.getByRole("searchbox");
-    expect(document.activeElement).toBe(input);
-    fireEvent.keyDown(input, { key: "Escape" });
-    expect(dialog.queryByRole("searchbox")).toBeNull();
-    expect(document.activeElement).toBe(
-        dialog.getByRole("button", { name: "Fermer la liste" }),
-    );
-    fireEvent.keyDown(document, { key: "Escape" });
+    expect(dialog.getByRole("tab", { selected: true })).toBe(tab);
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(list);
-    fireEvent.click(screen.getByRole("button", { name: "Fermer la liste" }));
-    expect(document.activeElement).toBe(list);
+    expect(document.activeElement).toBe(opener);
+});
+
+test("la flèche revient au débat sans changer la sélection ni conserver le filtre mobile", () => {
+    const { opener, dialog, search, back } = openMobileList();
+    fireEvent.click(search);
+    const input = dialog.getByRole("searchbox");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(document.activeElement).toBe(search);
+    fireEvent.click(search);
+    fireEvent.change(dialog.getByRole("searchbox"), {
+        target: { value: "transports" },
+    });
+    fireEvent.click(back);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    expect(window.location.search).toBe("");
+    expect(fetchDetail).not.toHaveBeenCalled();
+    fireEvent.click(opener);
+    const reopened = within(screen.getByRole("dialog"));
+    expect(reopened.queryByRole("searchbox")).toBeNull();
+    expect(
+        reopened.getByRole("button", { current: true }).textContent,
+    ).toContain(first.proposition);
+});
+
+test("depuis la fin d’une archive, revenir sans changer de débat conserve la position de lecture", () => {
+    vi.stubGlobal("innerWidth", 390);
+    vi.stubGlobal("scrollY", 500);
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    const archive = { ...first, status: "DONE" } as const;
+    render(
+        <Agora
+            authenticated={false}
+            initialData={{
+                ...view,
+                selectedDebate: detail(archive),
+                debates: [archive, second],
+            }}
+        />,
+    );
+    const opener = screen.getByRole("button", { name: "Retour aux débats" });
+    opener.focus();
+    fireEvent.click(opener);
+    fireEvent.click(screen.getByRole("button", { name: "Retour au débat" }));
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(opener);
+});
+
+test("choisir un résultat mobile ouvre le débat et réinitialise la recherche", async () => {
+    fetchDetail.mockResolvedValueOnce(Response.json(detail(second)));
+    const { opener, dialog, search } = openMobileList();
+    vi.stubGlobal("scrollY", 500);
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    fireEvent.click(search);
+    fireEvent.change(dialog.getByRole("searchbox"), {
+        target: { value: "transports" },
+    });
+    fireEvent.click(dialog.getByText(second.proposition));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(window.location.search).toBe(`?debate=${second.id}`);
+    await screen.findByText("Mon avis");
+    fireEvent.click(opener);
+    const reopened = within(screen.getByRole("dialog"));
+    expect(reopened.queryByRole("searchbox")).toBeNull();
+    expect(reopened.getByText(first.proposition)).toBeTruthy();
+    expect(
+        reopened.getByRole("button", { current: true }).textContent,
+    ).toContain(second.proposition);
 });
 
 test("Recherche — la fermer ne cache pas le filtre en conservant une liste vide", () => {
