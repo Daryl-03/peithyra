@@ -21,7 +21,7 @@ export default async function RootLayout({
             lang={locale}
             className="h-full antialiased"
         >
-            <body className="min-h-screen flex flex-col flex-1 items-center w-full justify-center">
+            <body className="min-h-dvh flex flex-col flex-1 items-center w-full justify-center">
                 <NextIntlClientProvider
                     locale={locale}
                     messages={await getMessages()}
