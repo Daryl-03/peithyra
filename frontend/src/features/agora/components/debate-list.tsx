@@ -2,7 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type Ref, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { AvailableDebate } from "@/features/debates/components/available-debate";
 import type { DebateSide } from "@/features/debates/model/debate-side";
 import type { DebateSummary } from "@/features/debates/model/debate-summary";
@@ -102,9 +102,7 @@ function DebateRow({
 
 /**
  * Debate list, as a Web column (rail) or an open list on phones (sheet).
- * Both share selection, filtering and search; the sheet gets its header
- * ("Les débats" + close cross) from the host. Keyboard tab navigation:
- * arrows, Home and End, with selection following focus.
+ * Both share search and tab navigation. Only the sheet has a back button.
  */
 export function DebateList({
     variant,
@@ -112,7 +110,7 @@ export function DebateList({
     onTabChange,
     query,
     onQueryChange,
-    searchRef,
+    backButton,
     debates,
     selectedId,
     onSelect,
@@ -128,7 +126,7 @@ export function DebateList({
     onTabChange: (tab: DebateTab) => void;
     query: string | null;
     onQueryChange: (query: string | null) => void;
-    searchRef?: Ref<HTMLInputElement>;
+    backButton?: ReactNode;
     debates: DebateSummary[];
     selectedId: string | null;
     onSelect: (id: string) => void;
@@ -143,7 +141,26 @@ export function DebateList({
 
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
     const searchOpen = query !== null;
+    const searchRef = useRef<HTMLInputElement>(null);
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    const ownsSearchFocus = useRef(variant === "sheet" && searchOpen);
     const listId = `agora-list-${variant}`;
+
+    // The hidden desktop rail shares the query with the mobile sheet.
+    useLayoutEffect(() => {
+        if (!ownsSearchFocus.current) return;
+        if (searchOpen) {
+            searchRef.current?.focus({ preventScroll: true });
+        } else {
+            toggleRef.current?.focus({ preventScroll: true });
+            ownsSearchFocus.current = false;
+        }
+    }, [searchOpen]);
+
+    function toggleSearch() {
+        if (!searchOpen) ownsSearchFocus.current = true;
+        onQueryChange(searchOpen ? null : "");
+    }
 
     function activateTab(id: DebateTab) {
         onTabChange(id);
@@ -183,55 +200,82 @@ export function DebateList({
                 className,
             )}
         >
-            {variant === "rail" ? (
-                <div className="flex items-center justify-between gap-4">
-                    <h2 className="font-heading text-balance text-[30px] font-bold leading-8.5 tracking-[-0.039em]">
-                        {t("agora.title")}
-                    </h2>
-                    <button
-                        type="button"
-                        aria-label={
-                            searchOpen
-                                ? t("agora.closeSearch")
-                                : t("agora.searchList")
-                        }
-                        aria-expanded={searchOpen}
-                        onClick={() => onQueryChange(searchOpen ? null : "")}
-                        className="grid h-9 w-9 flex-none place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                        {searchOpen ? (
-                            <X aria-hidden="true" className="h-4 w-4" />
-                        ) : (
-                            <Search aria-hidden="true" className="h-5 w-5" />
-                        )}
-                    </button>
-                </div>
-            ) : null}
+            <div
+                className={cn(
+                    "flex items-center justify-between",
+                    variant === "sheet"
+                        ? "-mx-2.5 h-17 shrink-0 gap-2"
+                        : "gap-4",
+                )}
+            >
+                {backButton}
+                <h2 className="flex-1 font-heading text-balance text-[30px] font-bold leading-8.5 tracking-[-0.039em]">
+                    {t("agora.title")}
+                </h2>
+                <button
+                    ref={toggleRef}
+                    type="button"
+                    aria-label={
+                        searchOpen
+                            ? t("agora.closeSearch")
+                            : variant === "sheet"
+                              ? t("agora.search")
+                              : t("agora.searchList")
+                    }
+                    aria-expanded={searchOpen}
+                    onClick={toggleSearch}
+                    className={cn(
+                        "grid flex-none place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                        variant === "sheet" ? "size-11" : "size-9",
+                    )}
+                >
+                    {searchOpen ? (
+                        <X aria-hidden className="size-5 lg:size-4" />
+                    ) : (
+                        <Search aria-hidden size={20} />
+                    )}
+                </button>
+            </div>
 
             {searchOpen ? (
-                <div className="mt-3 flex items-center gap-2">
+                <div className="relative flex shrink-0 items-center gap-2 lg:mt-3">
                     <input
                         ref={searchRef}
                         type="search"
                         value={query}
+                        onFocus={() => {
+                            ownsSearchFocus.current = true;
+                        }}
                         onChange={(event) => onQueryChange(event.target.value)}
                         onKeyDown={(event) => {
-                            if (event.key === "Escape") {
+                            if (variant === "rail" && event.key === "Escape") {
+                                event.preventDefault();
                                 onQueryChange(null);
                             }
                         }}
-                        placeholder={t("agora.placeholder")}
+                        placeholder={
+                            variant === "sheet"
+                                ? t("agora.mobilePlaceholder")
+                                : t("agora.placeholder")
+                        }
                         aria-label={t("agora.placeholder")}
-                        className="h-10 w-full rounded-xl border-[1.5px] border-border bg-card px-3 text-[14px] leading-5 placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-11 min-w-0 flex-1 rounded-xl border-[1.5px] border-border bg-card px-3 max-lg:pr-11 text-base leading-5 placeholder:text-muted-foreground lg:h-10 lg:text-[14px] focus-visible:outline-2 focus-visible:outline-ring max-lg:focus-visible:-outline-offset-2 [&::-webkit-search-cancel-button]:hidden"
                     />
-                    <button
-                        type="button"
-                        aria-label={t("agora.clear")}
-                        onClick={() => onQueryChange("")}
-                        className="grid h-10 w-10 flex-none place-items-center rounded-xl text-muted-foreground hover:text-foreground"
-                    >
-                        <X aria-hidden="true" className="h-4 w-4" />
-                    </button>
+                    {(variant === "rail" || query) && (
+                        <button
+                            type="button"
+                            aria-label={t("agora.clear")}
+                            onClick={() => {
+                                onQueryChange("");
+                                searchRef.current?.focus({
+                                    preventScroll: true,
+                                });
+                            }}
+                            className="grid size-11 flex-none place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring max-lg:absolute max-lg:right-0 lg:size-10"
+                        >
+                            <X aria-hidden="true" className="h-4 w-4" />
+                        </button>
+                    )}
                 </div>
             ) : null}
 

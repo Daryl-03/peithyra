@@ -94,7 +94,7 @@
         "loading": "Loading debates…",
         "loadingDetail": "Loading debate",
         "search": "Search debates",
-        "close": "Close debate list",
+        "back": "Back to debate",
         "missing": "This debate is no longer available.",
         "detailError": "Couldn’t load the debate details.",
         "empty": "There are no debates to watch right now.",
@@ -114,6 +114,7 @@
             "done": "View finished debates"
         },
         "closeSearch": "Close search",
+        "mobilePlaceholder": "Topic or username",
         "searchList": "Search the list",
         "placeholder": "Search by topic or name",
         "clear": "Clear search",

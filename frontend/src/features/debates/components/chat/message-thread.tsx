@@ -12,11 +12,13 @@ export function MessageThread({
     session,
     viewerId,
     composing,
+    fillMobileSpace = false,
     children,
 }: {
     session: DebateSession;
     viewerId?: string;
     composing: boolean;
+    fillMobileSpace?: boolean;
     children?: ReactNode;
 }) {
     const t = useTranslations();
@@ -78,6 +80,9 @@ export function MessageThread({
             className={cn(
                 "relative w-full lg:mt-4.75",
                 (!done || archive) && "mt-4",
+                // In the mobile Agora the title and controls decide how much
+                // space is left. A long transcript must not grow the page.
+                fillMobileSpace && "max-lg:min-h-32 max-lg:flex-1",
             )}
         >
             <div
@@ -94,10 +99,16 @@ export function MessageThread({
                     done &&
                         !archive &&
                         "max-h-[clamp(20rem,calc(100dvh-20.5rem),44rem)] max-[360px]:max-h-[clamp(20rem,calc(100dvh-26rem),44rem)] lg:max-h-[clamp(20rem,calc(100dvh-25.625rem),44rem)]",
+                    fillMobileSpace && "max-lg:absolute max-lg:inset-0",
+                    !done &&
+                        !fillMobileSpace &&
+                        (composing
+                            ? "max-h-[clamp(10rem,calc(100dvh-37.25rem),32rem)]"
+                            : "max-h-[clamp(14rem,calc(100dvh-27.5rem),42rem)]"),
                     !done &&
                         (composing
-                            ? "max-h-[clamp(10rem,calc(100dvh-37.25rem),32rem)] lg:max-h-[clamp(12rem,calc(100dvh-40.5rem),34rem)]"
-                            : "max-h-[clamp(14rem,calc(100dvh-27.5rem),42rem)] lg:max-h-[clamp(14rem,calc(100dvh-32.5rem),42rem)]"),
+                            ? "lg:max-h-[clamp(12rem,calc(100dvh-40.5rem),34rem)]"
+                            : "lg:max-h-[clamp(14rem,calc(100dvh-32.5rem),42rem)]"),
                 )}
                 onScroll={(e) => {
                     const el = e.currentTarget;

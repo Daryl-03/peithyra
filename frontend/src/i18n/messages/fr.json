@@ -94,7 +94,7 @@
         "loading": "Chargement des débats…",
         "loadingDetail": "Débat en cours de chargement",
         "search": "Rechercher dans les débats",
-        "close": "Fermer la liste",
+        "back": "Retour au débat",
         "missing": "Ce débat n’est plus disponible.",
         "detailError": "Le détail du débat n’a pas pu être chargé.",
         "empty": "Aucun débat à regarder pour le moment.",
@@ -114,6 +114,7 @@
             "done": "Voir les débats terminés"
         },
         "closeSearch": "Fermer la recherche",
+        "mobilePlaceholder": "Proposition ou pseudo",
         "searchList": "Rechercher dans la liste",
         "placeholder": "Rechercher une proposition ou un nom",
         "clear": "Effacer la saisie",
