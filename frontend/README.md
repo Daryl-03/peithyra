@@ -76,6 +76,16 @@ pnpm test --run
 pnpm test --run src/features/debates/api/api.test.ts
 ```
 
+Run the mobile Agora checks against a production build. Playwright starts the app with a local debate fixture and intercepts the login redirect. No API or login session is required.
+
+```bash
+pnpm exec playwright install --only-shell chromium
+pnpm build
+pnpm test:e2e
+```
+
+To use an existing Chromium installation, set `CHROMIUM_PATH` to its executable and skip the browser installation.
+
 ## Production build
 
 ```bash

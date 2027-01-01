@@ -74,15 +74,17 @@ export function Agora({
         onSelect: handleSelect,
     };
 
+    // Keep navigation inside the active dialog and preserve the page height behind it.
+    const header = (
+        <Header username={username} authenticated={authenticated}>
+            <CreateDebateButton authenticated={authenticated} />
+        </Header>
+    );
+
     return (
         <>
-            <div
-                inert={listOpen}
-                className="bg-inherit max-lg:sticky max-lg:top-0 max-lg:z-50"
-            >
-                <Header username={username} authenticated={authenticated}>
-                    <CreateDebateButton authenticated={authenticated} />
-                </Header>
+            <div className="bg-inherit max-lg:sticky max-lg:top-0 max-lg:z-50 max-lg:min-h-17">
+                {!listOpen && header}
             </div>
             <main className="mx-auto flex w-full max-w-312 flex-1 flex-col px-0 md:px-6 lg:mt-5.5 lg:px-8">
                 <button
@@ -194,8 +196,9 @@ export function Agora({
                         initialFocus={backRef}
                         finalFocus={finalFocus}
                         data-sheet="true"
-                        className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-y-contain bg-card pt-17 pb-4.5 lg:hidden"
+                        className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card pb-4.5 lg:hidden"
                     >
+                        {listOpen && header}
                         <DebateList
                             variant="sheet"
                             backButton={

@@ -17,10 +17,6 @@ import { AgoraError } from "./components/agora-error";
 
 import type { AgoraData } from "./model/agora-data";
 
-vi.mock("@kinde-oss/kinde-auth-nextjs/components", () => ({
-    LoginLink: () => null,
-    LogoutLink: () => null,
-}));
 vi.mock("@/features/debates/hooks/use-debate-events", () => ({
     useDebateEvents: () => false,
 }));
@@ -90,14 +86,30 @@ function detail(row: DebateSummary): DebateDetails {
 }
 
 function mockViewport(width: number) {
-    const desktop = Object.assign(new EventTarget(), {
-        matches: width >= 1024,
+    const queries = new Map<number, EventTarget & { matches: boolean }>();
+    vi.stubGlobal("matchMedia", (media: string) => {
+        const match = media.match(/^\(min-width:\s*([\d.]+)(rem|px)\)$/);
+        const limit = match
+            ? Number(match[1]) * (match[2] === "rem" ? 16 : 1)
+            : Infinity;
+        let query = queries.get(limit);
+        if (!query) {
+            query = Object.assign(new EventTarget(), {
+                matches: width >= limit,
+            });
+            queries.set(limit, query);
+        }
+        return query;
     });
-    vi.stubGlobal("matchMedia", () => desktop);
     return (next: number) => {
         act(() => {
-            desktop.matches = next >= 1024;
-            desktop.dispatchEvent(new Event("change"));
+            width = next;
+            for (const [limit, query] of queries) {
+                const matches = width >= limit;
+                if (query.matches === matches) continue;
+                query.matches = matches;
+                query.dispatchEvent(new Event("change"));
+            }
         });
     };
 }
@@ -185,7 +197,6 @@ async function openMobileList() {
     const resize = mockViewport(390);
     render(<Agora authenticated={false} initialData={view} />);
     const opener = screen.getByRole("button", { name: "Tous les débats" });
-    const header = screen.getByRole("banner");
     fireEvent.click(opener);
     const dialog = within(
         await screen.findByRole("dialog", { name: "Les débats" }),
@@ -195,7 +206,7 @@ async function openMobileList() {
         name: "Rechercher dans les débats",
     });
     await waitFor(() => expect(document.activeElement).toBe(back));
-    return { opener, dialog, back, search, resize, header };
+    return { opener, dialog, back, search, resize };
 }
 
 test("passer sur desktop transfère le filtre à la colonne et le garde après la sélection", async () => {
@@ -205,6 +216,9 @@ test("passer sur desktop transfère le filtre à la colonne et le garde après l
     fireEvent.change(dialog.getByRole("searchbox"), {
         target: { value: "transports" },
     });
+    resize(1023);
+    expect(dialog.getByDisplayValue("transports")).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBeTruthy();
     resize(1024);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     const desktopField = screen.getByRole("searchbox");
@@ -225,23 +239,72 @@ test("passer sur desktop transfère le filtre à la colonne et le garde après l
     expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("la modale isole la liste du reste de l’Agora jusqu’au retour au débat", async () => {
-    const { back, opener, header } = await openMobileList();
-    expect(header.closest("[inert]")).not.toBeNull();
+test("la liste laisse le menu accessible et empêche d’agir sur le débat en arrière-plan", async () => {
+    const { back, opener, dialog, search } = await openMobileList();
     const opinion = { name: "Donner mon avis sur ce direct" };
     expect(screen.queryByRole("button", opinion)).toBeNull();
     expect(
         screen.queryByRole("button", { name: "Tous les débats" }),
     ).toBeNull();
-    expect(screen.queryByRole("banner")).toBeNull();
+    fireEvent.click(search);
+    fireEvent.change(dialog.getByRole("searchbox"), {
+        target: { value: "musées" },
+    });
+    const menu = screen.getByRole("button", { name: "Ouvrir le menu" });
+    fireEvent.click(menu);
+    const drawer = within(await screen.findByRole("dialog", { name: "Menu" }));
+    expect(drawer.getByRole("link", { name: "Aide et contact" })).toBeTruthy();
+    fireEvent.click(drawer.getByRole("button", { name: "Fermer le menu" }));
+    await waitFor(() =>
+        expect(screen.queryByRole("dialog", { name: "Menu" })).toBeNull(),
+    );
+    expect(dialog.getByDisplayValue("musées")).toBeTruthy();
+    expect(dialog.queryByText(second.proposition)).toBeNull();
     fireEvent.click(back);
     await waitFor(() => expect(document.activeElement).toBe(opener));
     expect(screen.getByRole("button", opinion)).toBeTruthy();
-    expect(screen.getByRole("banner")).toBe(header);
-    expect(header.closest("[inert]")).toBeNull();
+});
+
+test.each([
+    { authenticated: false, href: "/api/auth/login?lang=fr" },
+    { authenticated: true, href: "/fr/debates/new" },
+])("la liste ouverte automatiquement donne accès au menu et à la création (membre $authenticated)", async ({
+    authenticated,
+    href,
+}) => {
+    mockViewport(360);
+    const waiting: DebateSummary = {
+        ...first,
+        status: "WAITING_FOR_OPPONENT",
+        participants: first.participants.slice(0, 1),
+    };
+    render(
+        <Agora
+            authenticated={authenticated}
+            initialData={{
+                ...view,
+                debates: [waiting],
+                selectedDebate: detail(waiting),
+                total: 1,
+            }}
+        />,
+    );
+    const list = within(
+        await screen.findByRole("dialog", { name: "Les débats" }),
+    );
+    expect(list.getByRole("tab", { selected: true }).textContent).toBe(
+        "À rejoindre",
+    );
     expect(
-        within(header).queryByRole("button", { name: /Rechercher/ }),
-    ).toBeNull();
+        screen.getByRole("link", { name: /^Lancer/ }).getAttribute("href"),
+    ).toBe(href);
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    const menu = within(await screen.findByRole("dialog", { name: "Menu" }));
+    expect(
+        menu.getByRole("link", {
+            name: authenticated ? "Se déconnecter" : "Se connecter",
+        }),
+    ).toBeTruthy();
 });
 
 test("sur mobile, effacer la saisie garde le champ ouvert et fermer la recherche garde la liste", async () => {
