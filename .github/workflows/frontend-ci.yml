@@ -84,3 +84,8 @@ jobs:
           KINDE_SITE_URL: ${{ vars.KINDE_SITE_URL }}
           KINDE_POST_LOGIN_REDIRECT_URL: ${{ vars.KINDE_POST_LOGIN_REDIRECT_URL }}
           KINDE_POST_LOGOUT_REDIRECT_URL: ${{ vars.KINDE_POST_LOGOUT_REDIRECT_URL }}
+
+      - name: Test mobile Agora in Chrome
+        run: pnpm test:e2e
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
